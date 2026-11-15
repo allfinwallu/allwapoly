@@ -1,0 +1,222 @@
+/* Allwapoly Online (Supabase). Pemain yang sedang giliran memegang permainan
+   dan mengirim state tiap render; pemain lain menerima & menampilkannya. */
+(()=>{
+const CFG=window.AW_SUPABASE||{};
+const configured=()=>/^https?:\/\//.test(CFG.url||'')&&(CFG.anonKey||'').length>30;
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let CID=LS('aw_cid');if(!CID){CID=Math.random().toString(36).slice(2)+Date.now().toString(36);LS('aw_cid',CID)}
+let sb=null,ch=null,poll=0,ON=null,tm=0,busyP=0,dirty=0;
+const E=s=>(typeof esc==='function'?esc(s):String(s));
+const $$=id=>document.getElementById(id);
+
+function loadLib(){return new Promise((res,rej)=>{
+  if(window.supabase&&window.supabase.createClient)return res();
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js';
+  s.onload=()=>res();s.onerror=()=>rej(new Error('Tidak bisa memuat pustaka Supabase (cek koneksi internet).'));
+  document.head.appendChild(s);setTimeout(()=>rej(new Error('Waktu habis memuat Supabase.')),12000)})}
+async function client(){
+  if(sb)return sb;await loadLib();
+  sb=window.supabase.createClient(CFG.url,CFG.anonKey,{realtime:{params:{eventsPerSecond:10}}});return sb}
+
+/* ---------- overlay ---------- */
+function show(h){let e=$$('ol');if(!e){e=document.createElement('div');e.id='ol';document.body.appendChild(e)}e.innerHTML='<div id="oc">'+h+'</div>';e.hidden=false}
+function hide(){const e=$$('ol');if(e)e.hidden=true}
+const nm=()=>LS('aw_oname')||'';
+function menu(msg){
+  const sv=LS('aw_room');
+  show(`<h3>🌐 Main Online</h3><p>Main bareng teman di perangkat berbeda. Maksimal 8 pemain.</p>
+  <input id="on" maxlength="12" placeholder="Namamu" value="${E(nm())}">
+  <button data-o="create">➕ Buat Ruang Baru</button>
+  <div class="or">atau gabung dengan kode ruang</div>
+  <input id="oco" maxlength="5" placeholder="KODE" value="${sv?E(sv.code):''}" style="text-transform:uppercase;letter-spacing:.2em">
+  <button data-o="join">🚪 Gabung / Masuk Lagi</button>
+  ${msg?`<div class="oerr">${E(msg)}</div>`:''}
+  <button class="sec" data-o="close">Tutup</button>`)}
+const getName=()=>{const v=($$('on')&&$$('on').value||'').trim();if(v)LS('aw_oname',v);return v||'Pemain'};
+const getCode=()=>(($$('oco')&&$$('oco').value)||'').trim().toUpperCase();
+const rc=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
+
+/* ---------- lobi ---------- */
+function lobby(){
+  if(!ON||ON.started)return;
+  const pl=ON.players||[],tk=(typeof TK!=='undefined'?TK:[]);
+  show(`<h3>🌐 Ruang Online</h3><p>Bagikan kode ini ke temanmu:</p><div class="code">${ON.code}</div>
+  <button class="sec" data-o="copy" style="width:auto;padding:6px 12px">📋 Salin kode</button>
+  <div class="pls">${pl.map((p,k)=>`<div>${tk[k]||'👤'} ${E(p.name)}${k==0?' (host)':''}${p.id===CID?' — kamu':''}</div>`).join('')}</div>
+  ${ON.host?`<button data-o="start" ${pl.length<2?'disabled':''}>▶ Mulai Main (${pl.length} pemain)</button>`:'<p>Menunggu host memulai permainan…</p>'}
+  <button class="sec" data-o="out">Keluar Ruang</button>`)}
+
+/* ---------- koneksi ---------- */
+async function enter(code,seat,host,row){
+  ON={code,seat,host,ver:row?row.ver:0,players:row?row.players:[],held:0,inited:0,ready:0,remote:null,started:0,applying:0,over:0};
+  LS('aw_room',{code});
+  ch=sb.channel('room-'+code).on('postgres_changes',{event:'*',schema:'public',table:'rooms',filter:'code=eq.'+code},p=>onRow(p.new)).subscribe(st=>{if(ON&&ON.code===code)ON.rt=(st==='SUBSCRIBED')});
+  let tick=0;
+  poll=setInterval(async()=>{if(document.hidden||!ON)return;tick++;
+    try{
+      if(!ON.rt){const {data}=await sb.from('rooms').select('*').eq('code',ON.code).maybeSingle();if(data)onRow(data);chatPoll();return}
+      if(tick%7)return; /* realtime aktif: cek ringan tiap ~21 detik */
+      const {data:v}=await sb.from('rooms').select('ver').eq('code',ON.code).maybeSingle();
+      if(v&&v.ver>ON.ver){const {data}=await sb.from('rooms').select('*').eq('code',ON.code).maybeSingle();if(data)onRow(data)}
+      chatPoll()}catch(e){}},3000);
+  chatStart();
+  if(row&&row.status==='playing')startGame(row);else lobby()}
+function onRow(r){
+  if(!ON||!r)return;
+  if(Array.isArray(r.players)){ON.players=r.players;const i=r.players.findIndex(p=>p.id===CID);if(i>=0)ON.seat=i}
+  if(r.status==='playing'&&!ON.started){ON.ver=Math.max(ON.ver,r.ver);startGame(r);return}
+  const newer=r.ver>ON.ver;if(newer)ON.ver=r.ver;
+  if(!ON.started){lobby();return}
+  if(newer&&r.state&&r.by!==ON.seat){ON.remote=r.state;apply()}}
+function startGame(r){
+  ON.started=1;hide();ON.remote=r.state||null;
+  const b=$$('onb');if(b){b.textContent='🌐 '+ON.code;b.hidden=false}
+  const fresh=ON.host&&!r.state;
+  begin(()=>{
+    if(!ON)return;
+    if(fresh){
+      N=ON.players.length;names=ON.players.map(p=>p.name).concat(Array(8).fill('')).slice(0,8);bots=Array(8).fill(false);
+      ON.inited=1;ON.ready=1;start()}
+    else{ON.ready=1;init()}})}
+function init(){
+  if(!ON||ON.inited||!ON.ready||!ON.remote)return;
+  ON.inited=1;ON.applying=1;
+  try{S=ON.remote;S.busy=0;S.rolling=0;N=S.pl.length;bots=Array(8).fill(false);GEN++;PC0=[];PLC='';OP=-1;
+    $('tks').className=N>4?'many':'';$('tks').innerHTML=S.pl.map((p,k)=>`<div class="tkn" id="tk${k}" style="background:${PC[k]}">${TK[k]}</div>`).join('');
+    $('setup').hidden=true;$('game').hidden=false;$('hdr').hidden=false;render();auUI();bgPlay()}
+  finally{ON.applying=0}
+  if(S.over)over()}
+function apply(){
+  if(!ON)return;if(!ON.inited){init();return}
+  const prev=S;ON.applying=1;
+  try{S=ON.remote;if(S.pl)S.pl.forEach(p=>p.bot=false);
+    try{if(S.rolling&&!(prev&&prev.rolling))sfx('dice');else if(prev&&prev.rolling&&!S.rolling)sfx('land')}catch(e){}
+    render()}
+  finally{ON.applying=0}
+  if(S.over)over()}
+function over(){
+  if(ON.over)return;ON.over=1;bgStop();
+  const al=S.pl.filter(p=>!p.out);
+  modal(`<h3>🏆 ${E(al[0]?al[0].n:'Seseorang')} menang!</h3><p>Selamat, dia menguasai Allwapoly.</p>`,['Menu Utama']).then(()=>goHome())}
+
+/* ---------- kirim state ---------- */
+const snap=()=>JSON.parse(JSON.stringify(Object.assign({},S,{log:S.log.slice(-20)})));
+let lastJs='';
+async function doPush(){
+  if(!ON||!S)return;if(busyP){dirty=1;return}busyP=1;
+  try{do{dirty=0;if(!ON)break;const v=++ON.ver,code=ON.code,seat=ON.seat;
+    const st=snap(),js=JSON.stringify(st);if(js===lastJs&&!ON.force){ON.ver--;continue}ON.force=0;lastJs=js;
+    const {error}=await sb.from('rooms').update({state:st,ver:v,by:seat,status:'playing'}).eq('code',code);
+    if(error&&typeof showErr==='function')showErr('Online: '+error.message)}while(dirty)}
+  catch(e){if(typeof showErr==='function')showErr('Online: '+(e&&e.message||e))}
+  finally{busyP=0}}
+function push(){if(!tm)tm=setTimeout(()=>{tm=0;doPush()},200)}
+
+/* ---------- chat ---------- */
+const CH={msgs:[],ids:new Set(),unread:0,open:0,last:0,ch:null,sent:0};
+function chatCss(){if($$('chcss'))return;const s=document.createElement('style');s.id='chcss';s.textContent=`
+#cb{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:80;width:50px;height:50px;border-radius:50%;padding:0;font-size:22px;background:#1f6feb;box-shadow:0 4px 14px #0006}
+#cb[hidden],#cp[hidden]{display:none}
+#cbn{position:absolute;top:-4px;right:-4px;background:#e03131;color:#fff;border-radius:10px;font:700 11px/1 system-ui;padding:3px 6px;font-style:normal}
+#cp{position:fixed;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:85;width:min(92vw,320px);height:min(60vh,360px);display:flex;flex-direction:column;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:14px;box-shadow:0 8px 28px #0007;overflow:hidden}
+#cp .chh{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--bd)}
+#cp .chh button{padding:2px 9px;background:#6b6b70}
+#cl{flex:1;overflow:auto;padding:8px 10px;font-size:14px}#cl .cm{margin:3px 0;word-break:break-word}#cl .cm.me{text-align:right}#cl .ce{color:var(--mu);text-align:center;margin-top:20px;font-size:13px}
+#cp .chq{display:flex;gap:4px;padding:4px 8px;flex-wrap:wrap}#cp .chq button{padding:4px 9px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);font-size:16px}
+#cp .chi{display:flex;gap:6px;padding:8px;border-top:1px solid var(--bd)}#cp .chi input{flex:1;min-width:0;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}`;document.head.appendChild(s)}
+function chatUI(){chatCss();
+  if(!$$('cb')){
+    const b=document.createElement('button');b.id='cb';b.dataset.c='toggle';b.setAttribute('aria-label','Chat');b.innerHTML='💬<i id="cbn" hidden></i>';document.body.appendChild(b);
+    const p=document.createElement('div');p.id='cp';p.hidden=true;
+    p.innerHTML='<div class="chh"><b>💬 Chat Ruang</b><button data-c="toggle">✕</button></div><div id="cl"></div><div class="chq">'+['😂','👏','😡','💸','🔥','GG'].map(e=>`<button data-c="q" data-e="${e}">${e}</button>`).join('')+'</div><div class="chi"><input id="ci" maxlength="140" placeholder="Ketik pesan…" autocomplete="off"><button data-c="send">Kirim</button></div>';
+    document.body.appendChild(p)}
+  $$('cb').hidden=false}
+function chatDraw(){const l=$$('cl');if(!l)return;const pc=(typeof PC!=='undefined'?PC:[]);
+  l.innerHTML=CH.msgs.map(m=>`<div class="cm${ON&&m.seat===ON.seat?' me':''}"><b style="color:${pc[m.seat]||'inherit'}">${E(m.name)}</b> ${E(m.msg)}</div>`).join('')||'<div class="ce">Belum ada pesan. Sapa temanmu!</div>';
+  l.scrollTop=l.scrollHeight;const n=$$('cbn');if(n){n.hidden=!CH.unread;n.textContent=CH.unread>9?'9+':CH.unread}}
+function addMsg(m,quiet){if(!m||CH.ids.has(m.id))return;CH.ids.add(m.id);CH.msgs.push(m);if(CH.msgs.length>100)CH.msgs.shift();
+  if(m.id>CH.last)CH.last=m.id;if(!quiet&&!CH.open&&ON&&m.seat!==ON.seat)CH.unread++;chatDraw()}
+async function chatStart(){
+  chatUI();const code=ON.code;
+  try{const {data,error}=await sb.from('chat').select('*').eq('room',code).order('id',{ascending:false}).limit(60);
+    if(error){const l=$$('cl');if(l)l.innerHTML='<div class="ce">Chat belum aktif: jalankan SQL tabel chat di Supabase.</div>';}
+    else(data||[]).reverse().forEach(m=>addMsg(m,true))}catch(e){}
+  CH.ch=sb.channel('chat-'+code).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat',filter:'room=eq.'+code},p=>addMsg(p.new)).subscribe()}
+async function chatPoll(){if(!ON||!sb)return;try{const {data}=await sb.from('chat').select('*').eq('room',ON.code).gt('id',CH.last).order('id',{ascending:true}).limit(50);(data||[]).forEach(m=>addMsg(m))}catch(e){}}
+function chatStop(){try{CH.ch&&sb.removeChannel(CH.ch)}catch(e){}CH.ch=null;CH.msgs=[];CH.ids=new Set();CH.unread=0;CH.open=0;CH.last=0;const b=$$('cb'),p=$$('cp');if(b)b.hidden=true;if(p)p.hidden=true}
+async function chatSend(t){t=(t||'').trim().slice(0,140);if(!t||!ON||!sb)return;const now=Date.now();if(now-CH.sent<700)return;CH.sent=now;
+  const nmx=((ON.players||[])[ON.seat]||{}).name||'Pemain';
+  try{const {data,error}=await sb.from('chat').insert({room:ON.code,seat:ON.seat,name:nmx,msg:t}).select();
+    if(error){if(typeof showErr==='function')showErr('Chat: '+error.message)}else if(data&&data[0])addMsg(data[0])}catch(e){}}
+
+window.ONL={
+  on:()=>!!ON&&!!ON.started,
+  mine:()=>!!(ON&&S&&S.pl&&S.t===ON.seat),
+  hook(){if(!ON||!ON.inited||ON.applying||!S||!S.pl)return;const mine=S.t===ON.seat;if(mine||ON.held)push();ON.held=mine},
+  pushNow(){if(!ON||!ON.inited)return;clearTimeout(tm);tm=0;ON.force=1;doPush()},
+  leave(){if(!ON)return;try{ch&&sb.removeChannel(ch)}catch(e){}ch=null;chatStop();lastJs='';clearInterval(poll);poll=0;clearTimeout(tm);tm=0;ON=null;const b=$$('onb');if(b)b.hidden=true}
+};
+
+/* ---------- aksi di overlay ---------- */
+async function createRoom(){
+  const name=getName();
+  try{await client();let code,err=null;
+    for(let i=0;i<6;i++){code=rc();const {error}=await sb.from('rooms').insert({code,status:'lobby',players:[{id:CID,name}],ver:0});err=error;if(!error)break;if(error.code!=='23505')break}
+    if(err)return menu('Gagal membuat ruang: '+err.message+' (sudah menjalankan supabase-setup.sql?)');
+    await enter(code,0,true,{ver:0,players:[{id:CID,name}],status:'lobby'})}
+  catch(e){menu(e.message)}}
+async function joinRoom(){
+  const name=getName(),code=getCode();if(code.length<4)return menu('Masukkan kode ruang.');
+  try{await client();
+    for(let i=0;i<5;i++){
+      const {data,error}=await sb.from('rooms').select('*').eq('code',code).maybeSingle();
+      if(error)return menu('Gagal: '+error.message);
+      if(!data)return menu('Ruang '+code+' tidak ditemukan.');
+      let pl=data.players||[];let seat=pl.findIndex(p=>p.id===CID);
+      if(seat>=0)return enter(code,seat,seat===0,data);
+      if(data.status!=='lobby')return menu('Permainan di ruang ini sudah dimulai.');
+      if(pl.length>=8)return menu('Ruang penuh (maks. 8 pemain).');
+      pl=[...pl,{id:CID,name}];
+      const {data:u,error:e2}=await sb.from('rooms').update({players:pl,ver:data.ver+1}).eq('code',code).eq('ver',data.ver).select();
+      if(e2)return menu('Gagal: '+e2.message);
+      if(u&&u.length)return enter(code,pl.length-1,false,u[0])}
+    menu('Ruang sedang ramai, coba lagi.')}
+  catch(e){menu(e.message)}}
+async function startRoom(){
+  if(!ON||!ON.host)return;
+  try{for(let i=0;i<5;i++){
+    const {data}=await sb.from('rooms').select('*').eq('code',ON.code).maybeSingle();if(!data)return;
+    if((data.players||[]).length<2)return;
+    const {data:u}=await sb.from('rooms').update({status:'playing',ver:data.ver+1}).eq('code',ON.code).eq('ver',data.ver).select();
+    if(u&&u.length){ON.players=u[0].players;ON.ver=u[0].ver;return startGame({players:u[0].players,state:null,ver:u[0].ver})}}}
+  catch(e){showErr&&showErr('Online: '+e.message)}}
+async function leaveLobby(){
+  try{if(ON&&sb){const {data}=await sb.from('rooms').select('*').eq('code',ON.code).maybeSingle();
+    if(data&&data.status==='lobby'){
+      if(ON.host)await sb.from('rooms').delete().eq('code',ON.code);
+      else await sb.from('rooms').update({players:(data.players||[]).filter(p=>p.id!==CID),ver:data.ver+1}).eq('code',ON.code)}}}catch(e){}
+  LS('aw_room',null);window.ONL.leave();hide()}
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='ci'){chatSend(e.target.value);e.target.value=''}});
+document.addEventListener('click',async e=>{
+  const c=e.target.closest('[data-c]');
+  if(c){const k=c.dataset.c;
+    if(k==='toggle'){CH.open=!CH.open;const p=$$('cp');p.hidden=!CH.open;if(CH.open){CH.unread=0;chatDraw();const i=$$('ci');if(i)i.focus()}else chatDraw()}
+    else if(k==='send'){const i=$$('ci');chatSend(i.value);i.value='';i.focus()}
+    else if(k==='q')chatSend(c.dataset.e);
+    return}
+  const o=e.target.closest('[data-o]'),a=e.target.closest('[data-a="online"]');
+  if(a){
+    if(!configured()){return modal('<h3>🌐 Main Online belum aktif</h3><p>Isi <b>supabase-config.js</b> dengan Project URL dan anon key Supabase, lalu jalankan <b>supabase-setup.sql</b> di SQL Editor. Panduan lengkap ada di PETUNJUK-ONLINE.md.</p>',['OK'])}
+    return menu()}
+  if(!o)return;
+  const k=o.dataset.o;
+  if(k=='close')hide();
+  else if(k=='create')createRoom();
+  else if(k=='join')joinRoom();
+  else if(k=='start')startRoom();
+  else if(k=='out')leaveLobby();
+  else if(k=='copy'){try{await navigator.clipboard.writeText(ON.code);o.textContent='✅ Tersalin'}catch(x){o.textContent='Kode: '+ON.code}}
+});
+})();
