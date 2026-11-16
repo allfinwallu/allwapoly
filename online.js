@@ -96,9 +96,9 @@ function apply(){
   finally{ON.applying=0}
   if(S.over)over()}
 function over(){
-  if(ON.over)return;ON.over=1;bgStop();
+  if(ON.over)return;ON.over=1;bgStop();if(typeof celebrate==='function')celebrate();
   const al=S.pl.filter(p=>!p.out);
-  modal(`<h3>🏆 ${E(al[0]?al[0].n:'Seseorang')} menang!</h3><p>Selamat, dia menguasai Allwapoly.</p>`,['Menu Utama']).then(()=>goHome())}
+  modal(`<h3>🎉🏆 ${E(al[0]?al[0].n:'Seseorang')} menang!</h3><p>Selamat, dia menguasai Allwapoly!</p>`,['Menu Utama']).then(()=>goHome())}
 
 /* ---------- kirim state ---------- */
 const snap=()=>JSON.parse(JSON.stringify(Object.assign({},S,{log:S.log.slice(-20)})));

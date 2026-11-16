@@ -194,6 +194,7 @@ html.ldon,html.ldon body{background:#8e1f17}
 .lnk{background:none!important;color:#1f6feb!important;padding:4px 8px;font-size:13px;text-decoration:underline}
 #np{align-items:center;gap:14px}.stp{width:52px;height:52px;border-radius:50%;padding:0;font-size:28px;line-height:1}.cnt{min-width:130px;font-size:18px;color:#fff;text-shadow:0 1px 4px #000c}.cnt b{font-size:30px}
 button.big{display:block;width:100%;margin-top:10px;font-size:18px;padding:14px}
+#fw{position:fixed;left:0;top:0;width:100%;height:100%;z-index:10;pointer-events:none}
 #mus{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:5;width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;background:#0008;border:1px solid #fff4}
 #setup .mlogos img{filter:drop-shadow(0 2px 6px #000c)}#setup .mlogos{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 10px}#setup .hero{width:64px;height:64px;border-radius:22%;box-shadow:0 4px 12px #0004}#mlogo{height:64px;width:auto;max-width:62vw;object-fit:contain}
 .tut{font-size:13px;line-height:1.5;color:var(--mu);background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;margin:0 0 6px}.tut b{display:block;color:var(--tx);font-size:14px;margin-bottom:2px}
@@ -547,9 +548,63 @@ B.forEach((s,i)=>{if(s.t=='p'&&S.own[i]==me&&S.lv[i]<5&&G[s.g].every(j=>S.own[j]
 if(!o.length){await modal('<h3>🏗️ Bangun</h3><p>Belum ada yang bisa dibangun. Kuasai satu set warna penuh dan siapkan uang yang cukup. Bangun harus merata di tiap kota satu set.</p>',['OK']);return}
 const x=await modal('<h3>🏗️ Bangun di mana?</h3>',o.map(i=>`${B[i].n}: Lv ${S.lv[i]} ke ${S.lv[i]+1} (${m(bc(i))})`).concat('Batal'));
 if(x<o.length){const i=o[x];p.c-=bc(i);S.lv[i]++;log(`${p.n} membangun di ${B[i].n} (Lv ${S.lv[i]})`);render()}}
+
+/* ===== Perayaan kemenangan: petasan + lagu fanfare ===== */
+let CEL=null;
+const celOn=()=>typeof SND!=='undefined'&&SND&&EVOL>0;
+function fwLaunchSnd(){if(!celOn())return;try{tn(420,0,.5,'sine',.1,1900);ns(0,.4,.08,3500)}catch(e){}}
+function fwBoomSnd(big){if(!celOn())return;try{tn(170,0,.55,'sine',big?1.1:.8,38);ns(0,.4,big?.9:.6,260);for(let i=0;i<(big?9:6);i++)ns(.07+i*.045+Math.random()*.05,.035,.5,2600+Math.random()*4500)}catch(e){}}
+function songEvents(){
+const E=[],T=(t,f,d,ty,v)=>E.push([t,'n',f,d,ty,v]);
+for(let i=0;i<8;i++)E.push([i*.07,'s']);
+[[392,0,.16],[392,.2,.16],[392,.4,.16],[523.3,.6,.55],[392,1.2,.16],[523.3,1.4,.16],[659.3,1.6,1.1]].forEach(([f,t,d])=>{T(t,f,d,'sawtooth',.2);T(t,f/2,d,'square',.12)});
+[261.6,329.6,392,523.3].forEach(f=>{T(1.6,f,1.3,'triangle',.22);T(1.6,f,1.3,'sawtooth',.08)});E.push([1.6,'c'],[1.6,'k']);
+const b=.46,o=3.2,C5=523.3,D5=587.3,E5=659.3,F5=698.5,G5=784,A5=880,B5=987.8,C6=1046.5;
+const mel=[[E5,0,1],[E5,1,.5],[F5,1.5,.5],[G5,2,2],[G5,4,1],[F5,5,.5],[E5,5.5,.5],[D5,6,2],[C5,8,1],[C5,9,.5],[D5,9.5,.5],[E5,10,2],[E5,12,1.5],[D5,13.5,.5],[D5,14,2],
+[G5,16,1],[G5,17,.5],[A5,17.5,.5],[B5,18,2],[C6,20,1],[B5,21,.5],[A5,21.5,.5],[G5,22,2],[E5,24,1],[F5,25,.5],[G5,25.5,.5],[A5,26,1],[G5,27,1],[C6,28,.5],[G5,28.5,.5],[E5,29,.5],[G5,29.5,.5],[C6,30,2.5]];
+mel.forEach(([f,bt,l])=>{T(o+bt*b,f,l*b*.95,'square',.16);T(o+bt*b,f,l*b*.95,'sawtooth',.07)});
+const bass=[130.8,98,87.3,130.8,130.8,98,87.3,130.8],ch=[[261.6,329.6,392],[246.9,293.7,392],[261.6,349.2,440],[261.6,329.6,392]];
+for(let m=0;m<8;m++){const t=o+m*4*b,cd=ch[m%4];
+ [0,2].forEach(k=>{T(t+k*b,bass[m],.42,'triangle',.4);E.push([t+k*b,'k'])});
+ [1,3].forEach(k=>{cd.forEach(f=>T(t+k*b,f,.22,'square',.06));E.push([t+k*b,'s'])});
+ for(let h=0;h<8;h++)E.push([t+h*b/2,'h'])}
+[261.6,329.6,392,523.3,659.3].forEach(f=>{T(o+30*b,f,2.4,'triangle',.22);T(o+30*b,f,2.4,'sawtooth',.07)});E.push([o+30*b,'c']);
+return E.sort((a,b)=>a[0]-b[0])}
+function celebrate(){
+celebrateStop();
+try{navigator.vibrate&&navigator.vibrate([120,60,120,60,260])}catch(e){}
+const cv=document.createElement('canvas');cv.id='fw';document.body.appendChild(cv);
+const cx=cv.getContext('2d'),DPR=Math.min(2,window.devicePixelRatio||1);let W=0,H=0;
+const rs=()=>{W=window.innerWidth;H=window.innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)};rs();window.addEventListener('resize',rs);
+const cols=['#ff4d4d','#ffd23f','#4dd2ff','#7dff6b','#ff7bd5','#ffffff','#ffa53f','#b388ff'],P=[],R=[],K=[];
+let alive=true,last=performance.now(),t0=last,nextR=250,salvo=false,ev=songEvents(),ei=0,tick=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const burst=(x,y,big)=>{const c1=pick(cols),c2=pick(cols),n=(big?110:70)+Math.floor(Math.random()*40),sp0=(big?5.2:3.6)*Math.min(1.4,H/700),ring=Math.random()<.35;
+ for(let i=0;i<n;i++){const a=Math.PI*2*i/n+rnd(-.05,.05),sp=ring?sp0:sp0*rnd(.35,1);P.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,d:rnd(.007,.016),c:i%2?c1:c2,s:rnd(1.6,3.2)})}
+ fwBoomSnd(big)};
+const launch=(big)=>{const x=rnd(W*.12,W*.88),ty=rnd(H*.12,H*.5);R.push({x,y:H+10,vx:rnd(-.6,.6),vy:-Math.sqrt(2*.14*(H-ty)),ty,big});fwLaunchSnd()};
+const frame=now=>{if(!alive)return;const dt=Math.min(3,(now-last)/16.67);last=now;const el=now-t0;
+ cx.globalCompositeOperation='destination-out';cx.fillStyle='rgba(0,0,0,.2)';cx.fillRect(0,0,W,H);cx.globalCompositeOperation='lighter';
+ if(el>=nextR){launch(Math.random()<.2);if(Math.random()<.35)setTimeout(()=>alive&&launch(false),150);nextR=el+rnd(300,700)}
+ if(!salvo&&el>=1600){salvo=true;for(let i=0;i<6;i++)setTimeout(()=>{if(alive)burst(rnd(W*.1,W*.9),rnd(H*.12,H*.5),true)},i*120)}
+ for(let i=R.length-1;i>=0;i--){const r=R[i];r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=.14*dt;P.push({x:r.x,y:r.y,vx:rnd(-.3,.3),vy:rnd(0,.6),l:.7,d:.05,c:'#ffd9a0',s:1.6});
+  if(r.vy>=-1||r.y<=r.ty){burst(r.x,r.y,r.big);R.splice(i,1)}}
+ for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.05*dt;p.vx*=Math.pow(.985,dt);p.l-=p.d*dt;if(p.l<=0){P.splice(i,1);continue}
+  cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.s,0,6.283);cx.fill()}
+ cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
+ if(K.length<140&&Math.random()<.9)for(let i=0;i<2;i++)K.push({x:rnd(0,W),y:-10,vx:rnd(-.6,.6),vy:rnd(1.5,3.4),r:rnd(0,6.28),vr:rnd(-.2,.2),w:rnd(6,10),h:rnd(3,5),c:pick(cols),ph:rnd(0,6.28)});
+ for(let i=K.length-1;i>=0;i--){const k=K[i];k.y+=k.vy*dt;k.x+=(k.vx+Math.sin(k.ph+=.06*dt)*.8)*dt;k.r+=k.vr*dt;if(k.y>H+20){K.splice(i,1);continue}
+  cx.save();cx.translate(k.x,k.y);cx.rotate(k.r);cx.fillStyle=k.c;cx.globalAlpha=.9;cx.fillRect(-k.w/2,-k.h/2,k.w,k.h);cx.restore()}
+ CEL.raf=requestAnimationFrame(frame)};
+const sched=()=>{if(!alive||!celOn())return;const el=(performance.now()-t0)/1000;
+ while(ei<ev.length&&ev[ei][0]<=el+.6){const e=ev[ei++],dt=Math.max(0,e[0]-el),k=e[1];
+  try{if(k=='n')tn(e[2],dt,e[3],e[4],e[5]);else if(k=='k')tn(150,dt,.2,'sine',1,45);else if(k=='s'){ns(dt,.12,.5,1800);tn(220,dt,.08,'triangle',.3,120)}else if(k=='h')ns(dt,.03,.16,7000);else if(k=='c'){ns(dt,1,.5,6000);ns(dt,.6,.4,9000)}}catch(x){}}};
+CEL={stop(){alive=false;cancelAnimationFrame(CEL&&CEL.raf);clearInterval(CEL&&CEL.si);window.removeEventListener('resize',rs);cv.remove()}};
+CEL.si=setInterval(sched,200);sched();CEL.raf=requestAnimationFrame(frame)}
+function celebrateStop(){if(CEL){try{CEL.stop()}catch(e){}CEL=null}}
 async function endTurn(){
 const al=S.pl.filter(p=>!p.out);
-if(al.length<2){S.over=1;if(window.ONL)ONL.pushNow();clearSave();bgStop();sfx('win');await modal(`<h3>🏆 ${esc(al[0].n)} menang!</h3><p>Selamat, dia menguasai Allwapoly.</p>`,['Main Lagi']);goHome();return}
+if(al.length<2){S.over=1;if(window.ONL)ONL.pushNow();clearSave();bgStop();celebrate();await modal(`<h3>🎉🏆 ${esc(al[0].n)} menang!</h3><p>Selamat, dia menguasai Allwapoly!</p>`,['Main Lagi']);celebrateStop();goHome();return}
 do{S.t=(S.t+1)%S.pl.length}while(cur().out);
 S.dbl=0;S.ph='roll';render()}
 document.addEventListener('click',e=>{ac();unlockSay();bgKick();const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=+t.dataset.v;if(NOTME()&&(a=='main'||a=='build'||a=='jail'))return;if(a=='n'){N=v;setupUI()}else if(a=='start')newGame();else if(a=='resume')begin(resume);else if(a=='help')help();else if(a=='pl'){OP=OP==v?-1:v;plUI()}else if(a=='home')$('hm').hidden=false;else if(a=='homeno')$('hm').hidden=true;else if(a=='homeyes')goHome();else if(a=='main'){if(!isBot())main()}else if(a=='mmus')menuMusToggle();else if(a=='bot'){bots[v]=!bots[v];setupUI()}else if(a=='solo'){N=v+1;bots=bots.map((x,k)=>k>0&&k<=v);setupUI()}else if(a=='build')build();else if(a=='jail')payJail();else if(a=='cell')cellInfo(v);else if(a=='snd'){SND=!SND;sv2('aw_snd',SND);auUI();sfx('buy')}else if(a=='mus'){MUS=!MUS;sv2('aw_mus',MUS);auUI();MUS?bgPlay():bgStop()}else if(a=='vox'){VOX=!VOX;sv2('aw_vox',VOX);auUI();VOX?say('Suara pemandu aktif!',0):cancelSay()}});
@@ -615,7 +670,7 @@ return BSC[key]=`<div class="isv"><svg viewBox="-66 -104 132 144" preserveAspect
 let LCN=0;
 function moneyWatch(){if(!S||!S.pl)return;if(!S.pc||S.pc.length!==S.pl.length){S.pc=S.pl.map(p=>p.c);return}let up=0;S.pl.forEach((p,k)=>{if(!p.out&&p.c>S.pc[k])up=1;S.pc[k]=p.c});if(up){const t=Date.now();if(t-LCN>350){LCN=t;setTimeout(()=>sfx('coin'),120)}}}
 function popCell(i){S.pop=i;render();setTimeout(()=>{if(S&&S.pop===i)S.pop=null},900)}
-function goHome(){if(window.ONL)ONL.leave();GEN++;clearTimeout(BOTT);BOTT=0;ACT=null;PC0=[];S.busy=0;S.rolling=0;bgStop();menuMus();cancelSay();$('m').hidden=true;$('hm').hidden=true;$('game').hidden=true;$('hdr').hidden=true;$('setup').hidden=false;setupUI();try{scrollTo(0,0)}catch(e){}}
+function goHome(){celebrateStop();if(window.ONL)ONL.leave();GEN++;clearTimeout(BOTT);BOTT=0;ACT=null;PC0=[];S.busy=0;S.rolling=0;bgStop();menuMus();cancelSay();$('m').hidden=true;$('hm').hidden=true;$('game').hidden=true;$('hdr').hidden=true;$('setup').hidden=false;setupUI();try{scrollTo(0,0)}catch(e){}}
 const TIPS=['Lempar dua dadu lalu jalan sesuai angka. Mendarat di kota kosong? Beli untuk mengklaim lahannya.','Tiap melewati petak Mulai kamu menerima gaji. Lewati Mulai sekali dulu agar bisa upgrade lahan.','Dadu kembar = giliran tambahan. Tiga kali kembar berturut-turut, kamu masuk penjara!','Kuasai satu set warna kota agar sewa lahanmu dua kali lipat.','Upgrade lahan milikmu sampai level 5 (Resort Bintang 5). Makin tinggi, makin mahal sewanya.','Mendarat di lahan lawan: bayar sewa, atau ambil alih lahannya dengan harga lebih tinggi.','Ketuk petak mana pun untuk melihat landmark kota dan info harganya.','Di penjara? Lempar dadu kembar untuk bebas, atau bayar denda.','Kartu Kesempatan dan Dana Umum bisa untung besar, bisa juga bikin buntung.','Uang habis? Jual aset untuk menutup utang. Pemain terakhir yang bertahan jadi pemenang!'];
 const LD_MS=15000,LD_FIRST=8000;
 let LA=null,MT=null,LAC=null,LAW=0;
