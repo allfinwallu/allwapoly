@@ -211,6 +211,23 @@ button.big{display:block;width:100%;margin-top:10px;font-size:18px;padding:14px}
 .isv{position:absolute;left:4%;right:4%;top:14%;bottom:22%;z-index:2;pointer-events:none}.isv svg{display:block;overflow:visible}
 @keyframes rise2{from{transform:scale(.05);opacity:0}}
 .c.pop .isv{animation:rise2 .8s cubic-bezier(.2,1.4,.4,1);transform-origin:50% 100%}
+.tki{width:1.15em;height:1.15em;border-radius:50%;object-fit:cover;vertical-align:middle;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.tkn .tki{width:100%;height:100%}
+#nm label .tki{width:46px;height:46px;flex:none}
+.flg u .tki{width:calc(var(--cw)*.2);height:calc(var(--cw)*.2);border:1px solid #fff}
+.who .tki{width:1.1em;height:1.1em;margin-right:.1em}
+.prh .tki{width:1.9em;height:1.9em;margin-right:4px}
+#avp{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:130}
+#avc{background:var(--sf);color:var(--tx);border-radius:16px;padding:16px;max-width:360px;width:100%;text-align:center}
+.avg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.avg button{padding:0;border:3px solid transparent;border-radius:50%;background:var(--bg);aspect-ratio:1;overflow:hidden;font-size:0;line-height:0}
+.avg button.sel{border-color:#1f6feb;box-shadow:0 0 0 2px #1f6feb55}
+.avg button:disabled{opacity:.3}
+.avg .tki{width:100%;height:100%;display:block}
+.avb{position:relative;cursor:pointer;display:inline-block;line-height:0}
+.avb::after{content:'✎';position:absolute;right:-5px;bottom:-5px;font-size:12px;line-height:18px;width:18px;height:18px;text-align:center;border-radius:50%;background:#fff;color:#000;box-shadow:0 1px 4px #0007}
+#oc .pls>div{display:flex;align-items:center;justify-content:center;gap:8px}
+#oc .pls .tki{width:2.3em;height:2.3em}
 </style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c0392b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -241,7 +258,7 @@ button.big{display:block;width:100%;margin-top:10px;font-size:18px;padding:14px}
 var GEN=0;const $=id=>document.getElementById(id),sl=ms=>{const g=GEN,k=isBot()?.62:1;return new Promise(r=>setTimeout(()=>{if(g===GEN)r()},ms*k))},rd=()=>1+Math.floor(Math.random()*6);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const m=n=>{const r=n*10000,f=x=>x.toLocaleString('id-ID',{maximumFractionDigits:2});return r>=1e9?'Rp'+f(r/1e9)+' M':r>=1e6?'Rp'+f(r/1e6)+' jt':'Rp'+f(r/1000)+' rb'};
-const PC=['#e63946','#2a7de1','#2fa84f','#f4a300','#9b59b6','#1abc9c','#ff6b9d','#6c757d'],TK=['🛵','🚗','🛺','🚲','🛴','🚌','🚁','⛵'];
+const PC=['#e63946','#2a7de1','#2fa84f','#f4a300','#9b59b6','#1abc9c','#ff6b9d','#6c757d'],TK=['🛵','🚗','🛺','🚲','🛴','🚌','🚁','⛵'],AVS=(()=>{try{const a=JSON.parse(localStorage.getItem('aw_av')||'null');if(Array.isArray(a)&&a.length===8&&[...a].sort().join()==='0,1,2,3,4,5,6,7')return a}catch(e){}return[0,1,2,3,4,5,6,7]})(),avSave=()=>{try{localStorage.setItem('aw_av',JSON.stringify(AVS))}catch(e){}},tkv=(a,c)=>`<img class="tki${c?' '+c:''}" src="tk${a}.webp" alt="" draggable="false">`,tkh=(k,c)=>tkv(S&&S.pl&&S.pl[k]&&S.pl[k].av!=null?S.pl[k].av:k,c);
 const GC=['#8b5a3c','#8fd3f4','#e66fb0','#f39a2b','#e5383b','#f5d90a','#2fa84f','#2457c5'];
 const F=['','⚀','⚁','⚂','⚃','⚄','⚅'];
 const raw=`s|Mulai
@@ -411,28 +428,36 @@ function sav(){try{if(window.ONL&&ONL.on())return;if(!S||S.over||S.busy||S.rolli
 function flushSav(){if(SVT){clearTimeout(SVT);SVT=0}try{if(window.ONL&&ONL.on())return;if(S&&!S.over&&!S.busy&&!S.rolling&&!$('game').hidden&&$('m').hidden)localStorage.setItem(SK,JSON.stringify({v:1,ts:Date.now(),N:S.pl.length,names:S.pl.map(p=>p.n),S:Object.assign({},S,{busy:0,rolling:0,pop:null,dest:null})}))}catch(e){}}
 addEventListener('pagehide',flushSav);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSav()});
 function resume(){const d=loadSave();if(!d)return start();GEN++;PC0=[];N=d.N;names=d.names.concat(Array(8).fill('')).slice(0,8);S=d.S;bots=S.pl.map(p=>!!p.bot).concat(Array(8).fill(false)).slice(0,8);clearTimeout(BOTT);BOTT=0;S.busy=0;S.rolling=0;S.pop=null;S.dest=null;
-$('tks').className=N>4?'many':'';$('tks').innerHTML=S.pl.map((p,k)=>`<div class="tkn" id="tk${k}" style="background:${PC[k]}">${TK[k]}</div>`).join('');$('setup').hidden=true;$('game').hidden=false;$('hdr').hidden=false;PLC='';render();auUI();bgPlay()}
+$('tks').className=N>4?'many':'';$('tks').innerHTML=S.pl.map((p,k)=>`<div class="tkn" id="tk${k}" style="background:${PC[k]}">${tkh(k)}</div>`).join('');$('setup').hidden=true;$('game').hidden=false;$('hdr').hidden=false;PLC='';render();auUI();bgPlay()}
 async function newGame(){if(BEG)return;if(!bots.slice(0,N).some(x=>!x)){await modal('<h3>Minimal satu pemain manusia</h3><p>Matikan ikon 🤖 pada setidaknya satu pemain.</p>',['OK']);return}
 if(loadSave()){const x=await modal('<h3>Mulai permainan baru?</h3><p>Permainan tersimpan akan terhapus dan diganti yang baru.</p>',['Ya, mulai baru','Batal']);if(x!=0)return}begin()}
+function avPick(cur,taken,cb){
+let e=document.getElementById('avp');if(e)e.remove();
+e=document.createElement('div');e.id='avp';
+e.innerHTML='<div id="avc"><h3>Pilih Gambar Token</h3><div class="avg">'+Array.from({length:8},(_,a)=>`<button data-av="${a}" class="${a===cur?'sel':''}" ${taken&&taken.indexOf(a)>=0?'disabled':''}>${tkv(a)}</button>`).join('')+'</div><button class="sec" data-av="x">Tutup</button></div>';
+e.addEventListener('click',ev=>{const b=ev.target.closest('[data-av]');if(!b){if(ev.target===e)e.remove();return}ev.stopPropagation();const v=b.dataset.av;e.remove();if(v!=='x')cb(+v)});
+document.body.appendChild(e)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a="av"]');if(!t)return;const k=+t.dataset.v;if(bots[k])return;
+avPick(AVS[k],[],a=>{const j=AVS.indexOf(a);if(j>=0)AVS[j]=AVS[k];AVS[k]=a;avSave();setupUI()})});
 function help(){if(!$('m').hidden)return;modal('<h3>❔ Cara Main</h3><div class="hlp"><p>🎲 <b>Lempar dadu</b>, jalan sesuai angka, lalu beli kota yang kosong.</p><p>🏷️ <b>Strip atas petak</b>: harga bila belum dimiliki. Bila sudah dimiliki: level bangunan (▪) dan sewa saat ini.</p><p>🔢 <b>Angka kuning di petak</b>: jumlah langkah dari posisimu (2–12 = bisa dicapai dengan dua dadu).</p><p>🧑 <b>Panel pemain</b>: ketuk kartu pemain untuk melihat daftar propertinya. Kotak warna menunjukkan set warna yang dimiliki. Set penuh = sewa dua kali lipat.</p><p>💰 <b>Jual</b>: ketuk petak milikmu saat giliranmu untuk menjual ke bank.</p><p>🏗️ <b>Bangun</b>: berdiri di lahanmu lalu tekan Bangun untuk naik level.</p><p>🤖 <b>Bot</b>: di Menu Pemain pilih "1 bot" dst. untuk main sendiri, atau ketuk ikon 🤖 di samping nama pemain. Bot membeli, upgrade, dan memutuskan sendiri.</p><p>💾 <b>Simpan otomatis</b>: permainan tersimpan di perangkat ini dan bisa dilanjutkan dari Menu Pemain.</p></div>',['Tutup'])}
 function setupUI(){
 const sd=loadSave();$('rs').innerHTML=sd?`<button class="rsb" data-a="resume">▶ Lanjutkan Permainan</button><div class="rss">${sd.S.pl.length} pemain: ${sd.names.map(esc).join(', ')} · ${new Date(sd.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>`:'';
 $('np').innerHTML=`<button class="stp" data-a="n" data-v="${Math.max(2,N-1)}" ${N<=2?'disabled':''} aria-label="Kurangi pemain">−</button><div class="cnt"><b>${N}</b> pemain</div><button class="stp" data-a="n" data-v="${Math.min(8,N+1)}" ${N>=8?'disabled':''} aria-label="Tambah pemain">+</button>`;mtUI();
 $('bt').innerHTML='';
-$('nm').innerHTML=Array.from({length:N},(_,k)=>`<label><span>${bots[k]?'🤖':TK[k]}</span><input maxlength="12" value="${esc(names[k])}" placeholder="${bots[k]?'Bot':'Pemain '+(k+1)}" data-k="${k}"><button class="bt${bots[k]?' on':''}" data-a="bot" data-v="${k}" title="Jadikan bot">🤖</button></label>`).join('')}
-function start(){
-GEN++;clearTimeout(BOTT);BOTT=0;PC0=[];PLC='';OP=-1;S={pc:null,pl:Array.from({length:N},(_,k)=>({n:names[k].trim()||(bots[k]?'Bot '+bots.slice(0,k+1).filter(Boolean).length:'Pemain '+(k+1)),c:500,laps:0,pos:0,jail:0,jt:0,out:0,bot:!!bots[k]})),t:0,own:Array(40).fill(-1),lv:Array(40).fill(0),ph:'roll',dbl:0,busy:0,d:[1,1],last:0,log:['Selamat bermain Allwapoly!'],dk:{c:sh(K2),d:sh(D2)},di:{c:0,d:0}};
-$('tks').className=N>4?'many':'';$('tks').innerHTML=S.pl.map((p,k)=>`<div class="tkn" id="tk${k}" style="background:${PC[k]}">${TK[k]}</div>`).join('');$('setup').hidden=true;$('game').hidden=false;$('hdr').hidden=false;render();auUI();bgPlay()}
+$('nm').innerHTML=Array.from({length:N},(_,k)=>`<label><span${bots[k]?'':` class="avb" data-a="av" data-v="${k}" title="Ganti gambar token"`}>${bots[k]?'🤖':tkv(AVS[k])}</span><input maxlength="12" value="${esc(names[k])}" placeholder="${bots[k]?'Bot':'Pemain '+(k+1)}" data-k="${k}"><button class="bt${bots[k]?' on':''}" data-a="bot" data-v="${k}" title="Jadikan bot">🤖</button></label>`).join('')}
+function start(av){
+GEN++;clearTimeout(BOTT);BOTT=0;PC0=[];PLC='';OP=-1;S={pc:null,pl:Array.from({length:N},(_,k)=>({n:names[k].trim()||(bots[k]?'Bot '+bots.slice(0,k+1).filter(Boolean).length:'Pemain '+(k+1)),c:500,laps:0,pos:0,jail:0,jt:0,out:0,bot:!!bots[k],av:(av||AVS)[k]})),t:0,own:Array(40).fill(-1),lv:Array(40).fill(0),ph:'roll',dbl:0,busy:0,d:[1,1],last:0,log:['Selamat bermain Allwapoly!'],dk:{c:sh(K2),d:sh(D2)},di:{c:0,d:0}};
+$('tks').className=N>4?'many':'';$('tks').innerHTML=S.pl.map((p,k)=>`<div class="tkn" id="tk${k}" style="background:${PC[k]}">${tkh(k)}</div>`).join('');$('setup').hidden=true;$('game').hidden=false;$('hdr').hidden=false;render();auUI();bgPlay()}
 function render(){
 let h='';const H=[];
 B.forEach((s,i)=>{const[r,c]=pos(i),o=S.own[i],lv=S.lv[i],own=o>=0&&['p','r','u'].includes(s.t);
 const bar=stripHtml(i,s,o,lv);
 const dd=(i-cur().pos+40)%40,nb=S.ph=='roll'&&!S.busy&&!cur().jail&&dd>1&&dd<13?`<em class="nb">${dd}</em>`:'';
 const cl=(S.dest===i?' dst':'')+(own?' own':'')+(S.pop===i?' pop':'');
-const b3=lv>0&&s.t=='p'?bldSvg(lv,PC[o]):'',flag=own?`<span class="flg"><u style="background:${PC[o]}">${TK[o]}</u></span>`:'';
+const b3=lv>0&&s.t=='p'?bldSvg(lv,PC[o]):'',flag=own?`<span class="flg"><u style="background:${PC[o]}">${tkh(o)}</u></span>`:'';
 H.push(`<div class="c a${i}${cl}" data-a="cell" data-v="${i}" style="grid-area:${r}/${c}${own?';--oc:'+PC[o]:''}">${bar}${b3}${flag}<b class="nm">${dnm(s.n)}</b>${nb}</div>`)});
 const lab=NOTME()?'⏳ Giliran '+esc(cur().n):cur().bot?'🤖 Bot bermain…':S.ph=='roll'?(S.dbl>0?'🎲 Lempar Lagi':'🎲 Lempar Dadu'):'Akhiri Giliran';
-H.push(`<div class="ctr"><div class="ttl">ALLWAPOLY</div><div class="who" style="color:${PC[S.t]}">${TK[S.t]} ${esc(cur().n)}</div>${S.dest!=null?`<div class="dn">🎯 ${esc(B[S.dest].n)}</div>`:''}<div class="decks"><div class="dk kc">❓<small>KESEMPATAN</small></div><div class="dk kd">📦<small>DANA UMUM</small></div></div><div class="dice">${cube(S.d[0],S.rolling)}${cube(S.d[1],S.rolling)}</div><button class="big" data-a="main" ${S.busy||cur().bot||NOTME()?'disabled':''}>${lab}</button></div>`);
+H.push(`<div class="ctr"><div class="ttl">ALLWAPOLY</div><div class="who" style="color:${PC[S.t]}">${tkh(S.t)} ${esc(cur().n)}</div>${S.dest!=null?`<div class="dn">🎯 ${esc(B[S.dest].n)}</div>`:''}<div class="decks"><div class="dk kc">❓<small>KESEMPATAN</small></div><div class="dk kd">📦<small>DANA UMUM</small></div></div><div class="dice">${cube(S.d[0],S.rolling)}${cube(S.d[1],S.rolling)}</div><button class="big" data-a="main" ${S.busy||cur().bot||NOTME()?'disabled':''}>${lab}</button></div>`);
 paint(H);
 S.pl.forEach((p,k)=>{const e=$('tk'+k);if(!e)return;const[r,c]=pos(p.pos),mn=S.pl.length>4,ox=(mn?[0,.25,.5,0,.25,.5,0,.25]:[0,.3,0,.3])[k],oy=(mn?[0,0,0,.25,.25,.25,.5,.5]:[0,0,.3,.3])[k];e.style.left=`calc(var(--pt)*${c-1} + var(--cw)*${ox})`;e.style.top=`calc(var(--pt)*${r-1} + var(--cw)*${oy})`;e.style.display=p.out?'none':'flex';e.classList.toggle('on',k==S.t)});
 plUI();
@@ -460,7 +485,7 @@ G.forEach((g,gi)=>{const l=g.filter(i=>S.own[i]==k);if(!l.length)return;const f=
 const ro=mine.filter(i=>B[i].t=='r'),uo=mine.filter(i=>B[i].t=='u');
 if(ro.length)det+='<div class="gh"><i style="background:#4a4f57"></i>Transportasi</div>'+ro.map(it).join('');
 if(uo.length)det+='<div class="gh"><i style="background:#4a4f57"></i>Usaha</div>'+uo.map(it).join('')}}
-return `<div class="pr${k==S.t?' on':''}" style="border-left:5px solid ${PC[k]}" data-a="pl" data-v="${k}"><div class="prh"><span>${TK[k]} ${p.bot?'🤖 ':''}<b>${esc(p.n)}</b>${p.jail?' ⛓️':''}${p.out?' ❌':''}${k==S.t&&!p.out?' ◀':''}</span><b>${m(p.c)}</b></div><div class="prs"><span>🏠 ${mine.length} properti · aset ${m(val)}</span>${chips}</div>${det}</div>`}).join('');
+return `<div class="pr${k==S.t?' on':''}" style="border-left:5px solid ${PC[k]}" data-a="pl" data-v="${k}"><div class="prh"><span>${tkh(k)} ${p.bot?'🤖 ':''}<b>${esc(p.n)}</b>${p.jail?' ⛓️':''}${p.out?' ❌':''}${k==S.t&&!p.out?' ◀':''}</span><b>${m(p.c)}</b></div><div class="prs"><span>🏠 ${mine.length} properti · aset ${m(val)}</span>${chips}</div>${det}</div>`}).join('');
 if(h!==PLC){PLC=h;$('pl').innerHTML=h}}
 let PC0=[];
 function paint(H){const bd=$('board');if(bd.children.length!==H.length||!PC0.length){bd.innerHTML=H.join('');PC0=H.slice();return}

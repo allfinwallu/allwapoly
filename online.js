@@ -37,13 +37,31 @@ const getName=()=>{const v=($$('on')&&$$('on').value||'').trim();if(v)LS('aw_ona
 const getCode=()=>(($$('oco')&&$$('oco').value)||'').trim().toUpperCase();
 const rc=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
 
+/* ---------- gambar token ---------- */
+const myAv=()=>{const v=LS('aw_oav');return Number.isInteger(v)&&v>=0&&v<8?v:(typeof AVS!=='undefined'?AVS[0]:0)};
+const freeAv=(pl,want)=>{const t=new Set((pl||[]).map(p=>p.av));if(!t.has(want))return want;let a=0;while(t.has(a))a++;return a};
+const finAv=pl=>{const used=new Set(),out=[];pl.forEach(p=>{const a=p&&p.av;if(Number.isInteger(a)&&a>=0&&a<8&&!used.has(a)){used.add(a);out.push(a)}else out.push(-1)});for(let i=0;i<out.length;i++)if(out[i]<0){let a=0;while(used.has(a))a++;used.add(a);out[i]=a}return out};
+const avSeat=k=>{const q=(S&&S.pl&&ON&&ON.inited&&S.pl[k])?S.pl[k].av:((ON&&ON.players&&ON.players[k])||{}).av;return q!=null?q:k};
+const avTag=(p,k)=>{const a=p.av!=null?p.av:k;return p.id===CID?`<span data-o="av" class="avb" title="Ganti gambar token">${tkv(a)}</span>`:tkv(a)};
+async function changeAv(a){
+  if(!ON||ON.started||!sb)return;
+  try{for(let i=0;i<4;i++){
+    const {data}=await sb.from('rooms').select('*').eq('code',ON.code).maybeSingle();
+    if(!data||data.status!=='lobby')return;
+    const pl=(data.players||[]).slice(),ix=pl.findIndex(p=>p.id===CID);if(ix<0)return;
+    if(pl.some((p,k)=>k!==ix&&p.av===a)){lobby();return}
+    pl[ix]=Object.assign({},pl[ix],{av:a});
+    const {data:u}=await sb.from('rooms').update({players:pl,ver:data.ver+1}).eq('code',ON.code).eq('ver',data.ver).select();
+    if(u&&u.length){ON.players=u[0].players;ON.ver=u[0].ver;LS('aw_oav',a);lobby();return}}}
+  catch(e){}}
+
 /* ---------- lobi ---------- */
 function lobby(){
   if(!ON||ON.started)return;
   const pl=ON.players||[],tk=(typeof TK!=='undefined'?TK:[]);
   show(`<h3>🌐 Ruang Online</h3><p>Bagikan kode ini ke temanmu:</p><div class="code">${ON.code}</div>
   <button class="sec" data-o="copy" style="width:auto;padding:6px 12px">📋 Salin kode</button>
-  <div class="pls">${pl.map((p,k)=>`<div>${tk[k]||'👤'} ${E(p.name)}${k==0?' (host)':''}${p.id===CID?' — kamu':''}</div>`).join('')}</div>
+  <div class="pls">${pl.map((p,k)=>`<div>${avTag(p,k)} ${E(p.name)}${k==0?' (host)':''}${p.id===CID?' — kamu':''}</div>`).join('')}</div>
   ${ON.host?`<button data-o="start" ${pl.length<2?'disabled':''}>▶ Mulai Main (${pl.length} pemain)</button>`:'<p>Menunggu host memulai permainan…</p>'}
   <button class="sec" data-o="out">Keluar Ruang</button>`)}
 
@@ -78,13 +96,13 @@ function startGame(r){
     if(!ON)return;
     if(fresh){
       N=ON.players.length;names=ON.players.map(p=>p.name).concat(Array(8).fill('')).slice(0,8);bots=Array(8).fill(false);
-      ON.inited=1;ON.ready=1;start()}
+      const fin=finAv(ON.players);ON.inited=1;ON.ready=1;start(fin)}
     else{ON.ready=1;init()}})}
 function init(){
   if(!ON||ON.inited||!ON.ready||!ON.remote)return;
   ON.inited=1;ON.applying=1;
   try{S=ON.remote;S.busy=0;S.rolling=0;ON.held=(S.t===ON.seat);N=S.pl.length;bots=Array(8).fill(false);GEN++;PC0=[];PLC='';OP=-1;
-    $('tks').className=N>4?'many':'';$('tks').innerHTML=S.pl.map((p,k)=>`<div class="tkn" id="tk${k}" style="background:${PC[k]}">${TK[k]}</div>`).join('');
+    $('tks').className=N>4?'many':'';$('tks').innerHTML=S.pl.map((p,k)=>`<div class="tkn" id="tk${k}" style="background:${PC[k]}">${tkh(k)}</div>`).join('');
     $('setup').hidden=true;$('game').hidden=false;$('hdr').hidden=false;render();auUI();bgPlay()}
   finally{ON.applying=0}
   if(S.over)over()}
@@ -136,7 +154,7 @@ function chatUI(){chatCss();
     document.body.appendChild(p)}
   $$('cb').hidden=false}
 function chatDraw(){const l=$$('cl');if(!l)return;const pc=(typeof PC!=='undefined'?PC:[]);
-  l.innerHTML=CH.msgs.map(m=>`<div class="cm${ON&&m.seat===ON.seat?' me':''}"><b style="color:${pc[m.seat]||'inherit'}">${E(m.name)}</b> ${E(m.msg)}</div>`).join('')||'<div class="ce">Belum ada pesan. Sapa temanmu!</div>';
+  l.innerHTML=CH.msgs.map(m=>`<div class="cm${ON&&m.seat===ON.seat?' me':''}">${m.seat>=0&&m.seat<8?tkv(avSeat(m.seat)):''} <b style="color:${pc[m.seat]||'inherit'}">${E(m.name)}</b> ${E(m.msg)}</div>`).join('')||'<div class="ce">Belum ada pesan. Sapa temanmu!</div>';
   l.scrollTop=l.scrollHeight;const n=$$('cbn');if(n){n.hidden=!CH.unread;n.textContent=CH.unread>9?'9+':CH.unread}}
 function addMsg(m,quiet){if(!m||CH.ids.has(m.id))return;CH.ids.add(m.id);CH.msgs.push(m);if(CH.msgs.length>100)CH.msgs.shift();
   if(m.id>CH.last)CH.last=m.id;if(!quiet&&!CH.open&&ON&&m.seat!==ON.seat)CH.unread++;if(!quiet&&ON&&ON.started)bubble(m);chatDraw()}
@@ -167,7 +185,7 @@ function bubble(m,force){if(CH.open&&!force)return;extraCss();
   let c=$$('bub');if(!c){c=document.createElement('div');c.id='bub';document.body.appendChild(c)}
   const pc=(typeof PC!=='undefined'?PC:[]),col=pc[m.seat]||'#1f6feb',d=document.createElement('div');
   d.className='bb'+(ON&&m.seat===ON.seat?' me':'');d.style.borderColor=col;
-  d.innerHTML=`<b style="color:${col}">${E(m.name)}</b> ${E(m.msg)}`;
+  d.innerHTML=`${m.seat>=0&&m.seat<8?tkv(avSeat(m.seat)):''} <b style="color:${col}">${E(m.name)}</b> ${E(m.msg)}`;
   c.appendChild(d);while(c.children.length>4)c.firstChild.remove();
   const life=Math.min(7000,3200+String(m.msg).length*45);
   setTimeout(()=>d.classList.add('out'),life);setTimeout(()=>d.remove(),life+1300)}
@@ -236,9 +254,9 @@ window.ONL={
 async function createRoom(){
   const name=getName();
   try{await client();let code,err=null;
-    for(let i=0;i<6;i++){code=rc();const {error}=await sb.from('rooms').insert({code,status:'lobby',players:[{id:CID,name}],ver:0});err=error;if(!error)break;if(error.code!=='23505')break}
+    for(let i=0;i<6;i++){code=rc();const {error}=await sb.from('rooms').insert({code,status:'lobby',players:[{id:CID,name,av:myAv()}],ver:0});err=error;if(!error)break;if(error.code!=='23505')break}
     if(err)return menu('Gagal membuat ruang: '+err.message+' (sudah menjalankan supabase-setup.sql?)');
-    await enter(code,0,true,{ver:0,players:[{id:CID,name}],status:'lobby'})}
+    await enter(code,0,true,{ver:0,players:[{id:CID,name,av:myAv()}],status:'lobby'})}
   catch(e){menu(e.message)}}
 async function joinRoom(){
   const name=getName(),code=getCode();if(code.length<4)return menu('Masukkan kode ruang.');
@@ -251,7 +269,7 @@ async function joinRoom(){
       if(seat>=0)return enter(code,seat,seat===0,data);
       if(data.status!=='lobby')return menu('Permainan di ruang ini sudah dimulai.');
       if(pl.length>=8)return menu('Ruang penuh (maks. 8 pemain).');
-      pl=[...pl,{id:CID,name}];
+      pl=[...pl,{id:CID,name,av:freeAv(pl,myAv())}];
       const {data:u,error:e2}=await sb.from('rooms').update({players:pl,ver:data.ver+1}).eq('code',code).eq('ver',data.ver).select();
       if(e2)return menu('Gagal: '+e2.message);
       if(u&&u.length)return enter(code,pl.length-1,false,u[0])}
@@ -292,6 +310,7 @@ document.addEventListener('click',async e=>{
   else if(k=='join')joinRoom();
   else if(k=='start')startRoom();
   else if(k=='out')leaveLobby();
+  else if(k=='av'){const ix=ON.players.findIndex(p=>p.id===CID),tk2=ON.players.filter((p,i)=>i!==ix&&p.av!=null).map(p=>p.av);avPick(ix>=0&&ON.players[ix].av!=null?ON.players[ix].av:ix,tk2,changeAv)}
   else if(k=='copy'){try{await navigator.clipboard.writeText(ON.code);o.textContent='✅ Tersalin'}catch(x){o.textContent='Kode: '+ON.code}}
 });
 })();

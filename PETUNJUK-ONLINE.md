@@ -17,3 +17,4 @@ Catatan: kebijakan RLS di SQL sengaja terbuka (cocok untuk game santai). Jangan 
 - **Bubble chat**: pesan chat langsung muncul sebagai gelembung di layar, lalu memudar transparan. Muncul lagi setiap ada pesan baru.
 - **Anti-refresh**: saat main online, refresh (F5/Ctrl+R/tarik layar/tombol back) dicegah atau dimintai konfirmasi. Kalau halaman tetap termuat ulang, pemain otomatis masuk lagi ke ruang yang sama.
 - Tidak perlu mengubah SQL Supabase.
+- **Pilih token**: ketuk gambar token (ikon ✎) di menu pemain atau di lobi online untuk memilih salah satu dari 8 gambar. Di lobi online, gambar yang sudah dipakai pemain lain tidak bisa dipilih.
