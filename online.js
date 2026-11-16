@@ -82,7 +82,7 @@ function startGame(r){
 function init(){
   if(!ON||ON.inited||!ON.ready||!ON.remote)return;
   ON.inited=1;ON.applying=1;
-  try{S=ON.remote;S.busy=0;S.rolling=0;N=S.pl.length;bots=Array(8).fill(false);GEN++;PC0=[];PLC='';OP=-1;
+  try{S=ON.remote;S.busy=0;S.rolling=0;ON.held=(S.t===ON.seat);N=S.pl.length;bots=Array(8).fill(false);GEN++;PC0=[];PLC='';OP=-1;
     $('tks').className=N>4?'many':'';$('tks').innerHTML=S.pl.map((p,k)=>`<div class="tkn" id="tk${k}" style="background:${PC[k]}">${TK[k]}</div>`).join('');
     $('setup').hidden=true;$('game').hidden=false;$('hdr').hidden=false;render();auUI();bgPlay()}
   finally{ON.applying=0}
@@ -90,7 +90,7 @@ function init(){
 function apply(){
   if(!ON)return;if(!ON.inited){init();return}
   const prev=S;ON.applying=1;
-  try{S=ON.remote;if(S.pl)S.pl.forEach(p=>p.bot=false);
+  try{S=ON.remote;if(S.pl)S.pl.forEach(p=>p.bot=false);ON.held=(S.t===ON.seat);
     try{if(S.rolling&&!(prev&&prev.rolling))sfx('dice');else if(prev&&prev.rolling&&!S.rolling)sfx('land')}catch(e){}
     render()}
   finally{ON.applying=0}
