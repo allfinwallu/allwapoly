@@ -23,9 +23,30 @@ async function client(){
 
 /* ---------- akun Google (satu sesi per perangkat/browser) ---------- */
 const CID_LOCAL=CID;let USER=null;
-function applyUser(u){USER=u||null;CID=USER?USER.id:CID_LOCAL}
+let PFOPEN=0,PFROM='';
+function applyUser(u){USER=u||null;CID=USER?USER.id:CID_LOCAL;try{renderChip()}catch(e){}}
 const gName=()=>{const m=(USER&&USER.user_metadata)||{};return String(m.full_name||m.name||(USER&&USER.email||'').split('@')[0]||'').trim()};
 const gPic=()=>{const m=(USER&&USER.user_metadata)||{};return m.avatar_url||m.picture||''};
+/* ---------- foto profil: hanya alamat Google atau bucket avatars milik project ini yang dipercaya ---------- */
+const OK_H=(()=>{try{return new URL(CFG.url).host}catch(e){return ''}})();
+function okPh(u){
+  if(typeof u!=='string'||u.length>400||!/^https:\/\/[^\s"'<>\\`]+$/.test(u))return '';
+  try{const x=new URL(u);
+    if(/(^|\.)googleusercontent\.com$/.test(x.hostname))return u;
+    if(OK_H&&x.host===OK_H&&x.pathname.indexOf('/storage/v1/object/public/avatars/')===0)return u}catch(e){}
+  return ''}
+const meta=()=>(USER&&USER.user_metadata)||{};
+const pMode=()=>{const m=meta().aw_mode;return m==='custom'||m==='token'?m:'google'};
+const myPh=()=>{const m=pMode();if(m==='token')return '';if(m==='custom'){const c=okPh(meta().aw_photo);if(c)return c}return okPh(gPic())};
+const phSeat=k=>{const p=((ON&&ON.players)||[])[k];return p?okPh(p.ph):''};
+const mkMe=(name,av)=>{const o={id:CID,name,av},p=myPh();if(p)o.ph=p;return o};
+function renderChip(){
+  const host=$$('setup');if(!host)return;let b=$$('acct');
+  if(!USER){if(b)b.hidden=true;return}
+  if(!b){b=document.createElement('button');b.id='acct';b.dataset.o='profile';b.setAttribute('aria-label','Akun saya');host.insertBefore(b,host.firstChild)}
+  const ph=myPh();
+  b.innerHTML=(ph?`<img src="${E(ph)}" alt="" referrerpolicy="no-referrer">`:`<span>${tkv(myAv())}</span>`)+`<b>${E((nm()||gName()||'Akun').slice(0,12))}</b>`;
+  b.hidden=false}
 async function syncUser(){await client();try{const {data}=await sb.auth.getSession();applyUser(data&&data.session&&data.session.user||null)}catch(e){applyUser(null)}return USER}
 async function googleLogin(){
   try{await client();
@@ -48,13 +69,14 @@ async function openOnline(){
 
 /* ---------- overlay ---------- */
 function show(h){let e=$$('ol');if(!e){e=document.createElement('div');e.id='ol';document.body.appendChild(e)}e.innerHTML='<div id="oc">'+h+'</div>';e.hidden=false}
-function hide(){const e=$$('ol');if(e)e.hidden=true}
+function hide(){PFOPEN=0;PFROM='';const e=$$('ol');if(e)e.hidden=true}
 const nm=()=>LS('aw_oname')||'';
 function menu(msg){
+  PFOPEN=0;PFROM='menu';
   const sv=LS('aw_room');
-  const pic=gPic(),dn=nm()||gName().slice(0,12);
+  const pic=myPh(),dn=nm()||gName().slice(0,12);
   show(`<h3>🌐 Main Online</h3>
-  ${USER?`<div class="acc">${pic?`<img src="${E(pic)}" alt="" referrerpolicy="no-referrer">`:'<span>👤</span>'}<div><b>${E(gName()||'Akun Google')}</b><small>${E(USER.email||'')}</small></div><a data-o="logout">Keluar</a></div>`:''}
+  ${USER?`<div class="acc" data-o="profile" style="cursor:pointer" title="Profil & foto">${pic?`<img src="${E(pic)}" alt="" referrerpolicy="no-referrer">`:'<span>👤</span>'}<div><b>${E(gName()||'Akun Google')}</b><small>${E(USER.email||'')}</small></div><a data-o="logout">Keluar</a></div>`:''}
   <p>Main bareng teman di perangkat berbeda. Maksimal 8 pemain.</p>
   <input id="on" maxlength="12" placeholder="Namamu" value="${E(dn)}">
   <button data-o="create">➕ Buat Ruang Baru</button>
@@ -62,6 +84,7 @@ function menu(msg){
   <input id="oco" maxlength="5" placeholder="KODE" value="${sv?E(sv.code):''}" style="text-transform:uppercase;letter-spacing:.2em">
   <button data-o="join">🚪 Gabung / Masuk Lagi</button>
   ${msg?`<div class="oerr">${E(msg)}</div>`:''}
+  <button class="sec" data-o="profile">👤 Profil & Foto</button>
   <button class="sec" data-o="close">Tutup</button>`)}
 const getName=()=>{const v=($$('on')&&$$('on').value||'').trim();if(v)LS('aw_oname',v);return v||'Pemain'};
 const getCode=()=>(($$('oco')&&$$('oco').value)||'').trim().toUpperCase();
@@ -72,7 +95,7 @@ const myAv=()=>{const v=LS('aw_oav');return Number.isInteger(v)&&v>=0&&v<8?v:(ty
 const freeAv=(pl,want)=>{const t=new Set((pl||[]).map(p=>p.av));if(!t.has(want))return want;let a=0;while(t.has(a))a++;return a};
 const finAv=pl=>{const used=new Set(),out=[];pl.forEach(p=>{const a=p&&p.av;if(Number.isInteger(a)&&a>=0&&a<8&&!used.has(a)){used.add(a);out.push(a)}else out.push(-1)});for(let i=0;i<out.length;i++)if(out[i]<0){let a=0;while(used.has(a))a++;used.add(a);out[i]=a}return out};
 const avSeat=k=>{const q=(S&&S.pl&&ON&&ON.inited&&S.pl[k])?S.pl[k].av:((ON&&ON.players&&ON.players[k])||{}).av;return q!=null?q:k};
-const avTag=(p,k)=>{const a=p.av!=null?p.av:k;return p.id===CID?`<span data-o="av" class="avb" title="Ganti gambar token">${tkv(a)}</span>`:tkv(a)};
+const avTag=(p,k)=>{const a=p.av!=null?p.av:k;return p.id===CID?`<span data-o="av" class="avb" title="Ganti gambar token">${tkv(a,'',okPh(p.ph))}</span>`:tkv(a,'',okPh(p.ph))};
 async function changeAv(a){
   if(!ON||ON.started||!sb)return;
   try{for(let i=0;i<4;i++){
@@ -88,11 +111,13 @@ async function changeAv(a){
 /* ---------- lobi ---------- */
 function lobby(){
   if(!ON||ON.started)return;
+  PFOPEN=0;
   const pl=ON.players||[],tk=(typeof TK!=='undefined'?TK:[]);
   show(`<h3>🌐 Ruang Online</h3><p>Bagikan kode ini ke temanmu:</p><div class="code">${ON.code}</div>
   <button class="sec" data-o="copy" style="width:auto;padding:6px 12px">📋 Salin kode</button>
   <div class="pls">${pl.map((p,k)=>`<div>${avTag(p,k)} ${E(p.name)}${k==0?' (host)':''}${p.id===CID?' — kamu':''}</div>`).join('')}</div>
   ${ON.host?`<button data-o="start" ${pl.length<2?'disabled':''}>▶ Mulai Main (${pl.length} pemain)</button>`:'<p>Menunggu host memulai permainan…</p>'}
+  <button class="sec" data-o="profile">📷 Foto & Profil</button>
   <button class="sec" data-o="out">Keluar Ruang</button>`)}
 
 /* ---------- koneksi ---------- */
@@ -110,13 +135,14 @@ async function enter(code,seat,host,row){
       if(v&&v.ver>ON.ver){const {data}=await sb.from('rooms').select('*').eq('code',ON.code).maybeSingle();if(data)onRow(data)}
       chatPoll()}catch(e){}},3000);
   chatStart();
+  if(row&&row.status==='lobby')setTimeout(syncPh,400);
   if(row&&row.status==='playing')startGame(row);else lobby()}
 function onRow(r){
   if(!ON||!r)return;
   if(Array.isArray(r.players)){ON.players=r.players;const i=r.players.findIndex(p=>p.id===CID);if(i>=0)ON.seat=i}
   if(r.status==='playing'&&!ON.started){ON.ver=Math.max(ON.ver,r.ver);startGame(r);return}
   const newer=r.ver>ON.ver;if(newer){ON.ver=r.ver;ON.act=Date.now()}
-  if(!ON.started){lobby();return}
+  if(!ON.started){if(!PFOPEN)lobby();return}
   if(newer&&r.state&&r.by!==ON.seat){ON.remote=r.state;apply()}}
 function startGame(r){
   ON.started=1;ON.act=Date.now();hide();ON.remote=r.state||null;LS('aw_room',{code:ON.code,playing:1});guardOn();
@@ -209,7 +235,7 @@ function chatUI(){chatCss();
     document.body.appendChild(p)}
   $$('cb').hidden=false}
 function chatDraw(){const l=$$('cl');if(!l)return;const pc=(typeof PC!=='undefined'?PC:[]);
-  l.innerHTML=CH.msgs.map(m=>`<div class="cm${ON&&m.seat===ON.seat?' me':''}">${m.seat>=0&&m.seat<8?tkv(avSeat(m.seat)):''} <b style="color:${pc[m.seat]||'inherit'}">${E(m.name)}</b> ${E(m.msg)}</div>`).join('')||'<div class="ce">Belum ada pesan. Sapa temanmu!</div>';
+  l.innerHTML=CH.msgs.map(m=>`<div class="cm${ON&&m.seat===ON.seat?' me':''}">${m.seat>=0&&m.seat<8?tkv(avSeat(m.seat),'',phSeat(m.seat)):''} <b style="color:${pc[m.seat]||'inherit'}">${E(m.name)}</b> ${E(m.msg)}</div>`).join('')||'<div class="ce">Belum ada pesan. Sapa temanmu!</div>';
   l.scrollTop=l.scrollHeight;const n=$$('cbn');if(n){n.hidden=!CH.unread;n.textContent=CH.unread>9?'9+':CH.unread}}
 function addMsg(m,quiet){if(!m||CH.ids.has(m.id))return;CH.ids.add(m.id);CH.msgs.push(m);if(CH.msgs.length>100)CH.msgs.shift();
   if(m.id>CH.last)CH.last=m.id;if(!quiet&&!CH.open&&ON&&m.seat!==ON.seat)CH.unread++;if(!quiet&&ON&&ON.started)bubble(m);chatDraw()}
@@ -240,7 +266,7 @@ function bubble(m,force){if(CH.open&&!force)return;extraCss();
   let c=$$('bub');if(!c){c=document.createElement('div');c.id='bub';document.body.appendChild(c)}
   const pc=(typeof PC!=='undefined'?PC:[]),col=pc[m.seat]||'#1f6feb',d=document.createElement('div');
   d.className='bb'+(ON&&m.seat===ON.seat?' me':'');d.style.borderColor=col;
-  d.innerHTML=`${m.seat>=0&&m.seat<8?tkv(avSeat(m.seat)):''} <b style="color:${col}">${E(m.name)}</b> ${E(m.msg)}`;
+  d.innerHTML=`${m.seat>=0&&m.seat<8?tkv(avSeat(m.seat),'',phSeat(m.seat)):''} <b style="color:${col}">${E(m.name)}</b> ${E(m.msg)}`;
   c.appendChild(d);while(c.children.length>4)c.firstChild.remove();
   const life=Math.min(7000,3200+String(m.msg).length*45);
   setTimeout(()=>d.classList.add('out'),life);setTimeout(()=>d.remove(),life+1300)}
@@ -302,28 +328,134 @@ if(fromOAuth&&configured()){(async()=>{
   try{await syncUser();
     if(!USER)for(let i=0;i<15&&!USER;i++){await new Promise(r=>setTimeout(r,300));await syncUser()}
     try{history.replaceState(null,'',location.pathname)}catch(e){}
-    if(USER)menu();else loginScreen(em?decodeURIComponent(em[1].replace(/\+/g,' ')):'Login belum selesai, coba lagi.')}
+    if(USER)profile('✅ Berhasil masuk dengan Google. Pilih tampilan pemainmu, lalu mulai Main Online.');else loginScreen(em?decodeURIComponent(em[1].replace(/\+/g,' ')):'Login belum selesai, coba lagi.')}
   catch(e){loginScreen(e.message)}})()}
 else setTimeout(autoRejoin,400);
+if(!fromOAuth&&configured()){try{if(localStorage.getItem('aw_auth'))setTimeout(()=>{syncUser().catch(()=>{})},600)}catch(e){}}
 
 window.ONL={
   on:()=>!!ON&&!!ON.started,
   info:()=>(ON&&ON.started)?{code:ON.code,seat:ON.seat,cid:CID,name:((ON.players||[])[ON.seat]||{}).name}:null,
   sb:()=>sb,
+  ph:k=>phSeat(k),
   mine:()=>!!(ON&&S&&S.pl&&S.t===ON.seat),
   hook(){if(!ON||!ON.inited||ON.applying||!S||!S.pl)return;const mine=S.t===ON.seat;if(mine||ON.held)push();ON.held=mine},
   pushNow(){if(!ON||!ON.inited)return;clearTimeout(tm);tm=0;ON.force=1;doPush()},
   leave(){if(!ON)return;try{ch&&sb.removeChannel(ch)}catch(e){}ch=null;chatStop();lastJs='';clearInterval(poll);poll=0;clearTimeout(tm);tm=0;try{clearInterval(ON.sk)}catch(e){}ON=null;guardOff();const sv=LS('aw_room');if(sv&&sv.playing)LS('aw_room',{code:sv.code});const b=$$('onb');if(b)b.hidden=true}
 };
 
+/* ---------- menu akun: profil + foto sendiri ---------- */
+const avImg=u=>`<img src="${E(u)}" alt="" referrerpolicy="no-referrer">`;
+function profile(msg){
+  if(!USER)return loginScreen();
+  PFOPEN=1;
+  const m=pMode(),g=okPh(gPic()),c=okPh(meta().aw_photo),cur=myPh(),inRoom=!!(ON&&!ON.started);
+  const eff=m==='token'?'token':(m==='custom'&&c)?'custom':(g?'google':'token');
+  const big=cur?`<img class="pfbig" src="${E(cur)}" alt="" referrerpolicy="no-referrer">`:`<div class="pfbig tk">${tkv(myAv())}</div>`;
+  const opt=(k,dis,ic,lb)=>`<button data-o="pm" data-m="${k}" class="${eff===k?'on':''}" ${dis?'disabled':''}>${ic}<span>${lb}</span></button>`;
+  const ok=msg&&/^✅/.test(msg);
+  show(`<h3>👤 Akun Saya</h3>
+  <div class="pfhead">${big}<b>${E(gName()||'Akun Google')}</b><small>${E(USER.email||'')}</small></div>
+  <div class="pfl">Tampilan pemain di game</div>
+  <div class="pfopt">${opt('google',!g,g?avImg(g):'<div class="ph0">👤</div>','Foto Google')}${opt('custom',!c,c?avImg(c):'<div class="ph0">📷</div>','Foto Saya')}${opt('token',0,tkv(myAv()),'Token')}</div>
+  <input type="file" id="pfile" accept="image/*" hidden>
+  <button data-o="pup">📷 ${c?'Ganti':'Unggah'} Foto Sendiri</button>
+  ${c?'<button class="pfdel" data-o="pdel">🗑 Hapus foto saya</button>':''}
+  <p style="font-size:12px;margin:8px 0 2px">Foto ini terlihat oleh pemain lain di ruangmu.</p>
+  ${msg?`<div class="oerr"${ok?' style="color:#2d8a4e"':''}>${E(msg)}</div>`:''}
+  ${inRoom?'':'<button data-o="goonline">🌐 Main Online</button>'}
+  <button class="sec" data-o="pback">${inRoom?'Kembali ke Ruang':'Tutup'}</button>
+  <button class="pfdel" data-o="logout">Keluar dari akun</button>`)}
+function pBack(){if(ON&&!ON.started){PFOPEN=0;lobby()}else if(PFROM==='menu')menu();else hide()}
+/* mengirim foto terbaru ke baris ruang (hanya saat masih di lobi) */
+async function syncPh(){
+  if(!ON||ON.started||!sb||!USER)return;
+  try{for(let i=0;i<4;i++){
+    const {data}=await sb.from('rooms').select('*').eq('code',ON.code).maybeSingle();
+    if(!data||data.status!=='lobby')return;
+    const pl=(data.players||[]).slice(),ix=pl.findIndex(p=>p.id===CID);if(ix<0)return;
+    const ph=myPh();if((pl[ix].ph||'')===ph)return;
+    const np=Object.assign({},pl[ix]);if(ph)np.ph=ph;else delete np.ph;pl[ix]=np;
+    const {data:u}=await sb.from('rooms').update({players:pl,ver:data.ver+1}).eq('code',ON.code).eq('ver',data.ver).select();
+    if(u&&u.length){ON.players=u[0].players;ON.ver=u[0].ver;if(!PFOPEN)lobby();return}}}
+  catch(e){}}
+async function setMode(m){
+  if(!USER||!sb)return;
+  try{const {data,error}=await sb.auth.updateUser({data:{aw_mode:m}});
+    if(error)throw error;applyUser(data.user);await syncPh();profile()}
+  catch(e){profile('Gagal menyimpan: '+(e&&e.message||e))}}
+async function delPhoto(){
+  if(!USER||!sb)return;
+  try{try{await sb.storage.from('avatars').remove([USER.id+'/foto.jpg'])}catch(e){}
+    const {data,error}=await sb.auth.updateUser({data:{aw_photo:null,aw_mode:'google'}});
+    if(error)throw error;applyUser(data.user);await syncPh();profile('✅ Foto dihapus.')}
+  catch(e){profile('Gagal menghapus: '+(e&&e.message||e))}}
+
+/* pemotong foto: geser + zoom, hasil 160x160 JPEG */
+let CROP=null,DRAG=null;
+function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>res({img:i,url:u});i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('x'))};i.src=u})}
+function cropClose(){if(CROP&&CROP.url){try{URL.revokeObjectURL(CROP.url)}catch(e){}}CROP=null}
+async function openCrop(f){
+  if(!USER)return loginScreen();
+  if(!/^image\//.test(f.type||''))return profile('File harus berupa gambar (JPG, PNG, atau WebP).');
+  if(f.size>15*1024*1024)return profile('Gambar terlalu besar (maks. 15 MB).');
+  let r;try{r=await loadImg(f)}catch(e){return profile('Gambar tidak bisa dibaca. Coba foto lain (JPG/PNG).')}
+  cropClose();
+  const w=r.img.naturalWidth||r.img.width,h=r.img.naturalHeight||r.img.height;
+  if(!w||!h){try{URL.revokeObjectURL(r.url)}catch(e){}return profile('Gambar tidak valid.')}
+  CROP={img:r.img,url:r.url,w,h,z:1,x:0,y:0};cropScreen()}
+function cropScreen(msg){
+  PFOPEN=1;
+  show(`<h3>📷 Atur Foto</h3><p>Geser foto untuk memposisikan, lalu atur zoom dengan slider.</p>
+  <canvas id="cv" width="240" height="240"></canvas>
+  <input type="range" id="cz" min="1" max="3" step="0.01" value="${CROP?CROP.z:1}" aria-label="Zoom">
+  ${msg?`<div class="oerr">${E(msg)}</div>`:''}
+  <button data-o="csave">✅ Simpan & Pakai</button>
+  <button class="sec" data-o="ccancel">Batal</button>`);
+  cropDraw()}
+function cropRender(c,size){
+  const g=c.getContext('2d'),k=size/240,sc=Math.max(240/CROP.w,240/CROP.h)*CROP.z,dw=CROP.w*sc,dh=CROP.h*sc;
+  g.fillStyle='#222';g.fillRect(0,0,size,size);
+  g.drawImage(CROP.img,size/2+(CROP.x-dw/2)*k,size/2+(CROP.y-dh/2)*k,dw*k,dh*k)}
+function cropDraw(){
+  const c=$$('cv');if(!c||!CROP)return;
+  const sc=Math.max(240/CROP.w,240/CROP.h)*CROP.z,mx=Math.max(0,(CROP.w*sc-240)/2),my=Math.max(0,(CROP.h*sc-240)/2);
+  CROP.x=Math.min(mx,Math.max(-mx,CROP.x));CROP.y=Math.min(my,Math.max(-my,CROP.y));cropRender(c,240)}
+async function cropSave(){
+  if(!CROP||CROP.busy||!USER)return;CROP.busy=1;
+  const bt=document.querySelector('[data-o="csave"]');if(bt){bt.disabled=true;bt.textContent='Mengunggah…'}
+  try{await client();
+    const out=document.createElement('canvas');out.width=out.height=160;cropRender(out,160);
+    const blob=await new Promise(r=>out.toBlob(r,'image/jpeg',.85));
+    if(!blob)throw new Error('Gagal memproses gambar.');
+    const path=USER.id+'/foto.jpg';
+    const {error}=await sb.storage.from('avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
+    if(error)throw error;
+    const {data:pu}=sb.storage.from('avatars').getPublicUrl(path);
+    const url=pu.publicUrl+'?v='+Date.now();
+    if(!okPh(url))throw new Error('Alamat foto tidak valid.');
+    const {data:ud,error:e2}=await sb.auth.updateUser({data:{aw_photo:url,aw_mode:'custom'}});
+    if(e2)throw e2;
+    applyUser(ud.user);cropClose();await syncPh();profile('✅ Foto tersimpan dan dipakai.')}
+  catch(e){
+    const raw=String(e&&e.message||e);if(CROP)CROP.busy=0;
+    cropScreen(/bucket|not found|row-level|policy|security/i.test(raw)?'Penyimpanan foto belum disiapkan di Supabase. Jalankan supabase-avatar.sql di SQL Editor, lalu coba lagi.':'Gagal mengunggah: '+raw)}}
+document.addEventListener('pointerdown',e=>{
+  const c=e.target&&e.target.closest&&e.target.closest('#cv');if(!c||!CROP)return;
+  DRAG={x:e.clientX,y:e.clientY,ox:CROP.x,oy:CROP.y};try{c.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!DRAG||!CROP)return;CROP.x=DRAG.ox+(e.clientX-DRAG.x);CROP.y=DRAG.oy+(e.clientY-DRAG.y);cropDraw()});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{DRAG=null}));
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='cz'&&CROP){CROP.z=+e.target.value||1;cropDraw()}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='pfile'){const f=e.target.files&&e.target.files[0];if(f)openCrop(f)}});
+
 /* ---------- aksi di overlay ---------- */
 async function createRoom(){
   if(!USER)return loginScreen();
   const name=getName();
   try{await client();let code,err=null;
-    for(let i=0;i<6;i++){code=rc();const {error}=await sb.from('rooms').insert({code,status:'lobby',players:[{id:CID,name,av:myAv()}],ver:0});err=error;if(!error)break;if(error.code!=='23505')break}
+    for(let i=0;i<6;i++){code=rc();const {error}=await sb.from('rooms').insert({code,status:'lobby',players:[mkMe(name,myAv())],ver:0});err=error;if(!error)break;if(error.code!=='23505')break}
     if(err)return menu('Gagal membuat ruang: '+err.message+' (sudah menjalankan supabase-setup.sql?)');
-    await enter(code,0,true,{ver:0,players:[{id:CID,name,av:myAv()}],status:'lobby'})}
+    await enter(code,0,true,{ver:0,players:[mkMe(name,myAv())],status:'lobby'})}
   catch(e){menu(e.message)}}
 async function joinRoom(){
   if(!USER)return loginScreen();
@@ -337,7 +469,7 @@ async function joinRoom(){
       if(seat>=0)return enter(code,seat,seat===0,data);
       if(data.status!=='lobby')return menu('Permainan di ruang ini sudah dimulai.');
       if(pl.length>=8)return menu('Ruang penuh (maks. 8 pemain).');
-      pl=[...pl,{id:CID,name,av:freeAv(pl,myAv())}];
+      pl=[...pl,mkMe(name,freeAv(pl,myAv()))];
       const {data:u,error:e2}=await sb.from('rooms').update({players:pl,ver:data.ver+1}).eq('code',code).eq('ver',data.ver).select();
       if(e2)return menu('Gagal: '+e2.message);
       if(u&&u.length)return enter(code,pl.length-1,false,u[0])}
@@ -376,6 +508,14 @@ document.addEventListener('click',async e=>{
   if(k=='close')hide();
   else if(k=='glogin')googleLogin();
   else if(k=='logout')logout();
+  else if(k=='profile')profile();
+  else if(k=='pm')setMode(o.dataset.m);
+  else if(k=='pup'){const f=$$('pfile');if(f){f.value='';f.click()}}
+  else if(k=='pdel')delPhoto();
+  else if(k=='pback')pBack();
+  else if(k=='goonline')menu();
+  else if(k=='csave')cropSave();
+  else if(k=='ccancel'){cropClose();profile()}
   else if(k=='create')createRoom();
   else if(k=='join')joinRoom();
   else if(k=='start')startRoom();

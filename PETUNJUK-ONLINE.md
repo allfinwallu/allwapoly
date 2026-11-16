@@ -35,3 +35,15 @@ Pengaturan satu kali:
 5. Deploy ulang.
 
 Mode offline/lawan bot tetap bisa dimainkan tanpa login.
+
+## Menu Akun & Foto Sendiri (v6.5)
+Setelah login Google, muncul **chip akun** (foto + nama) di kiri atas Menu Pemain. Ketuk untuk membuka **Menu Akun**: tampilan akun yang sedang login, lalu pilih tampilan pemain di game:
+- **Foto Google** – foto profil akun Google (otomatis, tanpa pengaturan tambahan; ini pilihan awal).
+- **Foto Saya** – unggah foto dari galeri/kamera, geser & zoom di pemotong foto, lalu simpan. Foto disimpan sebagai JPEG 160×160 (± 3–15 KB).
+- **Token** – kembali memakai gambar token bawaan.
+
+Pilihan tersimpan di akun, jadi ikut terbawa saat login dari perangkat lain. Foto tampil sebagai token di papan, di panel pemain, di lobi, dan di chat. Menu Akun juga bisa dibuka dari lobi (tombol 📷 Foto & Profil) dan dari menu Main Online. Mengganti foto di lobi langsung terlihat oleh pemain lain.
+
+Pengaturan satu kali (hanya untuk **Foto Saya**; Foto Google tidak perlu): Supabase → SQL Editor → tempel isi `supabase-avatar.sql` → Run. Ini membuat bucket publik `avatars`; tiap akun hanya bisa mengubah folder miliknya sendiri. Lalu deploy ulang.
+
+Keamanan: game hanya mau menampilkan foto dari Google atau dari bucket `avatars` project ini; alamat lain diabaikan dan diganti token. Foto bisa dilihat siapa pun yang punya alamatnya, jadi jangan unggah foto yang bersifat pribadi.

@@ -233,6 +233,27 @@ button.big{display:block;width:100%;margin-top:10px;font-size:18px;padding:14px}
 #oc .acc small{color:var(--mu);font-size:12px}#oc .acc a{color:#e03131;font-size:13px;font-weight:700;cursor:pointer}
 #oc .pls>div{display:flex;align-items:center;justify-content:center;gap:8px}
 #oc .pls .tki{width:2.3em;height:2.3em}
+
+#acct{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:5;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 4px;border-radius:22px;background:#0008;border:1px solid #fff4;color:#fff;font-size:14px;max-width:calc(100vw - 90px)}
+#acct[hidden]{display:none}
+#acct img,#acct>span{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;display:block}
+#acct .tki{width:36px;height:36px;margin:0;border:0}
+#acct b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#oc .pfhead{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 10px;min-width:0}
+#oc .pfhead b,#oc .pfhead small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#oc .pfhead small{color:var(--mu);font-size:12px}
+#oc .pfbig{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--ac);box-shadow:0 4px 14px #0004;display:block;margin-bottom:6px;overflow:hidden}
+#oc .pfbig.tk{display:flex;align-items:center;justify-content:center;background:var(--bg)}
+#oc .pfbig.tk .tki{width:100%;height:100%;margin:0;border:0}
+#oc .pfl{margin:8px 0 4px;font-size:13px;color:var(--mu);font-weight:600}
+#oc .pfopt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#oc .pfopt button{width:auto;margin:0;padding:8px 4px;background:var(--bg);color:var(--tx);border:2px solid var(--bd);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+#oc .pfopt button.on{border-color:var(--ac);box-shadow:0 0 0 2px #c0392b66}
+#oc .pfopt img,#oc .pfopt .tki{width:44px;height:44px;border-radius:50%;object-fit:cover;margin:0;border:0}
+#oc .pfopt .ph0{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--sf);font-size:22px}
+#oc canvas#cv{width:240px;height:240px;border-radius:50%;touch-action:none;cursor:grab;background:#222;display:block;margin:8px auto;box-shadow:0 0 0 3px var(--ac)}
+#oc .pfdel{background:none;color:#e03131;font-size:13px;padding:6px;margin-top:2px}
+#oc input[type=range]{padding:0;margin:4px 0 8px}
 </style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c0392b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -263,7 +284,8 @@ button.big{display:block;width:100%;margin-top:10px;font-size:18px;padding:14px}
 var GEN=0;const $=id=>document.getElementById(id),sl=ms=>{const g=GEN,k=isBot()?.62:1;return new Promise(r=>setTimeout(()=>{if(g===GEN)r()},ms*k))},rd=()=>1+Math.floor(Math.random()*6);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const m=n=>{const r=n*10000,f=x=>x.toLocaleString('id-ID',{maximumFractionDigits:2});return r>=1e9?'Rp'+f(r/1e9)+' M':r>=1e6?'Rp'+f(r/1e6)+' jt':'Rp'+f(r/1000)+' rb'};
-const PC=['#e63946','#2a7de1','#2fa84f','#f4a300','#9b59b6','#1abc9c','#ff6b9d','#6c757d'],TK=['🛵','🚗','🛺','🚲','🛴','🚌','🚁','⛵'],AVS=(()=>{try{const a=JSON.parse(localStorage.getItem('aw_av')||'null');if(Array.isArray(a)&&a.length===8&&[...a].sort().join()==='0,1,2,3,4,5,6,7')return a}catch(e){}return[0,1,2,3,4,5,6,7]})(),avSave=()=>{try{localStorage.setItem('aw_av',JSON.stringify(AVS))}catch(e){}},tkv=(a,c)=>`<img class="tki${c?' '+c:''}" src="tk${a}.webp" alt="" draggable="false">`,tkh=(k,c)=>tkv(S&&S.pl&&S.pl[k]&&S.pl[k].av!=null?S.pl[k].av:k,c);
+const PC=['#e63946','#2a7de1','#2fa84f','#f4a300','#9b59b6','#1abc9c','#ff6b9d','#6c757d'],TK=['🛵','🚗','🛺','🚲','🛴','🚌','🚁','⛵'],AVS=(()=>{try{const a=JSON.parse(localStorage.getItem('aw_av')||'null');if(Array.isArray(a)&&a.length===8&&[...a].sort().join()==='0,1,2,3,4,5,6,7')return a}catch(e){}return[0,1,2,3,4,5,6,7]})(),avSave=()=>{try{localStorage.setItem('aw_av',JSON.stringify(AVS))}catch(e){}},tkv=(a,c,ph)=>ph?`<img class="tki${c?' '+c:''}" src="${String(ph).replace(/&/g,'&amp;')}" alt="" draggable="false" referrerpolicy="no-referrer" data-fb="tk${a}.webp">`:`<img class="tki${c?' '+c:''}" src="tk${a}.webp" alt="" draggable="false">`,tkh=(k,c)=>tkv(S&&S.pl&&S.pl[k]&&S.pl[k].av!=null?S.pl[k].av:k,c,window.ONL&&ONL.ph?ONL.ph(k):'');
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.dataset&&t.dataset.fb&&!t.dataset.fbd){t.dataset.fbd=1;t.src=t.dataset.fb}},true);
 const GC=['#8b5a3c','#8fd3f4','#e66fb0','#f39a2b','#e5383b','#f5d90a','#2fa84f','#2457c5'];
 const F=['','⚀','⚁','⚂','⚃','⚄','⚅'];
 const raw=`s|Mulai
