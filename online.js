@@ -5,7 +5,7 @@ const CFG=window.AW_SUPABASE||{};
 const configured=()=>/^https?:\/\//.test(CFG.url||'')&&(CFG.anonKey||'').length>30;
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 let CID=LS('aw_cid');if(!CID){CID=Math.random().toString(36).slice(2)+Date.now().toString(36);LS('aw_cid',CID)}
-let sb=null,ch=null,poll=0,ON=null,tm=0,busyP=0,dirty=0;
+let sb=null,ch=null,poll=0,ON=null,tm=0,busyP=0,dirty=0,GTOK=0;
 const E=s=>(typeof esc==='function'?esc(s):String(s));
 const $$=id=>document.getElementById(id);
 
@@ -39,7 +39,7 @@ const meta=()=>(USER&&USER.user_metadata)||{};
 const pMode=()=>{const m=meta().aw_mode;return m==='custom'||m==='token'?m:'google'};
 const myPh=()=>{const m=pMode();if(m==='token')return '';if(m==='custom'){const c=okPh(meta().aw_photo);if(c)return c}return okPh(gPic())};
 const phSeat=k=>{const p=((ON&&ON.players)||[])[k];return p?okPh(p.ph):''};
-const mkMe=(name,av)=>{const o={id:CID,name,av},p=myPh();if(p)o.ph=p;return o};
+const mkMe=(name,av)=>{const o={id:CID,name,av},p=myPh();if(p)o.ph=p;try{const c=window.GCH&&GCH.cur();if(c)o.cls=c.id}catch(e){}return o};
 function renderChip(){
   const host=$$('setup');if(!host)return;let b=$$('acct');
   if(!USER){if(b)b.hidden=true;return}
@@ -68,8 +68,8 @@ async function openOnline(){
   menu()}
 
 /* ---------- overlay ---------- */
-function show(h){let e=$$('ol');if(!e){e=document.createElement('div');e.id='ol';document.body.appendChild(e)}e.innerHTML='<div id="oc">'+h+'</div>';e.hidden=false}
-function hide(){PFOPEN=0;PFROM='';const e=$$('ol');if(e)e.hidden=true}
+function show(h){let e=$$('ol');if(!e){e=document.createElement('div');e.id='ol';document.body.appendChild(e)}e.innerHTML='<div id="oc"><img class="oclogo" alt="Allwapoly">'+h+'</div>';const lg=$$('mlogo'),im=e.querySelector('.oclogo');if(im&&lg&&lg.src)im.src=lg.src;else if(im)im.remove();e.hidden=false}
+function hide(){PFOPEN=0;PFROM='';GTOK++;const e=$$('ol');if(e)e.hidden=true}
 const nm=()=>LS('aw_oname')||'';
 function menu(msg){
   PFOPEN=0;PFROM='menu';
@@ -84,6 +84,7 @@ function menu(msg){
   <input id="oco" maxlength="5" placeholder="KODE" value="${sv?E(sv.code):''}" style="text-transform:uppercase;letter-spacing:.2em">
   <button data-o="join">🚪 Gabung / Masuk Lagi</button>
   ${msg?`<div class="oerr">${E(msg)}</div>`:''}
+  ${gachaBtn()}
   <button class="sec" data-o="profile">👤 Profil & Foto</button>
   <button class="sec" data-o="close">Tutup</button>`)}
 const getName=()=>{const v=($$('on')&&$$('on').value||'').trim();if(v)LS('aw_oname',v);return v||'Pemain'};
@@ -115,7 +116,7 @@ function lobby(){
   const pl=ON.players||[],tk=(typeof TK!=='undefined'?TK:[]);
   show(`<h3>🌐 Ruang Online</h3><p>Bagikan kode ini ke temanmu:</p><div class="code">${ON.code}</div>
   <button class="sec" data-o="copy" style="width:auto;padding:6px 12px">📋 Salin kode</button>
-  <div class="pls">${pl.map((p,k)=>`<div>${avTag(p,k)} ${E(p.name)}${k==0?' (host)':''}${p.id===CID?' — kamu':''}</div>`).join('')}</div>
+  <div class="pls">${pl.map((p,k)=>`<div>${avTag(p,k)} ${E(p.name)}${gcl(p.cls)}${k==0?' (host)':''}${p.id===CID?' — kamu':''}</div>`).join('')}</div>
   ${ON.host?`<button data-o="start" ${pl.length<2?'disabled':''}>▶ Mulai Main (${pl.length} pemain)</button>`:'<p>Menunggu host memulai permainan…</p>'}
   <button class="sec" data-o="profile">📷 Foto & Profil</button>
   <button class="sec" data-o="out">Keluar Ruang</button>`)}
@@ -152,7 +153,7 @@ function startGame(r){
     if(!ON)return;
     if(fresh){
       N=ON.players.length;names=ON.players.map(p=>p.name).concat(Array(8).fill('')).slice(0,8);bots=Array(8).fill(false);
-      const fin=finAv(ON.players);ON.inited=1;ON.ready=1;start(fin)}
+      const fin=finAv(ON.players);ON.inited=1;ON.ready=1;start(fin,ON.players.map(p=>p&&p.cls))}
     else{ON.ready=1;init()}})}
 function init(){
   if(!ON||ON.inited||!ON.ready||!ON.remote)return;
@@ -199,7 +200,8 @@ function apply(){
 function over(){
   if(ON.over)return;ON.over=1;bgStop();if(typeof celebrate==='function')celebrate();
   const al=S.pl.filter(p=>!p.out);
-  modal(`<h3>🎉🏆 ${E(al[0]?al[0].n:'Seseorang')} menang!</h3><p>Selamat, dia menguasai Allwapoly!</p>`,['Menu Utama']).then(()=>goHome())}
+  const rw=(()=>{try{return window.GCH?GCH.finish(S,al[0]):''}catch(e){return ''}})();
+  modal(`<h3>🎉🏆 ${E(al[0]?al[0].n:'Seseorang')} menang!</h3><p>Selamat, dia menguasai Allwapoly!</p>${rw}`,['Menu Utama']).then(()=>goHome())}
 
 /* ---------- kirim state ---------- */
 const snap=()=>JSON.parse(JSON.stringify(Object.assign({},S,{log:S.log.slice(-20)})));
@@ -337,6 +339,9 @@ window.ONL={
   on:()=>!!ON&&!!ON.started,
   info:()=>(ON&&ON.started)?{code:ON.code,seat:ON.seat,cid:CID,name:((ON.players||[])[ON.seat]||{}).name}:null,
   sb:()=>sb,
+  uid:()=>USER?USER.id:null,
+  gmeta:()=>meta().aw_g||null,
+  async gsave(g){if(!sb||!USER)return;try{await sb.auth.updateUser({data:{aw_g:g}})}catch(e){}},
   ph:k=>phSeat(k),
   mine:()=>!!(ON&&S&&S.pl&&S.t===ON.seat),
   hook(){if(!ON||!ON.inited||ON.applying||!S||!S.pl)return;const mine=S.t===ON.seat;if(mine||ON.held)push();ON.held=mine},
@@ -448,6 +453,96 @@ document.addEventListener('pointermove',e=>{if(!DRAG||!CROP)return;CROP.x=DRAG.o
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='cz'&&CROP){CROP.z=+e.target.value||1;cropDraw()}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='pfile'){const f=e.target.files&&e.target.files[0];if(f)openCrop(f)}});
 
+
+/* ---------- gacha kelas ---------- */
+const Gm=n=>typeof m==='function'?m(n):n;
+const gp=p=>(Math.round(p*10)/10)+'%';
+const gcl=id=>{const c=window.GCH&&GCH.get(id);return c?` <small class="gch">${c.e} ${E(c.n)}</small>`:''};
+function gachaBtn(){
+  if(!USER||!window.GCH)return '';
+  try{const c=GCH.cur();if(!c)return '';
+    return `<button class="gachab" data-o="gacha">🎰 Gacha Kelas<small>${c.e} ${E(c.n)} · 🪙${GCH.coins()} koin</small></button>`}catch(e){return ''}}
+const GORD=['common','uncommon','rare','legend'];
+const gart=id=>window.GART?GART.svg(id):'';
+const gRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function gFlash(){const f=document.createElement('div');f.className='gflash';document.body.appendChild(f);setTimeout(()=>f.remove(),1100)}
+function gConfetti(n){
+  const l=document.createElement('div');l.className='gconf';
+  const cols=['#ffd34d','#f4a300','#fff3b0','#e8651a','#ffffff','#ffe27a'];let h='';
+  for(let i=0;i<(n||70);i++){const w=6+Math.random()*7;
+    h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;--w:${w.toFixed(1)}px;--h:${(w*1.6).toFixed(1)}px;--c:${cols[i%cols.length]};--t:${(2.2+Math.random()*1.8).toFixed(2)}s;--d:${(Math.random()*.6).toFixed(2)}s;--dx:${Math.round(Math.random()*160-80)}px;--r:${Math.round(Math.random()*900-450)}deg"></i>`}
+  l.innerHTML=h;document.body.appendChild(l);setTimeout(()=>l.remove(),4800)}
+/* kartu kolektor: punggung dulu, lalu flip menampilkan bingkai + karakter */
+function gCard(r,i,big){
+  const c=r.c,t=GCH.T[c.t];
+  const art=gart(c.id)||`<span style="font-size:48px">${c.e}</span>`;
+  const sp=c.t==='legend'?'<span class="gsp"></span>'.repeat(4):'';
+  const bd=r.isNew?'<em class="gbadge">BARU!</em>':(r.refund?`<em class="gbadge dup">+${r.refund}🪙</em>`:'');
+  return `<div class="gc${big?' big':''} t-${c.t}" data-t="${c.t}" style="--dl:${(i*0.07).toFixed(2)}s"><div class="gflipper">`+
+  `<div class="gface gback"><span class="gq">?</span></div>`+
+  `<div class="gface gfront"><div class="gframe"><u></u><u></u><u></u><u></u><div class="gin"><span class="gtag">${t.n}</span><div class="gart">${art}</div><div class="gplate"><b>${E(c.n)}</b><small>Uang awal ${Gm(c.cash)}</small></div></div><div class="gshine"></div>${sp}</div>${bd}</div></div></div>`}
+function gachaScreen(msg){
+  if(!USER||!window.GCH)return loginScreen();
+  GTOK++;PFOPEN=0;GCH.sync();
+  const g=GCH.ld(),cur=GCH.cur(),co=g.coins,t=GCH.T[cur.t];
+  show(`<h3>🎰 Gacha Kelas</h3>
+  <div><span class="gcoin">🪙 ${co} koin</span></div>
+  <div class="gcur" style="--tc:${t.c}"><span class="gmini">${gart(cur.id)||cur.e}</span><div><b>${E(cur.n)}</b><small>${t.n} · Uang awal ${Gm(cur.cash)}<br>Harga & sewa ×${GCH.fx(GCH.pf(cur))}</small></div></div>
+  <p class="gtip">Koin didapat dari menang atau ikut bermain melawan bot, dan dari mode online. Makin tinggi kelas, harga beli, sewa & biaya bangun yang kamu bayar ikut naik supaya tetap adil.</p>
+  <button data-o="gp1" ${co<GCH.cost.one?'disabled':''}>🎰 Tarik 1× · 🪙${GCH.cost.one}</button>
+  <button data-o="gp10" ${co<GCH.cost.ten?'disabled':''}>🎰 Tarik 10× · 🪙${GCH.cost.ten}</button>
+  <p class="gpity">Rare+ pasti dalam ${GCH.pity.rare-g.pr} tarikan · Legend pasti dalam ${GCH.pity.legend-g.pl} tarikan</p>
+  ${msg?`<div class="oerr">${E(msg)}</div>`:''}
+  <button class="sec" data-o="gcol">📖 Koleksi & Peluang</button>
+  <button class="sec" data-o="gback">Kembali</button>`)}
+function gachaPull(n){
+  if(!USER||!window.GCH)return loginScreen();
+  const r=GCH.pull(n);if(r.err)return gachaScreen(r.err);
+  const tok=++GTOK;
+  const bi=Math.max(...r.res.map(x=>GORD.indexOf(x.c.t)));   /* tingkat terbaik menentukan warna peti */
+  let burst='';for(let i=0;i<14;i++){const a=i*Math.PI*2/14,d=90+(i%3)*22;burst+=`<span style="--i:${i};--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d-40)}px"></span>`}
+  show(`<h3>🎰 Gacha Kelas</h3><div class="gstage s-wood" id="gst"><div class="gglow"></div><div class="grays"></div><div class="gchest">${window.GART?GART.chest():'<div class="gbox">🎁</div>'}</div><div class="gburst">${burst}</div></div><p class="gsay" id="gsay">Peti diguncang…</p><button class="sec" id="gskip">Lewati ⏭</button>`);
+  const st=$$('gst'),say=$$('gsay'),rm=gRM(),step=rm?200:480,T=[];let done=0;
+  const go=()=>{if(done||tok!==GTOK)return;done=1;T.forEach(clearTimeout);gachaResult(r)};
+  const at=(ms,f)=>T.push(setTimeout(()=>{if(tok===GTOK&&!done)f()},ms));
+  const sk=$$('gskip');if(sk)sk.onclick=go;
+  try{sfx('dice')}catch(e){}
+  const say_=['Peti mulai bergetar…','Ada cahaya hijau…','Cahaya biru menyala!','Cahaya EMAS?!'];
+  for(let k=0;k<=bi;k++)at(450+k*step,()=>{st.className='gstage s-'+GORD[k]+' shake'+Math.min(k+1,4);say.textContent=say_[k]});
+  const tOpen=450+(bi+1)*step+300;
+  at(tOpen,()=>{st.classList.add('open');say.textContent=bi===3?'LEGEND!!':'Terbuka!';
+    try{sfx(bi===3?'buy':'coin')}catch(e){}
+    if(bi===3){gFlash();gConfetti(50)}});
+  at(tOpen+(rm?250:1000),go)}
+function gachaResult(r){
+  const idx=x=>GCH.CL.indexOf(x.c);
+  const best=r.res.reduce((a,x)=>idx(x)>idx(a)?x:a,r.res[0]),tier=best.c.t,one=r.res.length===1;
+  const tok=GTOK;
+  const cur=GCH.cur(),can=best.c.id!==cur.id&&GCH.CL.indexOf(best.c)>GCH.CL.indexOf(cur);
+  show(`<h3${tier==='legend'?' class="gtitle-legend"':''}>${tier==='legend'?'🌟 LEGEND! 🌟':'🎉 Hasil Gacha'}</h3>
+  <div class="ggrid${one?' one':''}">${r.res.map((x,i)=>gCard(x,i,one)).join('')}</div>
+  <p class="gtip">${one?'Ketuk kartu untuk membalik. ':''}${r.back?`Kelas ganda dikembalikan jadi 🪙${r.back}. `:''}Sisa 🪙${GCH.coins()} koin</p>
+  ${can?`<button data-o="geq" data-id="${best.c.id}" data-f="r">👑 Pakai ${E(best.c.n)}</button>`:''}
+  <button data-o="gacha">🎰 Tarik Lagi</button>
+  <button class="sec" data-o="gback">Kembali</button>`);
+  /* kartu terbalik satu per satu; ketuk kartu = balik sekarang */
+  const rm=gRM(),base=rm?60:(tier==='legend'&&one?900:550),gap=one?0:(rm?40:230);let fl=0;
+  const flip=el=>{if(tok!==GTOK||el.classList.contains('flip'))return;el.classList.add('flip');
+    const t=el.dataset.t;
+    if(t==='legend'){try{sfx('buy')}catch(e){}if(!fl){fl=1;gFlash()}gConfetti(90)}
+    else if(t==='rare'){try{sfx('coin')}catch(e){}}};
+  [...document.querySelectorAll('#oc .gc')].forEach((el,i)=>{el.addEventListener('click',()=>flip(el));setTimeout(()=>flip(el),base+i*gap)})}
+function gachaCol(){
+  if(!USER||!window.GCH)return loginScreen();
+  const g=GCH.ld(),T=GCH.T;
+  const tot=Object.keys(T).map(k=>T[k].n+' '+gp(GCH.CL.filter(c=>c.t===k).reduce((a,c)=>a+c.p,0))).join(' · ');
+  const rows=GCH.CL.map(c=>{const t=T[c.t],own=g.own[c.id],on=g.cls===c.id;
+    return `<div class="grow t-${c.t} ${own?'':'lock'}" style="--tc:${t.c}"><span class="gmini">${gart(c.id)||(own?c.e:'🔒')}</span><div class="gi"><b>${E(c.n)}</b><small>${t.n} · ${gp(c.p)} · Uang awal ${Gm(c.cash)} · Harga ×${GCH.fx(GCH.pf(c))}</small></div>${own?`<button data-o="geq" data-id="${c.id}" ${on?'disabled':''}>${on?'Dipakai':'Pakai'}</button>`:''}</div>`}).join('');
+  show(`<h3>📖 Koleksi Kelas</h3>
+  <p class="gtip">${GCH.CL.filter(c=>g.own[c.id]).length}/${GCH.CL.length} terkumpul<br>Peluang: ${tot}</p>
+  <div class="glist">${rows}</div>
+  <button class="sec" data-o="gacha">Kembali</button>`)}
+
 /* ---------- aksi di overlay ---------- */
 async function createRoom(){
   if(!USER)return loginScreen();
@@ -514,6 +609,12 @@ document.addEventListener('click',async e=>{
   else if(k=='pdel')delPhoto();
   else if(k=='pback')pBack();
   else if(k=='goonline')menu();
+  else if(k=='gacha')gachaScreen();
+  else if(k=='gp1')gachaPull(1);
+  else if(k=='gp10')gachaPull(10);
+  else if(k=='gcol')gachaCol();
+  else if(k=='gback')menu();
+  else if(k=='geq'){if(window.GCH)GCH.equip(o.dataset.id);if(o.dataset.f==='r')gachaScreen();else gachaCol()}
   else if(k=='csave')cropSave();
   else if(k=='ccancel'){cropClose();profile()}
   else if(k=='create')createRoom();

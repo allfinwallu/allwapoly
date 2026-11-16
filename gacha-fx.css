@@ -1,0 +1,143 @@
+/* Allwapoly - Gacha Kelas: peti, kartu flip, bingkai kolektor, efek Legend.
+   Dimuat setelah <style> utama di index.html. Semua selector diawali g* agar tidak bentrok. */
+
+/* ===== panggung peti ===== */
+.gstage{--tc:#9b6a43;--cb:#a8794f;--cs:#6b4428;--cg:#ffd34d;position:relative;height:210px;margin:6px 0 2px;display:flex;align-items:flex-end;justify-content:center;overflow:visible}
+.gstage.s-common{--tc:#8e8e93;--cb:#b4b4bb;--cs:#6f6f78;--cg:#e9e9ee}
+.gstage.s-uncommon{--tc:#2fa84f;--cb:#48c26a;--cs:#1f7a3a;--cg:#d8ffd6}
+.gstage.s-rare{--tc:#2a7de1;--cb:#4a9cf2;--cs:#1f56a8;--cg:#d6ebff}
+.gstage.s-legend{--tc:#f4a300;--cb:#ffc83a;--cs:#e8841a;--cg:#fff6c8}
+.gchest{position:relative;z-index:2;width:190px;transform-origin:50% 100%;filter:drop-shadow(0 0 0 transparent);transition:filter .3s}
+.gchest .cb{fill:var(--cb);transition:fill .25s}
+.gchest .cs{fill:var(--cs);transition:fill .25s}
+.gchest .cg{fill:var(--cg);transition:fill .25s}
+.gchest .cin{opacity:0;transition:opacity .3s .1s}
+.gchest .lid{transform-origin:26px 80px;transition:transform .55s cubic-bezier(.3,1.6,.5,1)}
+.gchsvg{display:block;width:100%;height:auto;overflow:visible}
+.gstage.shake1 .gchest{animation:gshk1 .5s ease-in-out infinite}
+.gstage.shake2 .gchest{animation:gshk2 .4s ease-in-out infinite}
+.gstage.shake3 .gchest{animation:gshk3 .3s ease-in-out infinite}
+.gstage.shake4 .gchest{animation:gshk3 .22s ease-in-out infinite}
+.gstage.shake1 .gchest,.gstage.shake2 .gchest,.gstage.shake3 .gchest,.gstage.shake4 .gchest{filter:drop-shadow(0 0 12px var(--tc))}
+@keyframes gshk1{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes gshk2{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-6deg) scale(1.03)}75%{transform:rotate(6deg) scale(1.03)}}
+@keyframes gshk3{0%,100%{transform:translate(0,0) rotate(0) scale(1.05)}20%{transform:translate(-3px,0) rotate(-8deg) scale(1.07)}40%{transform:translate(3px,-2px) rotate(7deg) scale(1.07)}60%{transform:translate(-3px,0) rotate(-6deg) scale(1.07)}80%{transform:translate(3px,-2px) rotate(8deg) scale(1.07)}}
+/* cahaya di belakang peti */
+.gglow{position:absolute;left:50%;bottom:10px;width:260px;height:260px;margin-left:-130px;border-radius:50%;background:radial-gradient(circle,var(--tc) 0,transparent 66%);opacity:.38;transition:opacity .3s,transform .5s;transform:scale(.7);z-index:0}
+.gstage[class*="shake"] .gglow{opacity:.7;transform:scale(.95);animation:gpulse .6s ease-in-out infinite alternate}
+@keyframes gpulse{to{transform:scale(1.1);opacity:.9}}
+.grays{position:absolute;left:50%;bottom:60px;width:330px;height:330px;margin:0 0 -165px -165px;border-radius:50%;z-index:1;opacity:0;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,#fff7c9 0 9deg,transparent 9deg 24deg);
+  -webkit-mask-image:radial-gradient(circle,#000 8%,transparent 70%);mask-image:radial-gradient(circle,#000 8%,transparent 70%)}
+.gstage.open .lid{transform:rotate(-58deg)}
+.gstage.open .cin{opacity:1}
+.gstage.open .gchest{animation:gboom .5s ease-out both;filter:drop-shadow(0 0 22px var(--tc))}
+@keyframes gboom{0%{transform:scale(1.08)}40%{transform:scale(.94,1.06)}100%{transform:scale(1)}}
+.gstage.open .grays{opacity:.95;animation:gspin 6s linear infinite,gfade 1s ease-out both}
+@keyframes gspin{to{transform:rotate(360deg)}}
+@keyframes gfade{from{opacity:0;scale:.4}to{opacity:.95;scale:1}}
+.gstage.open .gglow{opacity:1;transform:scale(1.25);animation:none}
+/* bintang pecah dari peti */
+.gburst{position:absolute;left:50%;top:60px;width:0;height:0;z-index:3;pointer-events:none}
+.gburst span{position:absolute;left:-7px;top:-7px;width:14px;height:14px;background:#fff7c9;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 3px var(--tc));opacity:0}
+.gstage.open .gburst span{animation:gbst .9s cubic-bezier(.1,.8,.3,1) both;animation-delay:calc(var(--i)*18ms)}
+@keyframes gbst{0%{opacity:1;transform:translate(0,0) scale(.3)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.2) rotate(180deg)}}
+.gsay{min-height:20px;font-weight:700;color:#7a5230}
+
+/* ===== kilatan layar & konfeti (di body, di atas overlay) ===== */
+.gflash{position:fixed;inset:0;z-index:95;pointer-events:none;background:radial-gradient(circle at 50% 45%,#fffbe0 0,#ffe27a 45%,#fff0 100%);animation:gflash 1s ease-out both}
+@keyframes gflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.gconf{position:fixed;inset:0;z-index:94;pointer-events:none;overflow:hidden}
+.gconf i{position:absolute;top:-24px;width:var(--w);height:var(--h);background:var(--c);border:1.5px solid #3b2314;border-radius:2px;opacity:0;animation:gconf var(--t) cubic-bezier(.3,.6,.5,1) var(--d) both}
+.gconf i:nth-child(3n){border-radius:50%;height:var(--w)}
+@keyframes gconf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:1;transform:translate(var(--dx),108vh) rotate(var(--r))}}
+
+/* ===== kartu kolektor ===== */
+.ggrid{perspective:900px}
+.gc{--tc:#8e8e93;--fr:linear-gradient(#cfcfd4,#8e8e93);--pn:linear-gradient(#fff8e6,#f1e2c0);--pl:#6f6f78;
+  position:relative;container-type:inline-size;aspect-ratio:5/7;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:gdeal .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--dl,0s)}
+@keyframes gdeal{from{transform:translateY(40px) scale(.6);opacity:0}}
+.gc.t-uncommon{--tc:#2fa84f;--fr:linear-gradient(135deg,#9af0b0,#2fa84f 50%,#1b7a38);--pn:linear-gradient(#f3ffe8,#cdeeb5);--pl:#1f7a3a}
+.gc.t-rare{--tc:#2a7de1;--fr:linear-gradient(135deg,#b6dcff,#2a7de1 50%,#1c4fa8);--pn:linear-gradient(#eef7ff,#b9dcff);--pl:#1c4fa8}
+.gc.t-legend{--tc:#f4a300;--fr:linear-gradient(135deg,#fff3b0,#f4b400 26%,#b97100 50%,#ffe27a 74%,#f4a300);--pn:radial-gradient(circle at 50% 40%,#fffbe0,#ffe27a 62%,#f2b632);--pl:#a35a00}
+.gflipper{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.3,1.25,.5,1)}
+.gc.flip .gflipper{transform:rotateY(180deg)}
+.gface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px}
+/* punggung kartu */
+.gback{background:repeating-linear-gradient(45deg,#e8651a 0 7px,#c4511a 7px 14px);border:3px solid #3b2314;box-shadow:inset 0 0 0 4px #ffe9a8,inset 0 0 0 7px #3b2314,0 3px 0 #3b2314;display:flex;align-items:center;justify-content:center}
+.gback .gq{position:relative;width:46%;aspect-ratio:1;border-radius:50%;background:#fff0cc;border:3px solid #3b2314;display:flex;align-items:center;justify-content:center;font-family:'Lilita One','Fredoka',system-ui,sans-serif;font-size:22cqw;color:#3b2314;line-height:1}
+.gback .gq::after{content:"";position:absolute;right:-6%;top:-6%;width:30%;aspect-ratio:1;border-radius:50%;background:var(--tc);border:2.5px solid #3b2314;box-shadow:0 0 0 0 var(--tc)}
+.gc.t-legend .gback .gq::after{animation:gping 1s ease-out infinite}
+@keyframes gping{to{box-shadow:0 0 0 9px #f4a30000;transform:scale(1.2)}}
+/* sisi depan */
+.gfront{transform:rotateY(180deg);box-shadow:0 3px 0 #3b2314}
+.gframe{position:absolute;inset:0;border-radius:12px;border:3px solid #3b2314;background:var(--fr);padding:5.5cqw;box-sizing:border-box}
+.gc.t-legend .gframe{padding:7.5cqw}
+.gin{position:relative;height:100%;border:2.5px solid #3b2314;border-radius:7px;background:var(--pn);overflow:hidden;display:flex;flex-direction:column}
+.gin::before{content:"";position:absolute;left:50%;top:40%;width:230%;aspect-ratio:1;margin:-115% 0 0 -115%;background:repeating-conic-gradient(rgba(255,255,255,.55) 0 7deg,transparent 7deg 22deg);opacity:0;pointer-events:none}
+.gc.t-rare .gin::before{opacity:.35}
+.gc.t-legend .gin::before{opacity:.8;animation:gspin 16s linear infinite}
+.gtag{position:relative;z-index:2;align-self:center;margin-top:-1px;padding:.5cqw 5cqw .8cqw;font-size:max(7.5cqw,7px);line-height:1.2;font-family:'Lilita One','Fredoka',system-ui,sans-serif;letter-spacing:.04em;color:#fff;background:var(--pl);border:2px solid #3b2314;border-top:0;border-radius:0 0 8px 8px;white-space:nowrap;text-shadow:0 1px 0 #0006}
+.gart{position:relative;z-index:1;flex:1;min-height:0;padding:1cqw 1cqw 0}
+.gart .gsvg{display:block;width:100%;height:100%;filter:drop-shadow(0 1.5cqw 0 #3b231422)}
+.gplate{position:relative;z-index:2;margin:0 2cqw 2cqw;padding:1cqw 1cqw 1.4cqw;background:var(--pl);border:2px solid #3b2314;border-radius:7px;text-align:center;color:#fff}
+.gplate b{display:block;font-family:'Lilita One','Fredoka',system-ui,sans-serif;font-weight:400;font-size:max(10.5cqw,8.5px);line-height:1.1;text-shadow:0 1px 0 #0007;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gplate small{display:none;font-size:7.5cqw;font-weight:600;opacity:.95}
+.gc.big .gplate small{display:block}
+.gbadge{position:absolute;z-index:6;right:-3%;top:-3%;padding:1cqw 4cqw;font-size:9cqw;font-weight:700;font-style:normal;color:#fff;background:#c0392b;border:2px solid #3b2314;border-radius:999px;transform:rotate(8deg);box-shadow:0 2px 0 #3b2314;white-space:nowrap}
+.gbadge.dup{background:#7a5230}
+/* ornamen sudut (rare & legend) */
+.gframe u{display:none;position:absolute;z-index:4;width:20cqw;aspect-ratio:1;background-size:contain;background-repeat:no-repeat;pointer-events:none}
+.gc.t-rare .gframe u,.gc.t-legend .gframe u{display:block}
+.gframe u:nth-of-type(1){left:-2.5cqw;top:-2.5cqw}
+.gframe u:nth-of-type(2){right:-2.5cqw;top:-2.5cqw;transform:scaleX(-1)}
+.gframe u:nth-of-type(3){left:-2.5cqw;bottom:-2.5cqw;transform:scaleY(-1)}
+.gframe u:nth-of-type(4){right:-2.5cqw;bottom:-2.5cqw;transform:scale(-1)}
+.gc.t-legend .gframe u{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 22V8Q3 3 8 3H22M8 17V10Q8 8 10 8H17' fill='none' stroke='%233b2314' stroke-width='4.2' stroke-linecap='round'/%3E%3Cpath d='M3 22V8Q3 3 8 3H22M8 17V10Q8 8 10 8H17' fill='none' stroke='%23ffe27a' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='4.5' cy='4.5' r='3' fill='%23fff3b0' stroke='%233b2314' stroke-width='1.6'/%3E%3C/svg%3E")}
+.gc.t-rare .gframe u{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 22V8Q3 3 8 3H22' fill='none' stroke='%233b2314' stroke-width='4.2' stroke-linecap='round'/%3E%3Cpath d='M3 22V8Q3 3 8 3H22' fill='none' stroke='%23d6ebff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='4.5' cy='4.5' r='2.6' fill='%23d6ebff' stroke='%233b2314' stroke-width='1.6'/%3E%3C/svg%3E")}
+/* garis titik-titik di bingkai (Uncommon+) */
+.gc.t-uncommon .gframe::before,.gc.t-rare .gframe::before,.gc.t-legend .gframe::before{content:"";position:absolute;inset:1.2cqw;border:1.5px dotted #fff;border-radius:8px;opacity:.85;pointer-events:none}
+.gc.t-legend .gframe::before{inset:2cqw;border-width:2px}
+/* kilau bergerak */
+.gshine{position:absolute;inset:0;border-radius:10px;overflow:hidden;pointer-events:none;z-index:5;display:none}
+.gc.t-rare .gshine,.gc.t-legend .gshine{display:block}
+.gshine::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.75) 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;animation:gsweep 3.4s ease-in-out infinite 1s;mix-blend-mode:soft-light}
+.gc.t-legend .gshine::after{background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.95) 42%,rgba(255,240,160,.6) 50%,transparent 62%);mix-blend-mode:normal;opacity:.75;animation-duration:2.4s}
+@keyframes gsweep{0%{background-position:130% 0}60%,100%{background-position:-30% 0}}
+/* kilap bintang (Legend) */
+.gsp{display:none;position:absolute;z-index:6;width:8cqw;aspect-ratio:1;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 1px #b97100);opacity:0;animation:gtw 2s ease-in-out infinite}
+.gc.t-legend .gsp{display:block}
+.gsp:nth-of-type(1){left:14%;top:30%;animation-delay:.1s}
+.gsp:nth-of-type(2){right:12%;top:44%;animation-delay:.7s;width:6cqw}
+.gsp:nth-of-type(3){left:22%;top:62%;animation-delay:1.2s;width:6cqw}
+.gsp:nth-of-type(4){right:20%;top:22%;animation-delay:1.6s;width:10cqw}
+@keyframes gtw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
+/* denyut cahaya kartu setelah terbuka */
+.gc.t-legend.flip .gfront{animation:gaura 1.6s ease-in-out infinite .9s}
+@keyframes gaura{50%{box-shadow:0 3px 0 #3b2314,0 0 20px 6px #f4a300bb}}
+.gc.t-rare.flip .gfront{animation:gaurb 2.2s ease-in-out infinite .9s}
+@keyframes gaurb{50%{box-shadow:0 3px 0 #3b2314,0 0 12px 3px #2a7de188}}
+/* kartu tunggal */
+.ggrid.one{max-width:230px}
+.gc.big .gtag{font-size:8.5cqw}
+.gc.big .gplate b{font-size:11cqw}
+.gc.big .gplate small{font-size:7.5cqw}
+.gc.big .gbadge{font-size:8.5cqw}
+.gtitle-legend{animation:gtl 1.2s ease-in-out infinite}
+@keyframes gtl{50%{text-shadow:0 0 14px #f4a300;transform:scale(1.06)}}
+
+/* ===== ilustrasi di layar lain ===== */
+.gmini{flex:none;display:block;width:44px;height:48px;border-radius:10px;background:linear-gradient(#fff6d6,#ffe9a8);border:2.5px solid var(--tc);overflow:hidden;position:relative}
+.gmini .gsvg{display:block;width:100%;height:100%}
+.grow.lock .gmini .gsvg{filter:brightness(0) opacity(.28)}
+.grow.lock .gmini::after{content:"🔒";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+.gcur .gmini{width:56px;height:62px}
+.grow .gmini{margin:0}
+.grow.t-legend .gmini{background:radial-gradient(circle,#fffbe0,#ffe27a);box-shadow:0 0 8px #f4a30088}
+
+@media (prefers-reduced-motion:reduce){
+  .gstage[class*="shake"] .gchest,.gstage[class*="shake"] .gglow,.gstage.open .grays,.gstage.open .gburst span,.gc .gshine::after,.gc .gsp,.gc.t-legend .gin::before,.gc.flip .gfront,.gtitle-legend,.gc.t-legend .gback .gq::after{animation:none!important}
+  .gflipper{transition-duration:.01s}
+  .gconf{display:none}
+  .gflash{animation-duration:.01s;opacity:0}
+}

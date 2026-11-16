@@ -47,3 +47,9 @@ Pilihan tersimpan di akun, jadi ikut terbawa saat login dari perangkat lain. Fot
 Pengaturan satu kali (hanya untuk **Foto Saya**; Foto Google tidak perlu): Supabase → SQL Editor → tempel isi `supabase-avatar.sql` → Run. Ini membuat bucket publik `avatars`; tiap akun hanya bisa mengubah folder miliknya sendiri. Lalu deploy ulang.
 
 Keamanan: game hanya mau menampilkan foto dari Google atau dari bucket `avatars` project ini; alamat lain diabaikan dan diganti token. Foto bisa dilihat siapa pun yang punya alamatnya, jadi jangan unggah foto yang bersifat pribadi.
+
+## Tampilan Gacha baru (v6.9)
+- **gacha-art.js**: 11 karakter kartun SVG (garis tebal, warna hangat) untuk tiap kelas, plus gambar peti gacha. Vektor, tajam di layar apa pun.
+- **gacha-fx.css**: animasi peti (berubah warna sesuai tingkat sebelum dibuka, bergetar, tutup terbuka, sinar cahaya), kartu yang terbalik, bingkai kolektor per tingkat, kilatan layar + konfeti emas untuk Legend.
+- Ketuk kartu untuk membalik lebih cepat, atau tombol **Lewati** saat peti bergetar. Mode "kurangi gerakan" di perangkat dihormati.
+- Tidak perlu mengubah SQL Supabase.
