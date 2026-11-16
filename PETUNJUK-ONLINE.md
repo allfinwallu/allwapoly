@@ -18,3 +18,6 @@ Catatan: kebijakan RLS di SQL sengaja terbuka (cocok untuk game santai). Jangan 
 - **Anti-refresh**: saat main online, refresh (F5/Ctrl+R/tarik layar/tombol back) dicegah atau dimintai konfirmasi. Kalau halaman tetap termuat ulang, pemain otomatis masuk lagi ke ruang yang sama.
 - Tidak perlu mengubah SQL Supabase.
 - **Pilih token**: ketuk gambar token (ikon ✎) di menu pemain atau di lobi online untuk memilih salah satu dari 8 gambar. Di lobi online, gambar yang sudah dipakai pemain lain tidak bisa dipilih.
+
+## Voice online (v6.2)
+Setelah semua pemain masuk dan permainan dimulai, tombol **🎤 Voice** muncul di kiri bawah. Ketuk, izinkan mikrofon; suara tersambung langsung antar pemain (WebRTC). Tombol 🎙️ untuk bisukan, 🟢 menandakan siapa yang sedang bicara. Tidak perlu mengubah SQL. Pakai headset supaya tidak bergema. Bila ada pemain yang tidak terdengar (ikon ⚠️), isi `window.AW_TURN` di `supabase-config.js` dengan server TURN.

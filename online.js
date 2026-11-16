@@ -106,10 +106,35 @@ function init(){
     $('setup').hidden=true;$('game').hidden=false;$('hdr').hidden=false;render();auUI();bgPlay()}
   finally{ON.applying=0}
   if(S.over)over()}
+/* ---------- jalan per kotak di perangkat lain (anti-teleportasi) ---------- */
+const WK={};let wkRun=0;
+const wkSnap=()=>{Object.keys(WK).forEach(k=>{const p=S&&S.pl&&S.pl[k];if(p)p.pos=WK[k].tgt;delete WK[k]})};
+function walkPlan(prev){if(!S||!S.pl)return;
+  if(S.t===ON.seat){wkSnap();return}
+  const pp=(prev&&prev.pl)||[];
+  S.pl.forEach((p,k)=>{const w=WK[k],to=p.pos,from=w?w.cur:(pp[k]?pp[k].pos:to);
+    if(from===to){delete WK[k];return}
+    const d=(to-from+40)%40;
+    if(d>24||p.out||(p.jail&&to===10)){delete WK[k];return}
+    WK[k]={cur:from,tgt:to};p.pos=from});
+  if(Object.keys(WK).length)walk()}
+async function walk(){if(wkRun)return;wkRun=1;
+  try{for(;;){let any=0,far=0;
+    if(ON&&S&&S.t===ON.seat){wkSnap();break}
+    for(const k of Object.keys(WK)){const w=WK[k],p=S&&S.pl&&S.pl[k];if(!p){delete WK[k];continue}
+      if(w.cur===w.tgt){p.pos=w.tgt;delete WK[k];continue}
+      if((w.tgt-w.cur+40)%40>12)far=1;
+      w.cur=(w.cur+1)%40;p.pos=w.cur;any=1}
+    if(!any)break;
+    if(ON)ON.applying=1;try{render()}finally{if(ON)ON.applying=0}
+    try{sfx('step')}catch(e){}
+    Object.keys(WK).forEach(k=>{const e=$('tk'+k);if(e){e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop')}});
+    await new Promise(r=>setTimeout(r,far?110:300))}}
+  finally{wkRun=0;if(ON&&S&&S.pl){ON.applying=1;try{render()}finally{ON.applying=0}}}}
 function apply(){
   if(!ON)return;if(!ON.inited){init();return}
   const prev=S;ON.applying=1;const wasMine=!!(prev&&prev.pl&&prev.t===ON.seat);
-  try{S=ON.remote;if(S.pl)S.pl.forEach(p=>p.bot=false);ON.held=(S.t===ON.seat);
+  try{S=ON.remote;if(S.pl)S.pl.forEach(p=>p.bot=false);ON.held=(S.t===ON.seat);walkPlan(prev);
     if(wasMine&&S.t!==ON.seat&&!S.over){GEN++;const mm=$$('m');if(mm)mm.hidden=true;bubble({seat:-1,name:'⏭',msg:'Giliranmu dilewati karena terlalu lama.'},1)}
     try{if(S.rolling&&!(prev&&prev.rolling))sfx('dice');else if(prev&&prev.rolling&&!S.rolling)sfx('land')}catch(e){}
     render()}
@@ -132,7 +157,7 @@ async function doPush(){
     else if(ud&&!ud.length&&ON&&ON.code===code){ON.ver=v-1;lastJs='';dirty=0;const {data:r}=await sb.from('rooms').select('*').eq('code',code).maybeSingle();if(r)onRow(r);break}}while(dirty)}
   catch(e){if(typeof showErr==='function')showErr('Online: '+(e&&e.message||e))}
   finally{busyP=0}}
-function push(){if(!tm)tm=setTimeout(()=>{tm=0;doPush()},200)}
+function push(){if(!tm)tm=setTimeout(()=>{tm=0;doPush()},80)}
 
 /* ---------- chat ---------- */
 const CH={msgs:[],ids:new Set(),unread:0,open:0,last:0,ch:null,sent:0};
@@ -244,6 +269,8 @@ setTimeout(autoRejoin,400);
 
 window.ONL={
   on:()=>!!ON&&!!ON.started,
+  info:()=>(ON&&ON.started)?{code:ON.code,seat:ON.seat,cid:CID,name:((ON.players||[])[ON.seat]||{}).name}:null,
+  sb:()=>sb,
   mine:()=>!!(ON&&S&&S.pl&&S.t===ON.seat),
   hook(){if(!ON||!ON.inited||ON.applying||!S||!S.pl)return;const mine=S.t===ON.seat;if(mine||ON.held)push();ON.held=mine},
   pushNow(){if(!ON||!ON.inited)return;clearTimeout(tm);tm=0;ON.force=1;doPush()},

@@ -1,5 +1,5 @@
-const CACHE = 'allwapoly-v16';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'center.jpg', 'art.js', 'loading.mp3', 'putar-dadumu.mp3', 'menu-bg.jpg', 'online.js', 'supabase-config.js', 'tk0.webp', 'tk1.webp', 'tk2.webp', 'tk3.webp', 'tk4.webp', 'tk5.webp', 'tk6.webp', 'tk7.webp'];
+const CACHE = 'allwapoly-v18';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'center.jpg', 'art.js', 'loading.mp3', 'putar-dadumu.mp3', 'menu-bg.jpg', 'online.js', 'voice.js', 'supabase-config.js', 'tk0.webp', 'tk1.webp', 'tk2.webp', 'tk3.webp', 'tk4.webp', 'tk5.webp', 'tk6.webp', 'tk7.webp'];
 const MUSIK = new URL('dadu-dan-tahta.mp3', self.registration.scope).pathname;
 
 self.addEventListener('install', e => {
