@@ -1,4 +1,4 @@
-const CACHE = 'allwapoly-v13';
+const CACHE = 'allwapoly-v14';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'center.jpg', 'art.js', 'loading.mp3', 'putar-dadumu.mp3', 'menu-bg.jpg', 'online.js', 'supabase-config.js'];
 const MUSIK = new URL('dadu-dan-tahta.mp3', self.registration.scope).pathname;
 
