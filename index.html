@@ -152,9 +152,9 @@ button.bt{padding:7px 11px;font-size:14px;background:#777}button.bt.on{backgroun
 .pr{display:block;cursor:pointer;padding:9px 11px}
 .prh{display:flex;justify-content:space-between;gap:8px;font-size:15px}
 .prs{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px;font-size:12px;color:var(--mu)}
-.gc{display:inline-block;min-width:30px;padding:1px 5px;border-radius:6px;color:#fff;font-style:normal;font-weight:800;font-size:11px;text-align:center;text-shadow:0 0 2px #000}
-.gc.fu{box-shadow:0 0 0 2px var(--tx)}
-.gc.ha{outline:2px dashed #ff9f1c;outline-offset:1px}
+.pgc{display:inline-block;min-width:30px;padding:1px 5px;border-radius:6px;color:#fff;font-style:normal;font-weight:800;font-size:11px;text-align:center;text-shadow:0 0 2px #000}
+.pgc.fu{box-shadow:0 0 0 2px var(--tx)}
+.pgc.ha{outline:2px dashed #ff9f1c;outline-offset:1px}
 .gh{display:flex;align-items:center;gap:6px;margin:9px 0 4px;font-size:12px;font-weight:700}
 .gh i{width:12px;height:12px;border-radius:4px;display:inline-block;flex:none}
 .pi{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;margin:0 0 4px;padding:6px 9px;font-size:13px;font-weight:600;text-align:left;background:var(--bg);color:var(--tx);border-radius:8px}
@@ -324,6 +324,85 @@ button.big{display:block;width:100%;margin-top:10px;font-size:18px;padding:14px}
 #oc .grow button{width:auto;margin:0;padding:4px 10px;font-size:13px;box-shadow:0 3px 0 #3b2314}
 .gch{display:inline-block;margin-left:4px;color:#7a5230;font-weight:600}
 .gwin{margin:8px 0 0;font-weight:700;color:#c0392b}
+
+/* ===== v6.9: papan gaya kartun + latar foto menu + efek kotak tujuan ===== */
+#gbg{position:fixed;left:0;right:0;top:-120px;bottom:-120px;z-index:-1;background:linear-gradient(#0006,#0002 45%,#0008),url(menu-bg.jpg) center bottom/cover no-repeat #1b1030}
+#hdr span{color:#fff;text-shadow:0 2px 0 #3b2314,0 0 8px #000a;font-family:'Lilita One','Fredoka',system-ui,sans-serif;font-weight:400;letter-spacing:.16em}
+#hdr button{border:3px solid #3b2314;border-radius:14px;box-shadow:0 3px 0 #1e0f07,inset 0 2px 0 #fff4;font-family:'Fredoka',system-ui,sans-serif}
+/* bingkai papan kayu (pakai box-shadow supaya ukuran/posisi token tidak berubah) */
+.bw{margin:12px auto 26px}
+.board{border-radius:6px;border:2px solid #3b2314;background:#3b2314;contain:layout;box-shadow:0 0 0 7px #b07a45,0 0 0 10px #3b2314,0 13px 0 10px #1e0f07,0 22px 34px 8px #000a}
+.c{border-radius:5px;box-shadow:inset 0 0 0 2px #3b2314;font-family:'Fredoka',system-ui,sans-serif}
+.c.own{box-shadow:inset 0 0 0 calc(var(--cw)/9) var(--oc),inset 0 0 0 calc(var(--cw)/9 + 2px) #3b2314}
+.c .nm{background:linear-gradient(#fff6dc,#f3d9a4);color:#3b2314;text-shadow:none;border-top:2px solid #3b2314;font-family:'Fredoka',system-ui,sans-serif;font-weight:700;letter-spacing:0}
+.c.own .nm{background:var(--oc);color:#fff;text-shadow:0 1px 0 #000a}
+.bar{font-family:'Lilita One','Fredoka',system-ui,sans-serif;font-weight:400;letter-spacing:.02em;border-bottom:2px solid #3b2314;box-shadow:none;text-shadow:0 1px 0 #0008}
+.bar.sp{background:#6b4a2b}
+.nb{top:22%;right:3px;background:#ffd43b;color:#3b2314;border:2px solid #3b2314;border-radius:999px;box-shadow:0 2px 0 #3b2314;font-family:'Lilita One','Fredoka',system-ui,sans-serif;font-weight:400;font-size:calc(var(--cw)*.3);padding:0 .35em;line-height:1.15}
+.tkn{border:3px solid #fff;box-shadow:0 0 0 2.5px #3b2314,0 4px 0 2.5px #3b2314}
+/* tengah papan */
+.ctr{box-shadow:inset 0 0 0 3px #3b2314,inset 0 0 0 6px #f6b73c;font-family:'Fredoka',system-ui,sans-serif}
+.who,.dn{border:3px solid #3b2314;box-shadow:0 3px 0 #3b2314;background:linear-gradient(#fff6dc,#f9e2b0);font-family:'Lilita One','Fredoka',system-ui,sans-serif;font-weight:400}
+.dn{color:#c0392b}
+.dk{border:3px solid #3b2314;box-shadow:0 3px 0 #3b2314;font-family:'Fredoka',system-ui,sans-serif}
+.dice{background:#fff6dcd0;border:3px solid #3b2314;box-shadow:0 4px 0 #3b2314}
+.fc{border:2px solid #3b2314}
+.ctr .big{width:auto;min-width:0;display:inline-block;margin:0;font-family:'Lilita One','Fredoka',system-ui,sans-serif;font-weight:400;font-size:calc(var(--cw)*.42);padding:calc(var(--cw)*.14) calc(var(--cw)*.7);color:#fff;text-shadow:0 2px 0 #3b2314aa;border:3px solid #3b2314;border-radius:16px;background:linear-gradient(#ffa02e,#e8651a 55%,#c0392b);box-shadow:0 5px 0 #3b2314,inset 0 2px 0 #fff6;transition:transform .08s,box-shadow .08s}
+.ctr .big:active{transform:translateY(4px);box-shadow:0 1px 0 #3b2314,inset 0 2px 0 #fff6}
+.ctr .big:disabled{background:linear-gradient(#c9b79a,#8a7a62);opacity:.9}
+/* panel pemain (kartu kartun) */
+.side{padding:2px 6px 14px 2px}
+.pr{background:linear-gradient(#fff6dc,#f9e2b0);color:#3b2314;border:3px solid #3b2314;border-left-width:9px!important;border-radius:14px;box-shadow:0 3px 0 #3b2314;font-family:'Fredoka',system-ui,sans-serif;margin-bottom:10px}
+.pr.on{outline:0;box-shadow:0 0 0 3px #ffd43b,0 4px 0 3px #3b2314,0 0 18px #ffd43baa}
+.prs{color:#7a5230}
+.pgc{border:2px solid #3b2314;text-shadow:0 1px 0 #0009}
+.pgc.fu{box-shadow:0 0 0 2px #ffd43b}
+.gh{color:#3b2314}.gh i{border:1.5px solid #3b2314}
+.pi{background:#fffdf5;color:#3b2314;border:2px solid #3b2314;box-shadow:0 2px 0 #3b2314;border-radius:10px;font-family:inherit}
+.pi em{color:#7a5230}
+#xt button,#au button{font-family:'Fredoka',system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #3b231488;border:3px solid #3b2314;border-radius:14px;box-shadow:0 4px 0 #3b2314,inset 0 2px 0 #fff6}
+#xt button{background:linear-gradient(#ffa02e,#e8651a 55%,#c0392b)}
+#au{background:#fff6dcee;border:3px solid #3b2314;border-radius:14px;padding:8px;box-shadow:0 3px 0 #3b2314}
+#au button{background:linear-gradient(#4fb36f,#2d6a4f)}
+#au button.off{background:#777}
+#lg{background:#fff6dcf2;border:3px solid #3b2314;border-radius:14px;padding:8px 12px;box-shadow:0 3px 0 #3b2314;color:#5a3a1a;font-weight:600;font-family:'Fredoka',system-ui,sans-serif}
+#lg div:first-child{color:#3b2314}
+/* jendela popup */
+#m{background:radial-gradient(ellipse at 50% 40%,#2a120acc,#000d)}
+#mc{background:linear-gradient(#fff6dc,#f9e2b0);color:#3b2314;border:5px solid #3b2314;border-radius:26px;box-shadow:0 8px 0 #1e0f07,0 16px 30px #000a,inset 0 0 0 3px #f6b73c;font-family:'Fredoka',system-ui,sans-serif;font-weight:600}
+#mc h3{display:inline-block;margin:4px 0 12px;padding:4px 20px;font-family:'Lilita One','Fredoka',system-ui,sans-serif;font-weight:400;font-size:22px;color:#fff;background:linear-gradient(#ffa02e,#e8651a 55%,#c0392b);border:3px solid #3b2314;border-radius:16px;box-shadow:0 4px 0 #1e0f07,inset 0 2px 0 #fff6;text-shadow:0 2px 0 #3b2314}
+#mc p,#mc .nx,.hlp{color:#5a3a1a}
+#mb button{font-family:inherit;font-weight:700;color:#fff;text-shadow:0 2px 0 #3b231488;border:3px solid #3b2314;border-radius:16px;background:linear-gradient(#b07a45,#7a5230);box-shadow:0 5px 0 #3b2314,inset 0 2px 0 #fff6;transition:transform .08s,box-shadow .08s}
+#mb button:first-child{background:linear-gradient(#ffa02e,#e8651a 55%,#c0392b)}
+#mb button:active{transform:translateY(4px);box-shadow:0 1px 0 #3b2314,inset 0 2px 0 #fff6}
+.cd{border:4px solid #3b2314;box-shadow:0 6px 0 #1e0f07,0 12px 20px #0006}
+.up{border:3px solid #3b2314;box-shadow:0 4px 0 #3b2314;background:#fffdf5;color:#3b2314}
+.ban{box-shadow:inset 0 0 0 3px #3b2314}
+/* kotak tujuan dadu: memantul + berkedip */
+.board{--dg:#ffd43b}
+.c.dst{z-index:30;animation:dstBounce .7s ease-in-out infinite,dstGlow .5s ease-in-out infinite alternate}
+.c.dst::after{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;background:radial-gradient(circle,#fff 0,#fff7b8cc 50%,#ffd43b55 100%);animation:dstFlash .5s steps(1,end) infinite}
+@keyframes dstBounce{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-13%) scale(1.16)}52%{transform:translateY(0) scale(.95)}72%{transform:translateY(-5%) scale(1.07)}}
+@keyframes dstGlow{from{box-shadow:inset 0 0 0 3px #3b2314,0 0 0 2px #ffd43b,0 0 10px 2px #ffd43b88}to{box-shadow:inset 0 0 0 calc(var(--cw)*.1) #ffd43b,0 0 0 3px #fff,0 0 22px 9px #ffd43b}}
+@keyframes dstFlash{0%{opacity:.9}50%{opacity:0}}
+@media(min-width:900px){
+main{--w:min(calc(100vw - 388px),calc(100vh - 130px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),980px);--w:min(calc(100vw - 388px),calc(100svh - 130px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),980px)}
+.bw{margin:12px 14px 26px 12px}
+}
+@media(max-width:520px){#hdr{gap:6px}#hdr button{padding:6px 9px;font-size:12px;white-space:nowrap}#hdr span{letter-spacing:.06em;font-size:11px}}
+/* panel pemain ringkas: 2 kolom */
+#pl{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:6px;margin-bottom:6px}
+#pl .pr{margin:0;padding:6px 8px;min-width:0;border-radius:12px;font-size:12px}
+#pl .pr.wd{grid-column:1/-1}
+#pl .prh{font-size:13px;gap:4px}
+#pl .prh .tki{width:1.6em;height:1.6em}
+#pl .prs{font-size:10.5px;gap:3px;margin-top:3px}
+#pl .pgc{min-width:0;padding:0 4px;font-size:10px}
+.det{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px}
+.det .gh{grid-column:1/-1;margin:3px 0 0;font-size:11px}
+.det .pi{margin:0;padding:3px 7px;font-size:11.5px;min-width:0;gap:0;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.det .pi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.det .pi em{font-size:10px;line-height:1.2}.det .pi span{max-width:100%}
 </style><link rel="stylesheet" href="gacha-fx.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c0392b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -359,7 +438,7 @@ st.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[
 })();
 </script>
 <div id="hdr" hidden><button data-a="home">🏠 Menu Pemain</button><span>ALLWAPOLY</span><span id="onb" hidden></span><button data-a="help" style="margin-left:auto;background:linear-gradient(135deg,#7a5230,#3d2a14)">❔ Cara Main</button></div>
-<main id="game" hidden>
+<main id="game" hidden><div id="gbg"></div>
 <div class="bw"><div class="board" id="board"></div><div id="tks"></div></div>
 <section class="side"><div id="pl"></div><div id="xt"></div><div id="au"></div><div id="lg"></div></section>
 </main>
@@ -422,7 +501,7 @@ const CI={'Banda Aceh':'🕌','Medan':'🏰','Padang':'🍛','Pekanbaru':'🕌',
 const NM={'Cirebon':'Serang','Stasiun Yogyakarta':'Stasiun Tugu','Stasiun Gubeng':'Pelabuhan Merak','Stasiun Medan':'Bandara Soekarno-Hatta','Pajak Penghasilan':'Pajak DPR Foya-foya','Pajak Mewah':'Pajak Studi Banding DPR'};
 B.forEach(s=>{if(NM[s.n])s.n=NM[s.n]});
 const PR=[0,20,0,20,60,60,30,30,35,40,0,40,45,40,45,60,50,0,50,55,0,60,0,60,65,60,70,70,45,75,0,80,80,0,90,60,0,100,30,120];
-B.forEach((s,i)=>{s.p=PR[i]});
+B.forEach((s,i)=>{s.p=PR[i]});B0.splice(0,B0.length,...B.map(x=>x.p));
 const CJ={'Banda Aceh':'🕌','Medan':'🏰','Padang':'🪨','Pekanbaru':'🕌','Palembang':'🌉','Lampung':'👑','Bandung':'🏛️','Serang':'🧱','Semarang':'🚪','Yogyakarta':'🏯','Solo':'👑','Surabaya':'🦈','Malang':'🌈','Denpasar':'🛕','Mataram':'🏝️','Balikpapan':'🐻','Samarinda':'🐬','Banjarmasin':'🛶','Pontianak':'🌍','Manado':'🤿','Makassar':'⛵','Jayapura':'🦜','Jakarta':'🗼'};
 B.forEach(s=>s.i=s.t=='u'?(s.n[0]=='G'?'💈':'💡'):(s.t=='p'?CJ[s.n]:IC[s.t]));
 B.forEach(s=>{if(s.n=='Pelabuhan Merak')s.i='⛴️';if(s.n=='Bandara Soekarno-Hatta')s.i='✈️'});
@@ -594,14 +673,14 @@ function plUI(){if(!S||!S.pl)return;const sh=OP>=0&&OP<S.pl.length?OP:S.t;
 const h=S.pl.map((p,k)=>{const mine=[];B.forEach((x,i)=>{if(S.own[i]==k)mine.push(i)});
 const val=mine.reduce((a,i)=>a+B[i].p+S.lv[i]*(B[i].t=='p'?bc(i):0),0);
 const nR=mine.filter(i=>B[i].t=='r').length,nU=mine.filter(i=>B[i].t=='u').length;
-const chips=G.map((g,gi)=>{const n=g.filter(i=>S.own[i]==k).length;if(!n)return '';const f=n==g.length;return `<i class="gc${f?' fu':n==g.length-1?' ha':''}" style="background:${GC[gi]}" title="${GN[gi]}">${n}/${g.length}${f?' ✓':''}</i>`}).join('')+(nR?`<i class="gc" style="background:#4a4f57">🚉${nR}</i>`:'')+(nU?`<i class="gc" style="background:#4a4f57">💡${nU}</i>`:'');
+const chips=G.map((g,gi)=>{const n=g.filter(i=>S.own[i]==k).length;if(!n)return '';const f=n==g.length;return `<i class="pgc${f?' fu':n==g.length-1?' ha':''}" style="background:${GC[gi]}" title="${GN[gi]}">${n}/${g.length}${f?' ✓':''}</i>`}).join('')+(nR?`<i class="pgc" style="background:#4a4f57">🚉${nR}</i>`:'')+(nU?`<i class="pgc" style="background:#4a4f57">💡${nU}</i>`:'');
 let det='';if(k==sh){if(!mine.length)det='<div class="gh">Belum punya properti.</div>';else{
 const it=i=>`<button class="pi" data-a="cell" data-v="${i}"><span>${B[i].i||''} ${dnm(B[i].n)} ${B[i].t=='p'?LI[S.lv[i]]:''}</span><em>${rentTxt(i)}</em></button>`;
 G.forEach((g,gi)=>{const l=g.filter(i=>S.own[i]==k);if(!l.length)return;const f=l.length==g.length;det+=`<div class="gh"><i style="background:${GC[gi]}"></i>${GN[gi]} ${l.length}/${g.length}${f?' · set penuh, sewa ×2 ✓':l.length==g.length-1?' · kurang 1 lagi':''}</div>`+l.map(it).join('')});
 const ro=mine.filter(i=>B[i].t=='r'),uo=mine.filter(i=>B[i].t=='u');
 if(ro.length)det+='<div class="gh"><i style="background:#4a4f57"></i>Transportasi</div>'+ro.map(it).join('');
 if(uo.length)det+='<div class="gh"><i style="background:#4a4f57"></i>Usaha</div>'+uo.map(it).join('')}}
-return `<div class="pr${k==S.t?' on':''}" style="border-left:5px solid ${PC[k]}" data-a="pl" data-v="${k}"><div class="prh"><span>${tkh(k)} ${p.bot?'🤖 ':''}<b>${esc(p.n)}</b>${p.jail?' ⛓️':''}${p.out?' ❌':''}${k==S.t&&!p.out?' ◀':''}</span><b>${m(p.c)}</b></div><div class="prs"><span>🏠 ${mine.length} properti · aset ${m(val)}</span>${chips}</div>${det}</div>`}).join('');
+return `<div class="pr${k==S.t?' on':''}${det&&mine.length?' wd':''}" style="border-left:5px solid ${PC[k]}" data-a="pl" data-v="${k}"><div class="prh"><span>${tkh(k)} ${p.bot?'🤖 ':''}<b>${esc(p.n)}</b>${p.jail?' ⛓️':''}${p.out?' ❌':''}${k==S.t&&!p.out?' ◀':''}</span><b>${m(p.c)}</b></div><div class="prs"><span>🏠 ${mine.length} properti · aset ${m(val)}</span>${chips}</div>${det?`<div class="det">${det}</div>`:''}</div>`}).join('');
 if(h!==PLC){PLC=h;$('pl').innerHTML=h}}
 let PC0=[];
 function paint(H){const bd=$('board');if(bd.children.length!==H.length||!PC0.length){bd.innerHTML=H.join('');PC0=H.slice();return}
@@ -683,12 +762,6 @@ else if(a=='rb'){const z=S.pl.filter(x=>x!=p&&!x.out).sort((x,y)=>y.c-x.c)[0];if
 else if(a=='dn'){const z=S.pl.filter(x=>x!=p&&!x.out).sort((x,y)=>y.c-x.c)[0];if(z){const o=B.map((s,i)=>i).filter(i=>S.own[i]==S.pl.indexOf(z)&&S.lv[i]>0);if(o.length){S.lv[o[0]]--;log(`${B[o[0]].n} milik ${z.n} turun level`)}}}
 else if(a=='e')S.pl.forEach(o=>{if(o!=p&&!o.out){v>0?pay(o,v,p):pay(p,-v,o)}});render()}
 function payJail(){const p=cur();if(S.busy||p.c<15)return;pay(p,15);p.jail=0;log(`${p.n} bayar denda dan bebas`);render()}
-async function build(){
-const me=S.t,p=cur(),o=[];
-B.forEach((s,i)=>{if(s.t=='p'&&S.own[i]==me&&S.lv[i]<5&&G[s.g].every(j=>S.own[j]==me)&&S.lv[i]<=Math.min(...G[s.g].map(j=>S.lv[j]))&&p.c>=bc(i))o.push(i)});
-if(!o.length){await modal('<h3>🏗️ Bangun</h3><p>Belum ada yang bisa dibangun. Kuasai satu set warna penuh dan siapkan uang yang cukup. Bangun harus merata di tiap kota satu set.</p>',['OK']);return}
-const x=await modal('<h3>🏗️ Bangun di mana?</h3>',o.map(i=>`${B[i].n}: Lv ${S.lv[i]} ke ${S.lv[i]+1} (${m(bc(i))})`).concat('Batal'));
-if(x<o.length){const i=o[x];p.c-=bc(i);S.lv[i]++;log(`${p.n} membangun di ${B[i].n} (Lv ${S.lv[i]})`);render()}}
 
 /* ===== Perayaan kemenangan: petasan + lagu fanfare ===== */
 let CEL=null;
@@ -764,12 +837,6 @@ while(S.lv[i]<5){const c=bc(i);if(p.c<c)sfx('nofund');
 const x=await modal('<h3>🏗️ Upgrade Lahan</h3>'+upCard(i)+`<p>Biaya upgrade <b>${m(c)}</b> · Uangmu ${m(p.c)}</p>`,p.c>=c?[`⬆️ Upgrade (${m(c)})`,'Selesai']:['Uang kurang, tutup']);
 if(x!=0||p.c<c)break;p.c-=c;S.lv[i]++;sfx('upgrade');log(`${p.n} upgrade ${B[i].n} jadi ${LN[S.lv[i]]}`);render()}
 if(S.lv[i]>=5)await modal('<h3>🏆 Level maksimal</h3>'+upCard(i),['OK']);popCell(i)}
-async function build(){const p=cur(),k=S.t;
-if(!p.laps){await modal('<h3>🏗️ Upgrade</h3><p>Lewati Mulai dulu satu kali sebelum bisa upgrade lahan.</p>',['OK']);return}
-const o=B.map((s,i)=>i).filter(i=>S.own[i]==k&&B[i].t=='p'&&S.lv[i]<5);
-if(!o.length){await modal('<h3>🏗️ Upgrade</h3><p>Belum ada lahan yang bisa di-upgrade.</p>',['OK']);return}
-const x=await modal('<h3>Pilih lahan</h3>',o.map(i=>`${B[i].i} ${B[i].n} (${LN[S.lv[i]]})`).concat('Batal'));
-if(x<o.length)await upgrade(o[x])}
 async function offerTake(p,i,r){const s=B[i],o=S.pl[S.own[i]],a=rent(i,r),t=tov(i),can=p.c>=t;
 const x=await modal(`<h3>🏴 ${esc(s.n)} milik ${esc(o.n)}</h3>`+(s.t=='p'?upCard(i):'')+`<p>Bayar sewa <b>${m(a)}</b>, atau <b>ambil alih</b> seharga <b>${m(t)}</b>. Uangmu ${m(p.c)}.</p>`,can?['Bayar sewa',`🏴 Ambil alih (${m(t)})`]:['Bayar sewa']);
 if(x==1){p.c-=t;o.c+=t;S.own[i]=S.pl.indexOf(p);sfx('takeover');log(`${p.n} mengambil alih ${s.n} dari ${o.n} seharga ${m(t)}`);popCell(i)}
