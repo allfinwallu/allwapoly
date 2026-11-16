@@ -188,7 +188,8 @@ html.ldon,html.ldon body{background:#8e1f17}
 #hc h3{margin:0 0 6px}#hc p{margin:0;color:var(--mu);font-size:14px}
 #hc .hb{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 #hc .sec{background:#6b6b70}
-#setup .mlogos{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 10px}#setup .hero{width:64px;height:64px;border-radius:22%;box-shadow:0 4px 12px #0004}#mlogo{height:64px;width:auto;max-width:62vw;object-fit:contain}
+#setup::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0009,#0005 40%,#000a),url(menu-bg.jpg) center/cover no-repeat #1b1030}
+#setup .mlogos img{filter:drop-shadow(0 2px 6px #000c)}#setup .mlogos{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 10px}#setup .hero{width:64px;height:64px;border-radius:22%;box-shadow:0 4px 12px #0004}#mlogo{height:64px;width:auto;max-width:62vw;object-fit:contain}
 .tut{font-size:13px;line-height:1.5;color:var(--mu);background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;margin:0 0 6px}.tut b{display:block;color:var(--tx);font-size:14px;margin-bottom:2px}
 .onbtn{display:block;width:100%;margin-top:10px;background:linear-gradient(135deg,#1f6feb,#0b3d91)}
 #onb{font-size:12px;font-weight:700;background:#1f6feb;color:#fff;border-radius:8px;padding:3px 8px}
@@ -409,7 +410,7 @@ function help(){if(!$('m').hidden)return;modal('<h3>❔ Cara Main</h3><div class
 function setupUI(){
 const sd=loadSave();$('rs').innerHTML=sd?`<button class="rsb" data-a="resume">▶ Lanjutkan Permainan</button><div class="rss">${sd.S.pl.length} pemain: ${sd.names.map(esc).join(', ')} · ${new Date(sd.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>`:'';
 $('np').innerHTML=[2,3,4,5,6,7,8].map(n=>`<button class="${n==N?'sel':''}" data-a="n" data-v="${n}">${n} pemain</button>`).join('');
-$('bt').innerHTML='<div class="btl">🤖 Main sendiri? Lawan bot:</div>'+[1,2,3,4].map(n=>`<button class="bt${N==n+1&&!bots[0]&&bots.slice(1,N).every(Boolean)?' on':''}" data-a="solo" data-v="${n}">${n} bot</button>`).join('');
+$('bt').innerHTML='';
 $('nm').innerHTML=Array.from({length:N},(_,k)=>`<label><span>${bots[k]?'🤖':TK[k]}</span><input maxlength="12" value="${esc(names[k])}" placeholder="${bots[k]?'Bot':'Pemain '+(k+1)}" data-k="${k}"><button class="bt${bots[k]?' on':''}" data-a="bot" data-v="${k}" title="Jadikan bot">🤖</button></label>`).join('')}
 function start(){
 GEN++;clearTimeout(BOTT);BOTT=0;PC0=[];PLC='';OP=-1;S={pc:null,pl:Array.from({length:N},(_,k)=>({n:names[k].trim()||(bots[k]?'Bot '+bots.slice(0,k+1).filter(Boolean).length:'Pemain '+(k+1)),c:500,laps:0,pos:0,jail:0,jt:0,out:0,bot:!!bots[k]})),t:0,own:Array(40).fill(-1),lv:Array(40).fill(0),ph:'roll',dbl:0,busy:0,d:[1,1],last:0,log:['Selamat bermain Allwapoly!'],dk:{c:sh(K2),d:sh(D2)},di:{c:0,d:0}};
@@ -610,13 +611,19 @@ function popCell(i){S.pop=i;render();setTimeout(()=>{if(S&&S.pop===i)S.pop=null}
 function goHome(){if(window.ONL)ONL.leave();GEN++;clearTimeout(BOTT);BOTT=0;ACT=null;PC0=[];S.busy=0;S.rolling=0;bgStop();menuMus();cancelSay();$('m').hidden=true;$('hm').hidden=true;$('game').hidden=true;$('hdr').hidden=true;$('setup').hidden=false;setupUI();try{scrollTo(0,0)}catch(e){}}
 const TIPS=['Lempar dua dadu lalu jalan sesuai angka. Mendarat di kota kosong? Beli untuk mengklaim lahannya.','Tiap melewati petak Mulai kamu menerima gaji. Lewati Mulai sekali dulu agar bisa upgrade lahan.','Dadu kembar = giliran tambahan. Tiga kali kembar berturut-turut, kamu masuk penjara!','Kuasai satu set warna kota agar sewa lahanmu dua kali lipat.','Upgrade lahan milikmu sampai level 5 (Resort Bintang 5). Makin tinggi, makin mahal sewanya.','Mendarat di lahan lawan: bayar sewa, atau ambil alih lahannya dengan harga lebih tinggi.','Ketuk petak mana pun untuk melihat landmark kota dan info harganya.','Di penjara? Lempar dadu kembar untuk bebas, atau bayar denda.','Kartu Kesempatan dan Dana Umum bisa untung besar, bisa juga bikin buntung.','Uang habis? Jual aset untuk menutup utang. Pemain terakhir yang bertahan jadi pemenang!'];
 const LD_MS=15000,LD_FIRST=8000;
-let LA=null,LAW=0;
-function laStart(){try{if(typeof MUS!=='undefined'&&!MUS)return;if(!LA){LA=new Audio('loading.mp3');LA.preload='auto';LA.loop=false}LA.volume=.8;LA.currentTime=0;const r=LA.play();if(r&&r.catch)r.catch(()=>{LAW=1})}catch(e){}}
-function laRetry(){if(!LAW||!LA||!$('ld')||$('ld').hidden)return;LAW=0;try{LA.play().catch(()=>{LAW=1})}catch(e){}}
+let LA=null,MT=null,LAC=null,LAW=0;
+const laEl=()=>LA||(LA=Object.assign(new Audio('loading.mp3'),{preload:'auto',loop:false}));
+const mtEl=()=>MT||(MT=Object.assign(new Audio('putar-dadumu.mp3'),{preload:'auto',loop:true}));
+function fade(a,to,step,done){try{const f=setInterval(()=>{const v=a.volume;if(Math.abs(v-to)<=step){clearInterval(f);a.volume=to;done&&done()}else a.volume=Math.max(0,Math.min(1,v+(to>v?step:-step)))},50)}catch(e){}}
+function mtStop(){try{if(!MT||MT.paused)return;const a=MT;fade(a,0,.1,()=>{a.pause()})}catch(e){}}
+function laStart(menu){try{if(typeof MUS!=='undefined'&&!MUS)return;
+  if(menu){if(LA&&!LA.paused)LA.pause();const a=LAC=mtEl();a.loop=true;a.volume=.8;a.currentTime=0;const r=a.play();if(r&&r.catch)r.catch(()=>{LAW=1})}
+  else{mtStop();const a=LAC=laEl();a.loop=false;a.volume=.8;a.currentTime=0;const r=a.play();if(r&&r.catch)r.catch(()=>{LAW=1})}}catch(e){}}
+function laRetry(){if(!LAW||!LAC||!$('ld')||$('ld').hidden)return;LAW=0;try{LAC.play().catch(()=>{LAW=1})}catch(e){}}
 ['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,laRetry,{passive:true}));
-function laStop(){LAW=0;try{if(!LA)return;const a=LA;let v=a.volume;const f=setInterval(()=>{v-=.2;if(v<=0){clearInterval(f);a.pause();a.currentTime=0}else a.volume=v},40)}catch(e){}}
-function laMenu(){LAW=0;try{if(!LA||LA.paused)return;LA.loop=true;const a=LA;let v=a.volume;const f=setInterval(()=>{v-=.05;if(v<=.5){clearInterval(f);a.volume=.5}else a.volume=v},60)}catch(e){}}
-function menuMus(){try{if(typeof MUS!=='undefined'&&!MUS)return;if(!LA){LA=new Audio('loading.mp3');LA.preload='auto'}LA.loop=true;LA.volume=.5;const r=LA.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+function laStop(){LAW=0;try{const a=LAC;if(!a)return;fade(a,0,.2,()=>{a.pause();a.currentTime=0;a.volume=.8})}catch(e){}}
+function laMenu(){LAW=0;try{const a=LAC;if(!a||a.paused)return;a.loop=true;fade(a,.6,.05)}catch(e){}}
+function menuMus(){try{if(typeof MUS!=='undefined'&&!MUS)return;if(LA&&!LA.paused)LA.pause();const a=LAC=mtEl();a.loop=true;a.volume=.6;const r=a.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 const NOTME=()=>!!(window.ONL&&ONL.on()&&!ONL.mine());
 function loading(min,ready,before,keep){return new Promise(res=>{
 const L=$('ld'),F=$('ldf'),P=$('ldp'),T=$('ldt'),Wk=$('ldw'),H=document.documentElement;L.hidden=false;L.classList.remove('out');H.classList.add('ldon');
@@ -624,7 +631,7 @@ let ti=Math.floor(Math.random()*TIPS.length),done=false,rdy=!ready,lp=-1,raf=0;
 if(ready)ready.then(()=>{rdy=true},()=>{rdy=true});
 const tip=()=>{T.style.animation='none';void T.offsetWidth;T.style.animation='';const k=ti%TIPS.length;T.innerHTML=`<small>TIPS ${k+1}/${TIPS.length}</small>${TIPS[k]}`;ti++};
 tip();const tt=setInterval(tip,2800);
-laStart();
+laStart(keep);
 const t0=performance.now();
 const bw=()=>F.parentNode.offsetWidth;let W=bw();addEventListener('resize',()=>{W=bw()},{passive:true});
 const fin=()=>{done=true;clearInterval(tt);if(keep)laMenu();else laStop();if(before){try{before()}catch(x){showErr('Error: '+x.message)}}setTimeout(()=>{L.classList.add('out');H.classList.remove('ldon');setTimeout(()=>{L.hidden=true;res()},420)},150)};
