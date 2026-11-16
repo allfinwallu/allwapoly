@@ -21,3 +21,17 @@ Catatan: kebijakan RLS di SQL sengaja terbuka (cocok untuk game santai). Jangan 
 
 ## Voice online (v6.2)
 Setelah semua pemain masuk dan permainan dimulai, tombol **🎤 Voice** muncul di kiri bawah. Ketuk, izinkan mikrofon; suara tersambung langsung antar pemain (WebRTC). Tombol 🎙️ untuk bisukan, 🟢 menandakan siapa yang sedang bicara. Tidak perlu mengubah SQL. Pakai headset supaya tidak bergema. Bila ada pemain yang tidak terdengar (ikon ⚠️), isi `window.AW_TURN` di `supabase-config.js` dengan server TURN.
+
+## Login Google (v6.4)
+Main Online sekarang wajib login dengan akun Google. Tiap perangkat/browser punya sesi login sendiri (pilih akun lewat layar "Pilih akun Google"), dan akun yang sama bisa masuk lagi ke ruangnya dari perangkat lain. Nama pemain terisi otomatis dari akun Google (bisa diubah). Tombol **Keluar** ada di menu Main Online.
+
+Pengaturan satu kali:
+1. **Google Cloud Console** → APIs & Services → Credentials → *Create OAuth client ID* (tipe **Web application**).
+   - *Authorized redirect URIs*: `https://dymwpttcrqjqgdbqpiyu.supabase.co/auth/v1/callback` (ganti dengan Project URL Supabase-mu + `/auth/v1/callback`).
+   - Salin **Client ID** dan **Client secret**. (Bila diminta, atur OAuth consent screen: nama app, email, lalu Publish ke Production agar semua orang bisa login.)
+2. **Supabase** → Authentication → Providers → **Google** → aktifkan, tempel Client ID & Secret, Save.
+3. Supabase → Authentication → **URL Configuration**: isi *Site URL* dengan alamat game (mis. `https://allwapoly.vercel.app`) dan tambahkan alamat yang sama di *Redirect URLs*.
+4. Project baru: jalankan `supabase-setup.sql`. Project lama: jalankan `supabase-auth.sql` (membatasi akses tabel hanya untuk akun yang login).
+5. Deploy ulang.
+
+Mode offline/lawan bot tetap bisa dimainkan tanpa login.

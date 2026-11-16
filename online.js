@@ -17,7 +17,34 @@ function loadLib(){return new Promise((res,rej)=>{
   document.head.appendChild(s);setTimeout(()=>rej(new Error('Waktu habis memuat Supabase.')),12000)})}
 async function client(){
   if(sb)return sb;await loadLib();
-  sb=window.supabase.createClient(CFG.url,CFG.anonKey,{realtime:{params:{eventsPerSecond:10}}});return sb}
+  sb=window.supabase.createClient(CFG.url,CFG.anonKey,{realtime:{params:{eventsPerSecond:10}},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'aw_auth'}});
+  sb.auth.onAuthStateChange((ev,ss)=>{applyUser(ss&&ss.user||null)});
+  return sb}
+
+/* ---------- akun Google (satu sesi per perangkat/browser) ---------- */
+const CID_LOCAL=CID;let USER=null;
+function applyUser(u){USER=u||null;CID=USER?USER.id:CID_LOCAL}
+const gName=()=>{const m=(USER&&USER.user_metadata)||{};return String(m.full_name||m.name||(USER&&USER.email||'').split('@')[0]||'').trim()};
+const gPic=()=>{const m=(USER&&USER.user_metadata)||{};return m.avatar_url||m.picture||''};
+async function syncUser(){await client();try{const {data}=await sb.auth.getSession();applyUser(data&&data.session&&data.session.user||null)}catch(e){applyUser(null)}return USER}
+async function googleLogin(){
+  try{await client();
+    const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
+    if(error)loginScreen('Gagal membuka Google: '+error.message)}
+  catch(e){loginScreen(e.message)}}
+async function logout(){
+  try{if(ON)await ONL.leave()}catch(e){}
+  try{await sb.auth.signOut()}catch(e){}
+  LS('aw_room',null);applyUser(null);loginScreen()}
+function loginScreen(msg){
+  show(`<h3>🔐 Masuk untuk Main Online</h3><p>Login dengan akun Google. Tiap perangkat memakai akunnya sendiri, dan akun yang sama bisa masuk lagi ke ruangmu dari perangkat lain.</p>
+  <button class="gbtn" data-o="glogin"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg> Masuk dengan Google</button>
+  ${msg?`<div class="oerr">${E(msg)}</div>`:''}
+  <button class="sec" data-o="close">Batal</button>`)}
+async function openOnline(){
+  try{await syncUser()}catch(e){return loginScreen(e.message)}
+  if(!USER)return loginScreen();
+  menu()}
 
 /* ---------- overlay ---------- */
 function show(h){let e=$$('ol');if(!e){e=document.createElement('div');e.id='ol';document.body.appendChild(e)}e.innerHTML='<div id="oc">'+h+'</div>';e.hidden=false}
@@ -25,8 +52,11 @@ function hide(){const e=$$('ol');if(e)e.hidden=true}
 const nm=()=>LS('aw_oname')||'';
 function menu(msg){
   const sv=LS('aw_room');
-  show(`<h3>🌐 Main Online</h3><p>Main bareng teman di perangkat berbeda. Maksimal 8 pemain.</p>
-  <input id="on" maxlength="12" placeholder="Namamu" value="${E(nm())}">
+  const pic=gPic(),dn=nm()||gName().slice(0,12);
+  show(`<h3>🌐 Main Online</h3>
+  ${USER?`<div class="acc">${pic?`<img src="${E(pic)}" alt="" referrerpolicy="no-referrer">`:'<span>👤</span>'}<div><b>${E(gName()||'Akun Google')}</b><small>${E(USER.email||'')}</small></div><a data-o="logout">Keluar</a></div>`:''}
+  <p>Main bareng teman di perangkat berbeda. Maksimal 8 pemain.</p>
+  <input id="on" maxlength="12" placeholder="Namamu" value="${E(dn)}">
   <button data-o="create">➕ Buat Ruang Baru</button>
   <div class="or">atau gabung dengan kode ruang</div>
   <input id="oco" maxlength="5" placeholder="KODE" value="${sv?E(sv.code):''}" style="text-transform:uppercase;letter-spacing:.2em">
@@ -259,13 +289,22 @@ addEventListener('popstate',()=>{if(!guarding())return;try{history.pushState({aw
 /* ---------- masuk lagi otomatis kalau halaman terpaksa dimuat ulang ---------- */
 async function autoRejoin(){
   const sv=LS('aw_room');if(!sv||!sv.playing||!configured())return;
-  try{await client();
+  try{await syncUser();if(!USER)return;
     const {data}=await sb.from('rooms').select('*').eq('code',sv.code).maybeSingle();
     if(!data||data.status!=='playing'){LS('aw_room',{code:sv.code});return}
     const seat=(data.players||[]).findIndex(p=>p.id===CID);
     if(seat<0){LS('aw_room',null);return}
     await enter(sv.code,seat,seat===0,data)}catch(e){}}
-setTimeout(autoRejoin,400);
+/* kembali dari Google: selesaikan login lalu buka menu online */
+const fromOAuth=/[?&]code=|access_token=|error_description=/.test(location.search+location.hash);
+if(fromOAuth&&configured()){(async()=>{
+  const em=(location.search+location.hash).match(/error_description=([^&]+)/);
+  try{await syncUser();
+    if(!USER)for(let i=0;i<15&&!USER;i++){await new Promise(r=>setTimeout(r,300));await syncUser()}
+    try{history.replaceState(null,'',location.pathname)}catch(e){}
+    if(USER)menu();else loginScreen(em?decodeURIComponent(em[1].replace(/\+/g,' ')):'Login belum selesai, coba lagi.')}
+  catch(e){loginScreen(e.message)}})()}
+else setTimeout(autoRejoin,400);
 
 window.ONL={
   on:()=>!!ON&&!!ON.started,
@@ -279,6 +318,7 @@ window.ONL={
 
 /* ---------- aksi di overlay ---------- */
 async function createRoom(){
+  if(!USER)return loginScreen();
   const name=getName();
   try{await client();let code,err=null;
     for(let i=0;i<6;i++){code=rc();const {error}=await sb.from('rooms').insert({code,status:'lobby',players:[{id:CID,name,av:myAv()}],ver:0});err=error;if(!error)break;if(error.code!=='23505')break}
@@ -286,6 +326,7 @@ async function createRoom(){
     await enter(code,0,true,{ver:0,players:[{id:CID,name,av:myAv()}],status:'lobby'})}
   catch(e){menu(e.message)}}
 async function joinRoom(){
+  if(!USER)return loginScreen();
   const name=getName(),code=getCode();if(code.length<4)return menu('Masukkan kode ruang.');
   try{await client();
     for(let i=0;i<5;i++){
@@ -329,10 +370,12 @@ document.addEventListener('click',async e=>{
   const o=e.target.closest('[data-o]'),a=e.target.closest('[data-a="online"]');
   if(a){
     if(!configured()){return modal('<h3>🌐 Main Online belum aktif</h3><p>Isi <b>supabase-config.js</b> dengan Project URL dan anon key Supabase, lalu jalankan <b>supabase-setup.sql</b> di SQL Editor. Panduan lengkap ada di PETUNJUK-ONLINE.md.</p>',['OK'])}
-    return menu()}
+    return openOnline()}
   if(!o)return;
   const k=o.dataset.o;
   if(k=='close')hide();
+  else if(k=='glogin')googleLogin();
+  else if(k=='logout')logout();
   else if(k=='create')createRoom();
   else if(k=='join')joinRoom();
   else if(k=='start')startRoom();

@@ -12,8 +12,10 @@ create table if not exists public.rooms (
 alter table public.rooms enable row level security;
 
 drop policy if exists rooms_anon_all on public.rooms;
-create policy rooms_anon_all on public.rooms
-  for all to anon using (true) with check (true);
+drop policy if exists rooms_auth_all on public.rooms;
+-- hanya pemain yang sudah login Google yang boleh akses
+create policy rooms_auth_all on public.rooms
+  for all to authenticated using (true) with check (true);
 
 -- aktifkan Realtime untuk tabel ini
 alter publication supabase_realtime add table public.rooms;
@@ -30,5 +32,6 @@ create table if not exists public.chat (
 create index if not exists chat_room_id on public.chat (room, id);
 alter table public.chat enable row level security;
 drop policy if exists chat_anon_all on public.chat;
-create policy chat_anon_all on public.chat for all to anon using (true) with check (true);
+drop policy if exists chat_auth_all on public.chat;
+create policy chat_auth_all on public.chat for all to authenticated using (true) with check (true);
 alter publication supabase_realtime add table public.chat;
