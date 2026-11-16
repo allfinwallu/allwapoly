@@ -188,7 +188,13 @@ html.ldon,html.ldon body{background:#8e1f17}
 #hc h3{margin:0 0 6px}#hc p{margin:0;color:var(--mu);font-size:14px}
 #hc .hb{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 #hc .sec{background:#6b6b70}
-#setup::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0009,#0005 40%,#000a),url(menu-bg.jpg) center/cover no-repeat #1b1030}
+#setup::before{content:"";position:fixed;left:0;right:0;top:-120px;bottom:-120px;z-index:-1;background:linear-gradient(#0009,#0005 40%,#000a),url(menu-bg.jpg) center bottom/cover no-repeat #1b1030}
+#setup .tut{background:#fffffff0;color:#222}#setup .tut b{color:#222}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 4px}.chips span{background:#f3e6d3;color:#4a2f14;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600}
+.lnk{background:none!important;color:#1f6feb!important;padding:4px 8px;font-size:13px;text-decoration:underline}
+#np{align-items:center;gap:14px}.stp{width:52px;height:52px;border-radius:50%;padding:0;font-size:28px;line-height:1}.cnt{min-width:130px;font-size:18px;color:#fff;text-shadow:0 1px 4px #000c}.cnt b{font-size:30px}
+button.big{display:block;width:100%;margin-top:10px;font-size:18px;padding:14px}
+#mus{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:5;width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;background:#0008;border:1px solid #fff4}
 #setup .mlogos img{filter:drop-shadow(0 2px 6px #000c)}#setup .mlogos{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 10px}#setup .hero{width:64px;height:64px;border-radius:22%;box-shadow:0 4px 12px #0004}#mlogo{height:64px;width:auto;max-width:62vw;object-fit:contain}
 .tut{font-size:13px;line-height:1.5;color:var(--mu);background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;margin:0 0 6px}.tut b{display:block;color:var(--tx);font-size:14px;margin-bottom:2px}
 .onbtn{display:block;width:100%;margin-top:10px;background:linear-gradient(135deg,#1f6feb,#0b3d91)}
@@ -200,7 +206,7 @@ html.ldon,html.ldon body{background:#8e1f17}
 #oc button{width:100%;margin-top:6px}#oc .sec{background:#6b6b70}#oc .or{font-size:12px;color:var(--mu);margin:8px 0 0}
 #oc .oerr{color:#e03131;font-size:13px;margin:6px 0}#oc .code{font-size:34px;letter-spacing:.2em;font-weight:800;margin:4px 0}
 #oc .pls{text-align:left;margin:8px 0}#oc .pls div{padding:6px 8px;border-radius:8px;background:var(--bg);margin:4px 0;font-size:15px}
-.dev{margin-top:22px;font-size:12px;color:var(--mu)}.dev b{letter-spacing:.1em;color:var(--tx)}
+.dev{margin-top:22px;font-size:12px;color:#fff;text-shadow:0 1px 4px #000c}.dev b{letter-spacing:.1em;color:#fff}
 .isv{position:absolute;left:4%;right:4%;top:14%;bottom:22%;z-index:2;pointer-events:none}.isv svg{display:block;overflow:visible}
 @keyframes rise2{from{transform:scale(.05);opacity:0}}
 .c.pop .isv{animation:rise2 .8s cubic-bezier(.2,1.4,.4,1);transform-origin:50% 100%}
@@ -214,11 +220,12 @@ html.ldon,html.ldon body{background:#8e1f17}
 <script src="art.js"></script>
 </head><body>
 <div id="setup">
+<button id="mus" data-a="mmus" aria-label="Musik menu">🔊</button>
 <div class="mlogos"><img class="hero" alt="Allwapoly" src="icon-512.png"><img id="mlogo" alt="ALLWAPOLY - Indonesia's Adventure Guide"></div>
-<div class="tut"><b>Tutorial singkat</b>🎲 Lempar dadu &amp; jalan · 🏷️ Beli kota kosong · 💰 Tagih sewa dari lawan · 🏗️ Bangun &amp; kuasai set warna · 🏆 Yang bertahan terakhir menang. Detail lengkap: tombol ❔ Cara Main di dalam game.</div>
+<div class="tut"><b>Tutorial singkat</b><div class="chips"><span>🎲 Lempar dadu &amp; jalan</span><span>🏷️ Beli kota kosong</span><span>💰 Tagih sewa lawan</span><span>🏗️ Bangun &amp; kuasai warna</span><span>🏆 Bertahan terakhir menang</span></div><button data-a="help" class="lnk">❔ Cara main lengkap</button></div>
 <div id="np"></div><div id="bt"></div><div id="nm"></div><div id="rs"></div>
-<button data-a="start" style="font-size:18px;margin-top:10px">Mulai Main</button>
-<button data-a="online" class="onbtn">🌐 Main Online (beda perangkat)</button>
+<button data-a="start" class="big">Mulai Main</button>
+<button data-a="online" class="big onbtn">🌐 Main Online (beda perangkat)</button>
 <div class="dev">Dikembangkan oleh <b>ALLFIN AWALLUDIN</b></div>
 </div>
 <div id="hdr" hidden><button data-a="home">🏠 Menu Pemain</button><span>ALLWAPOLY</span><span id="onb" hidden></span><button data-a="help" style="margin-left:auto;background:linear-gradient(135deg,#7a5230,#3d2a14)">❔ Cara Main</button></div>
@@ -409,7 +416,7 @@ if(loadSave()){const x=await modal('<h3>Mulai permainan baru?</h3><p>Permainan t
 function help(){if(!$('m').hidden)return;modal('<h3>❔ Cara Main</h3><div class="hlp"><p>🎲 <b>Lempar dadu</b>, jalan sesuai angka, lalu beli kota yang kosong.</p><p>🏷️ <b>Strip atas petak</b>: harga bila belum dimiliki. Bila sudah dimiliki: level bangunan (▪) dan sewa saat ini.</p><p>🔢 <b>Angka kuning di petak</b>: jumlah langkah dari posisimu (2–12 = bisa dicapai dengan dua dadu).</p><p>🧑 <b>Panel pemain</b>: ketuk kartu pemain untuk melihat daftar propertinya. Kotak warna menunjukkan set warna yang dimiliki. Set penuh = sewa dua kali lipat.</p><p>💰 <b>Jual</b>: ketuk petak milikmu saat giliranmu untuk menjual ke bank.</p><p>🏗️ <b>Bangun</b>: berdiri di lahanmu lalu tekan Bangun untuk naik level.</p><p>🤖 <b>Bot</b>: di Menu Pemain pilih "1 bot" dst. untuk main sendiri, atau ketuk ikon 🤖 di samping nama pemain. Bot membeli, upgrade, dan memutuskan sendiri.</p><p>💾 <b>Simpan otomatis</b>: permainan tersimpan di perangkat ini dan bisa dilanjutkan dari Menu Pemain.</p></div>',['Tutup'])}
 function setupUI(){
 const sd=loadSave();$('rs').innerHTML=sd?`<button class="rsb" data-a="resume">▶ Lanjutkan Permainan</button><div class="rss">${sd.S.pl.length} pemain: ${sd.names.map(esc).join(', ')} · ${new Date(sd.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>`:'';
-$('np').innerHTML=[2,3,4,5,6,7,8].map(n=>`<button class="${n==N?'sel':''}" data-a="n" data-v="${n}">${n} pemain</button>`).join('');
+$('np').innerHTML=`<button class="stp" data-a="n" data-v="${Math.max(2,N-1)}" ${N<=2?'disabled':''} aria-label="Kurangi pemain">−</button><div class="cnt"><b>${N}</b> pemain</div><button class="stp" data-a="n" data-v="${Math.min(8,N+1)}" ${N>=8?'disabled':''} aria-label="Tambah pemain">+</button>`;mtUI();
 $('bt').innerHTML='';
 $('nm').innerHTML=Array.from({length:N},(_,k)=>`<label><span>${bots[k]?'🤖':TK[k]}</span><input maxlength="12" value="${esc(names[k])}" placeholder="${bots[k]?'Bot':'Pemain '+(k+1)}" data-k="${k}"><button class="bt${bots[k]?' on':''}" data-a="bot" data-v="${k}" title="Jadikan bot">🤖</button></label>`).join('')}
 function start(){
@@ -545,7 +552,7 @@ const al=S.pl.filter(p=>!p.out);
 if(al.length<2){S.over=1;if(window.ONL)ONL.pushNow();clearSave();bgStop();sfx('win');await modal(`<h3>🏆 ${esc(al[0].n)} menang!</h3><p>Selamat, dia menguasai Allwapoly.</p>`,['Main Lagi']);goHome();return}
 do{S.t=(S.t+1)%S.pl.length}while(cur().out);
 S.dbl=0;S.ph='roll';render()}
-document.addEventListener('click',e=>{ac();unlockSay();bgKick();const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=+t.dataset.v;if(NOTME()&&(a=='main'||a=='build'||a=='jail'))return;if(a=='n'){N=v;setupUI()}else if(a=='start')newGame();else if(a=='resume')begin(resume);else if(a=='help')help();else if(a=='pl'){OP=OP==v?-1:v;plUI()}else if(a=='home')$('hm').hidden=false;else if(a=='homeno')$('hm').hidden=true;else if(a=='homeyes')goHome();else if(a=='main'){if(!isBot())main()}else if(a=='bot'){bots[v]=!bots[v];setupUI()}else if(a=='solo'){N=v+1;bots=bots.map((x,k)=>k>0&&k<=v);setupUI()}else if(a=='build')build();else if(a=='jail')payJail();else if(a=='cell')cellInfo(v);else if(a=='snd'){SND=!SND;sv2('aw_snd',SND);auUI();sfx('buy')}else if(a=='mus'){MUS=!MUS;sv2('aw_mus',MUS);auUI();MUS?bgPlay():bgStop()}else if(a=='vox'){VOX=!VOX;sv2('aw_vox',VOX);auUI();VOX?say('Suara pemandu aktif!',0):cancelSay()}});
+document.addEventListener('click',e=>{ac();unlockSay();bgKick();const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=+t.dataset.v;if(NOTME()&&(a=='main'||a=='build'||a=='jail'))return;if(a=='n'){N=v;setupUI()}else if(a=='start')newGame();else if(a=='resume')begin(resume);else if(a=='help')help();else if(a=='pl'){OP=OP==v?-1:v;plUI()}else if(a=='home')$('hm').hidden=false;else if(a=='homeno')$('hm').hidden=true;else if(a=='homeyes')goHome();else if(a=='main'){if(!isBot())main()}else if(a=='mmus')menuMusToggle();else if(a=='bot'){bots[v]=!bots[v];setupUI()}else if(a=='solo'){N=v+1;bots=bots.map((x,k)=>k>0&&k<=v);setupUI()}else if(a=='build')build();else if(a=='jail')payJail();else if(a=='cell')cellInfo(v);else if(a=='snd'){SND=!SND;sv2('aw_snd',SND);auUI();sfx('buy')}else if(a=='mus'){MUS=!MUS;sv2('aw_mus',MUS);auUI();MUS?bgPlay():bgStop()}else if(a=='vox'){VOX=!VOX;sv2('aw_vox',VOX);auUI();VOX?say('Suara pemandu aktif!',0):cancelSay()}});
 document.addEventListener('change',e=>{const id=e.target.id;if(id=='evol'&&SND)sfx('coin');else if(id=='xvol'&&VOX)say('Tes suara pemandu.',0)});
 document.addEventListener('input',e=>{const id=e.target.id;if(id=='vol'){VOL=e.target.value/100;try{localStorage.setItem('aw_vol',VOL)}catch(x){}bgVol();return}if(id=='evol'){EVOL=e.target.value/100;try{localStorage.setItem('aw_evol',EVOL)}catch(x){}sfxVol();return}if(id=='xvol'){XVOL=e.target.value/100;try{localStorage.setItem('aw_xvol',XVOL)}catch(x){}return}const k=e.target.dataset&&e.target.dataset.k;if(k!==undefined)names[+k]=e.target.value});
 function showErr(t){try{console.warn(t);const d=document.createElement('div');d.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#b00;color:#fff;padding:6px;font-size:12px;z-index:99';d.textContent=t;d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),8000)}catch(x){}}
@@ -623,6 +630,9 @@ function laRetry(){if(!LAW||!LAC||!$('ld')||$('ld').hidden)return;LAW=0;try{LAC.
 ['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,laRetry,{passive:true}));
 function laStop(){LAW=0;try{const a=LAC;if(!a)return;fade(a,0,.2,()=>{a.pause();a.currentTime=0;a.volume=.8})}catch(e){}}
 function laMenu(){LAW=0;try{const a=LAC;if(!a||a.paused)return;a.loop=true;fade(a,.6,.05)}catch(e){}}
+function mtUI(){const b=$('mus');if(b)b.textContent=(typeof MUS!=='undefined'&&!MUS)?'🔇':'🔊'}
+function menuMusToggle(){MUS=!MUS;sv2('aw_mus',MUS);if(MUS)menuMus();else{try{MT&&MT.pause();LA&&LA.pause()}catch(e){}}mtUI()}
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden){MT&&MT.pause()}else if(!$('setup').hidden&&$('ld').hidden&&MUS&&MT)menuMus()}catch(e){}});
 function menuMus(){try{if(typeof MUS!=='undefined'&&!MUS)return;if(LA&&!LA.paused)LA.pause();const a=LAC=mtEl();a.loop=true;a.volume=.6;const r=a.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 const NOTME=()=>!!(window.ONL&&ONL.on()&&!ONL.mine());
 function loading(min,ready,before,keep){return new Promise(res=>{
