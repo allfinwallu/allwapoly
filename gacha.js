@@ -23,21 +23,32 @@ const TIERS={
   supreme:{n:'Supreme',c:'#d4163c',dup:500}
 };
 const CL=[
-  {id:'warga',n:'Warga Biasa',e:'🧑',t:'common',p:27.7,cash:500,d:'Rakyat biasa dengan modal pas-pasan.'},
-  {id:'pengemis',n:'Pengemis',e:'🙏',t:'common',p:18,cash:550,d:'Receh demi receh, pantang menyerah.'},
-  {id:'kkn',n:'Mahasiswa KKN',e:'🎒',t:'common',p:14,cash:600,d:'Modal semangat dan uang saku dari rumah.'},
-  {id:'preman',n:'Preman',e:'🕶️',t:'uncommon',p:11,cash:700,d:'Jago menagih uang keamanan.'},
-  {id:'aktivis',n:'Aktivis',e:'📢',t:'uncommon',p:8,cash:800,d:'Suaranya lantang, solidaritasnya kuat.'},
-  {id:'buzzer',n:'Buzzer',e:'📱',t:'uncommon',p:7,cash:900,d:'Pasukan jempol dengan bayaran lumayan.'},
-  {id:'pedagang',n:'Pedagang',e:'🛒',t:'rare',p:6,cash:1100,d:'Untung tipis, perputaran uang lancar.'},
-  {id:'buruh',n:'Buruh Kantoran',e:'💼',t:'rare',p:4,cash:1300,d:'Gaji tetap tiap bulan.'},
-  {id:'dpr',n:'DPR',e:'🏛️',t:'legend',p:2,cash:1600,d:'Tunjangan dan fasilitas berlimpah.'},
-  {id:'bgn',n:'Kepala BGN',e:'🍱',t:'legend',p:1.2,cash:2000,d:'Memegang anggaran dapur negara.'},
-  {id:'mbg',n:'Pemilik Dapur MBG',e:'👨‍🍳',t:'legend',p:.8,cash:2500,d:'Dapur raksasa, pesanan tak pernah sepi.'},
-  {id:'presiden',n:'Presiden',e:'🇮🇩',t:'supreme',p:.3,cash:3500,sk:'Kebal Pajak (cooldown '+SKILL_CD+' giliran)',d:'Pemimpin tertinggi negara. Tidak membayar pajak saat mendarat di petak pajak.'}
+  {id:'warga',n:'Warga Biasa',e:'🧑',t:'common',p:27.7,cash:500,d:'Rakyat biasa dengan modal pas-pasan.',passiveSkill:{name:'Hemat Rakyat',description:'Sewa yang kamu bayar berkurang 10%.',type:'rentCut',value:0.1,cooldown:0,maxUses:0},activeSkill:{name:'Tabungan Darurat',description:'Langsung terima Rp500 rb (50) dari tabungan.',type:'cash',value:50,cooldown:5,maxUses:3}},
+  {id:'pengemis',n:'Pengemis',e:'🙏',t:'common',p:18,cash:550,d:'Receh demi receh, pantang menyerah.',passiveSkill:{name:'Iba Hati',description:'Saat uangmu di bawah Rp1,2 jt, sewa yang kamu bayar dipotong 50%.',type:'poorRentCut',value:0.5,cooldown:0,maxUses:0,limit:120},activeSkill:{name:'Mengemis Massal',description:'Minta Rp80 rb (8) dari setiap pemain lain.',type:'stealAll',value:8,cooldown:5,maxUses:3}},
+  {id:'kkn',n:'Mahasiswa KKN',e:'🎒',t:'common',p:14,cash:600,d:'Modal semangat dan uang saku dari rumah.',passiveSkill:{name:'Uang Saku',description:'Tiap melewati Mulai, dapat bonus Rp100 rb (10).',type:'startBonus',value:10,cooldown:0,maxUses:0},activeSkill:{name:'Proyek Desa',description:'Biaya upgrade lahan berikutnya diskon 50%.',type:'upgDisc',value:0.5,cooldown:6,maxUses:2}},
+  {id:'preman',n:'Preman',e:'🕶️',t:'uncommon',p:11,cash:700,d:'Jago menagih uang keamanan.',passiveSkill:{name:'Uang Keamanan',description:'Sewa yang dibayar pemain lain kepadamu naik 10%.',type:'rentBoost',value:0.1,cooldown:0,maxUses:0},activeSkill:{name:'Palak',description:'Rebut Rp300 rb (30) dari pemain yang uangnya paling banyak.',type:'stealRich',value:30,cooldown:6,maxUses:3}},
+  {id:'aktivis',n:'Aktivis',e:'📢',t:'uncommon',p:8,cash:800,d:'Suaranya lantang, solidaritasnya kuat.',passiveSkill:{name:'Solidaritas',description:'Pajak petak dan denda kartu yang kamu bayar berkurang 25%.',type:'taxCut',value:0.25,cooldown:0,maxUses:0},activeSkill:{name:'Mogok Massal',description:'Sewa berikutnya yang harus kamu bayar jadi gratis.',type:'shieldRent',value:1,cooldown:7,maxUses:2}},
+  {id:'buzzer',n:'Buzzer',e:'📱',t:'uncommon',p:7,cash:900,d:'Pasukan jempol dengan bayaran lumayan.',passiveSkill:{name:'Endorse',description:'Kartu Kesempatan/Dana Umum yang memberi uang menambah 25%.',type:'cardBonus',value:0.25,cooldown:0,maxUses:0},activeSkill:{name:'Trending',description:'Dadu berikutnya bonus +4 langkah (pakai sebelum melempar dadu).',type:'dice',value:4,cooldown:5,maxUses:3}},
+  {id:'pedagang',n:'Pedagang',e:'🛒',t:'rare',p:6,cash:1100,d:'Untung tipis, perputaran uang lancar.',passiveSkill:{name:'Untung Dagang',description:'Tiap membeli properti, dapat cashback 10% dari harganya.',type:'buyBack',value:0.1,cooldown:0,maxUses:0},activeSkill:{name:'Banting Harga',description:'Pembelian properti berikutnya diskon 35%.',type:'buyDisc',value:0.35,cooldown:6,maxUses:3}},
+  {id:'buruh',n:'Buruh Kantoran',e:'💼',t:'rare',p:4,cash:1300,d:'Gaji tetap tiap bulan.',passiveSkill:{name:'Gaji Tetap',description:'Tiap melewati Mulai, dapat bonus Rp250 rb (25).',type:'startBonus',value:25,cooldown:0,maxUses:0},activeSkill:{name:'Cuti Bersama',description:'Bebas dari penjara; bila sedang tidak dipenjara, jadi kartu bebas penjara untuk kejadian berikutnya.',type:'jailKey',value:1,cooldown:8,maxUses:2}},
+  {id:'dpr',n:'DPR',e:'🏛️',t:'legend',p:2,cash:1600,d:'Tunjangan dan fasilitas berlimpah.',passiveSkill:{name:'Tunjangan DPR',description:'Pajak petak yang kamu bayar -50%, dan kamu dapat 25% dari pajak petak yang dibayar pemain lain.',type:'taxLord',value:0.5,cooldown:0,maxUses:0,share:0.25},activeSkill:{name:'Studi Banding',description:'Langsung melaju ke Mulai dan terima gaji (tidak di penjara).',type:'tol',value:0,cooldown:8,maxUses:3}},
+  {id:'bgn',n:'Kepala BGN',e:'🍱',t:'legend',p:1.2,cash:2000,d:'Memegang anggaran dapur negara.',passiveSkill:{name:'Anggaran Dapur',description:'Biaya upgrade lahan milikmu diskon 20%.',type:'upgCut',value:0.2,cooldown:0,maxUses:0},activeSkill:{name:'Proyek Strategis',description:'Naikkan 1 level lahan milikmu secara gratis (lahan yang kamu pijak dulu, atau lahan termahal).',type:'freeUpgrade',value:1,cooldown:7,maxUses:3}},
+  {id:'mbg',n:'Pemilik Dapur MBG',e:'👨‍🍳',t:'legend',p:.8,cash:2500,d:'Dapur raksasa, pesanan tak pernah sepi.',passiveSkill:{name:'Pesanan Tak Sepi',description:'Tiap melewati Mulai, dapat Rp50 rb (5) per properti milikmu (maks. Rp400 rb).',type:'startPerProp',value:5,cooldown:0,maxUses:0,limit:40},activeSkill:{name:'Pesanan Raksasa',description:'Terima Rp100 rb (10) per properti milikmu (maks. Rp1 jt).',type:'cashPerProp',value:10,cooldown:8,maxUses:3,limit:100}},
+  {id:'presiden',n:'Presiden',e:'🇮🇩',t:'supreme',p:.3,cash:3500,d:'Pemimpin tertinggi negara. Kebal pajak dan bisa menasionalisasi properti lawan.',passiveSkill:{name:'Imunitas Negara',description:'Otomatis kebal pajak petak. Cooldown 3 giliran.',type:'taxImmune',value:1,cooldown:3,maxUses:0},activeSkill:{name:'Nasionalisasi',description:'Ambil alih properti lawan yang sedang kamu pijak dengan setengah harga ambil alih biasa.',type:'nationalize',value:0.5,cooldown:10,maxUses:2}}
 ];
 const BY={};CL.forEach(c=>BY[c.id]=c);
 const get=id=>BY[id]||null;
+/* ===== deskripsi skill untuk UI (kartu hasil gacha, koleksi, lobi) =====
+   full=true -> nama + penjelasan + cooldown/batas pakai; false -> hanya nama. */
+const hx=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function skillHtml(c,full){
+  if(!c||!c.passiveSkill||!c.activeSkill)return '';
+  const p=c.passiveSkill,a=c.activeSkill;
+  const pm=p.cooldown?' · cooldown '+p.cooldown+' giliran':'';
+  const am=' · cooldown '+a.cooldown+' giliran · maks. '+a.maxUses+'× per game';
+  if(!full)return `<span class="gskill">🛡️ ${hx(p.name)} · ✨ ${hx(a.name)}</span>`;
+  return `<span class="gskill sk-p">🛡️ <b>Pasif · ${hx(p.name)}</b><br>${hx(p.description)}${pm}</span>`+
+         `<span class="gskill sk-a">✨ <b>Aktif · ${hx(a.name)}</b><br>${hx(a.description)}${am}</span>`}
 /* pengali harga, sewa, biaya bangun, pajak & gaji untuk pemain berkelas c (Warga Biasa = 1) */
 const pf=c=>c?Math.round((1+(c.cash/BASE_CASH-1)*PRICE_K)*100)/100:1;
 const fx=f=>f.toLocaleString('id-ID',{maximumFractionDigits:2});
@@ -126,9 +137,9 @@ function apply(S,cl){
     p.cls=c.id;p.c=c.cash;p.f=pf(c);
     if(c.cash!==BASE_CASH&&Array.isArray(S.log)){
       const f=typeof m==='function'?m(c.cash):c.cash;
-      S.log.push((typeof esc==='function'?esc(p.n):p.n)+' bermain sebagai '+c.e+' '+c.n+' (modal '+f+(p.f>1?', harga ×'+fx(p.f):'')+')'+(c.sk?' · skill: '+c.sk:''))}})}
+      S.log.push((typeof esc==='function'?esc(p.n):p.n)+' bermain sebagai '+c.e+' '+c.n+' (modal '+f+(p.f>1?', harga ×'+fx(p.f):'')+')'+(c.passiveSkill&&c.activeSkill?' · pasif: '+c.passiveSkill.name+' · aktif: '+c.activeSkill.name:''))}})}
 
-window.GCH={CL,T:TIERS,get,pf,fx,ld,pull,equip,finish,apply,sync:push,
+window.GCH={CL,T:TIERS,get,pf,fx,skillHtml,ld,pull,equip,finish,apply,sync:push,
   skillCd:SKILL_CD,cost:{one:PULL_COST,ten:PULL10_COST},pity:{rare:PITY_RARE,legend:PITY_LEGEND},base:BASE_CASH,
   cfg:o=>{try{if(o.priceK!=null)PRICE_K=+o.priceK;RW.bot.win=+o.botWin;RW.bot.extra=+o.botExtra;RW.bot.cap=+o.botCap;RW.bot.lose=+o.botLose;RW.on.win=+o.onWin;RW.on.extra=+o.onExtra;RW.on.cap=+o.onCap;RW.on.lose=+o.onLose}catch(e){}},
   cur:()=>{const g=ld();return g?get(g.cls):null},
