@@ -421,6 +421,21 @@ html:has(#game:not([hidden])) body{background:transparent}
 #rk .rk b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rk .rk em{font-style:normal;font-weight:700;color:#7a5230}
 #rk .rk i{position:absolute;left:0;bottom:0;height:4px;z-index:0;opacity:.9;border-radius:0 3px 0 0}
+/* v7.3: kredit header + daftar kartu */
+.hbrand{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;min-width:0}
+.hbrand small{font:600 10px 'Fredoka',system-ui,sans-serif;letter-spacing:.1em;color:#ffe9b0;text-shadow:0 1px 0 #3b2314,0 0 6px #000a;white-space:normal}
+.hbrand small b{color:#fff;letter-spacing:.12em}
+.dk{position:relative;cursor:pointer}
+.dk::after{content:'🔍';position:absolute;top:-9px;right:-9px;width:24px;height:24px;line-height:24px;text-align:center;font-size:13px;border-radius:50%;background:#fff6dc;border:2px solid #3b2314;box-shadow:0 2px 0 #3b2314}
+.cdl{max-height:52vh;overflow-y:auto;text-align:left;padding:2px 4px 4px 2px;-webkit-overflow-scrolling:touch}
+.cdr{display:flex;align-items:center;gap:10px;padding:7px 10px;margin:0 0 7px;border:2px solid #3b2314;border-left-width:9px;border-radius:12px;background:#fffdf5;color:#3b2314;font-size:14px;line-height:1.3;font-weight:600}
+.cdr.pos{border-left-color:#2f9e44}.cdr.neg{border-left-color:#e03131}.cdr.neu{border-left-color:#f08c00}
+.cdr .ci{font-size:26px;flex:none}
+.cdr u{text-decoration:none;display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#3b2314;color:#ffe9b0;font-size:10px;letter-spacing:.06em;vertical-align:middle}
+.cdk{display:flex;gap:10px;justify-content:center;align-items:center;font-size:12px;margin:0 0 8px!important}
+.cdk i{display:inline-block;width:12px;height:12px;border-radius:4px;border:2px solid #3b2314;margin:0 -4px 0 4px}
+.cdk i.pos{background:#2f9e44}.cdk i.neg{background:#e03131}.cdk i.neu{background:#f08c00}
+@media(max-width:520px){.hbrand small{font-size:7.5px;letter-spacing:.04em;text-align:left}.dk::after{width:17px;height:17px;line-height:17px;font-size:9px;top:-7px;right:-7px;border-width:1.5px}}
 </style><link rel="stylesheet" href="gacha-fx.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c0392b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -455,7 +470,7 @@ st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
 st.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)go(i+(dx<0?1:-1))});
 })();
 </script>
-<div id="hdr" hidden><button data-a="home">🏠 Menu Pemain</button><span>ALLWAPOLY</span><span id="onb" hidden></span><button data-a="help" style="margin-left:auto;background:linear-gradient(135deg,#7a5230,#3d2a14)">❔ Cara Main</button></div>
+<div id="hdr" hidden><button data-a="home">🏠 Menu Pemain</button><div class="hbrand"><span>ALLWAPOLY</span><small>GAME DIKEMBANGKAN OLEH <b>ALLFIN AWALLUDIN</b></small></div><span id="onb" hidden></span><button data-a="help" style="margin-left:auto;background:linear-gradient(135deg,#7a5230,#3d2a14)">❔ Cara Main</button></div>
 <main id="game" hidden><div id="gbg"></div>
 <div class="bw"><div class="board" id="board"></div><div id="tks"></div></div>
 <section class="side"><div id="pl"></div><div id="xt"></div><div id="rk"></div><div id="au"></div><div id="lg"></div></section>
@@ -557,8 +572,8 @@ const G=[[],[],[],[],[],[],[],[]];B.forEach((s,i)=>{if(s.t=='p')G[s.g].push(i)})
 const K=[['Maju ke Mulai dan terima Rp200 jt.','m',0],['Pergi ke Jakarta.','m',39],['Pergi ke Yogyakarta.','m',16],['Mundur 3 petak.','b',0],['Masuk penjara!','j',0],['Griya Cukur Barbershop sedang ramai! Terima bagi hasil Rp100 jt.','c',100],['Kena tilang, bayar Rp50 jt.','c',-50],['Traktir setiap pemain makan, Rp30 jt per orang.','e',-30],['Tiket wisata ke Bali, bayar Rp80 jt.','c',-80]];
 const D=[['Bank salah hitung, terima Rp200 jt.','c',200],['Warisan keluarga, terima Rp100 jt.','c',100],['Potong rambut di Griya Cukur Barbershop, bayar Rp40 jt.','c',-40],['Biaya rumah sakit Rp100 jt.','c',-100],['Hasil arisan! Setiap pemain membayar kamu Rp20 jt.','e',20],['Jual barang bekas, terima Rp50 jt.','c',50],['Bayar uang sekolah Rp150 jt.','c',-150],['Voucher Griya Cukur Barbershop, terima Rp60 jt.','c',60]];
 const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-const K2=[['Maju ke Mulai dan terima gaji.','m',0],['Wisata ke Jakarta!','m',39],['Naik kapal ke Pelabuhan Merak.','m',25],['Mundur 3 petak.','b',0],['Masuk penjara!','j',0],[`Griya Cukur Barbershop ramai! Bagi hasil ${m(100)}.`,'c',100],[`Kena tilang, bayar ${m(15)}.`,'c',-15],[`Traktir setiap pemain makan, ${m(10)} per orang.`,'e',-10],[`Pajak daerah: bayar ${m(15)} untuk tiap properti milikmu.`,'tx',15],['Upgrade gratis! Satu lahanmu naik 1 level.','u',0],['Teleportasi ke lahan kosong acak.','t',0],['Tukar posisi dengan pemain acak.','sw',0],[`Rampok! Curi ${m(50)} dari pemain lain.`,'rb',50],['Banjir bandang! Properti berlevel milik lawan turun 1 level.','dn',0],[`Menang lelang proyek, terima ${m(130)}.`,'c',130],[`Dipalak tunjangan DPR foya-foya, bayar ${m(25)}.`,'c',-25]];
-const D2=[[`Bank salah hitung, terima ${m(60)}.`,'c',60],[`Warisan keluarga, terima ${m(35)}.`,'c',35],[`Potong rambut di Griya Cukur Barbershop, bayar ${m(15)}.`,'c',-15],[`Biaya rumah sakit ${m(35)}.`,'c',-35],[`Hasil arisan! Setiap pemain membayar kamu ${m(7)}.`,'e',7],[`Jual barang bekas, terima ${m(15)}.`,'c',15],[`Bayar uang sekolah ${m(50)}.`,'c',-50],[`Voucher Griya Cukur Barbershop, terima ${m(20)}.`,'c',20],[`Panen raya, terima ${m(80)}.`,'c',80],[`Bayar PBB ${m(10)} per properti.`,'tx',10],[`Hasil sewa tahunan: terima ${m(10)} per properti.`,'tx',-10],[`Kebakaran pasar, bayar ${m(40)}.`,'c',-40],[`Hadiah lomba desa, terima ${m(40)}.`,'c',40],[`Gaji ke-13 cair, terima ${m(30)}.`,'c',30]];
+const K2=[['Maju ke Mulai dan terima gaji.','m',0],['Wisata ke Jakarta!','m',39],['Naik kapal ke Pelabuhan Merak.','m',25],['Mundur 3 petak.','b',0],['Masuk penjara!','j',0],[`Griya Cukur Barbershop ramai! Bagi hasil ${m(100)}.`,'c',100],[`Kena tilang, bayar ${m(15)}.`,'c',-15],[`Traktir setiap pemain makan, ${m(10)} per orang.`,'e',-10],[`Pajak daerah: bayar ${m(15)} untuk tiap properti milikmu.`,'tx',15],['Upgrade gratis! Satu lahanmu naik 1 level.','u',0],['Teleportasi ke lahan kosong acak.','t',0],['Tukar posisi dengan pemain acak.','sw',0],[`Rampok! Curi ${m(50)} dari pemain lain.`,'rb',50],['Banjir bandang! Properti berlevel milik lawan turun 1 level.','dn',0],[`Menang lelang proyek, terima ${m(130)}.`,'c',130],[`Dipalak tunjangan DPR foya-foya, bayar ${m(25)}.`,'c',-25],[`Isu MBG: dapur umum butuh tambahan anggaran, urunan ${m(20)}.`,'c',-20,'🍱',1],[`Program MBG di daerahmu berjalan lancar, terima insentif ${m(45)}.`,'c',45,'🍱',1],[`Karhutla! Asap pekat melanda, bayar biaya penanganan ${m(12)} per properti.`,'tx',12,'🔥',1],[`Karhutla berhasil dipadamkan, dana pemulihan cair ${m(8)} per properti.`,'tx',-8,'🌿',1],[`Isu pergantian wakil presiden bikin pasar bergejolak, bayar pajak stabilitas ${m(30)}.`,'c',-30,'🏛️',1],[`Pergantian wakil presiden memicu paket stimulus, terima ${m(40)}.`,'c',40,'🏛️',1],[`Efisiensi anggaran! Bayar iuran negara ${m(10)} per properti.`,'tx',10,'📉',1],[`Undian bansos nasional! Setiap pemain lain menyumbang ${m(8)} untukmu.`,'e',8,'🎁',1]];
+const D2=[[`Bank salah hitung, terima ${m(60)}.`,'c',60],[`Warisan keluarga, terima ${m(35)}.`,'c',35],[`Potong rambut di Griya Cukur Barbershop, bayar ${m(15)}.`,'c',-15],[`Biaya rumah sakit ${m(35)}.`,'c',-35],[`Hasil arisan! Setiap pemain membayar kamu ${m(7)}.`,'e',7],[`Jual barang bekas, terima ${m(15)}.`,'c',15],[`Bayar uang sekolah ${m(50)}.`,'c',-50],[`Voucher Griya Cukur Barbershop, terima ${m(20)}.`,'c',20],[`Panen raya, terima ${m(80)}.`,'c',80],[`Bayar PBB ${m(10)} per properti.`,'tx',10],[`Hasil sewa tahunan: terima ${m(10)} per properti.`,'tx',-10],[`Kebakaran pasar, bayar ${m(40)}.`,'c',-40],[`Hadiah lomba desa, terima ${m(40)}.`,'c',40],[`Gaji ke-13 cair, terima ${m(30)}.`,'c',30],[`Bansos beras tersalur, terima ${m(40)}.`,'c',40,'🍚',1],[`Bansos tunai tahap berikutnya cair, terima ${m(60)}.`,'c',60,'🎁',1],[`Iuran dapur MBG warga, bayar ${m(6)} per properti.`,'tx',6,'🍱',1],[`Pajak penghasilan tahunan jatuh tempo, bayar ${m(35)}.`,'c',-35,'🧾',1],[`Karhutla: donasi untuk relawan pemadam, bayar ${m(20)}.`,'c',-20,'🔥',1],[`Subsidi energi cair, terima ${m(8)} per properti.`,'tx',-8,'⚡',1],[`PPN naik! Belanja kebutuhan jadi lebih mahal, bayar ${m(18)}.`,'c',-18,'🧾',1],[`Bantuan UMKM cair, terima ${m(50)}.`,'c',50,'🛍️',1]];
 const SP={s:'Setiap melewati Mulai, terima gaji '+m(60)+' (dipotong pajak bangunan 5%).',j:'Hanya berkunjung, atau sedang dipenjara.',f:'Istirahat sejenak. Tidak ada yang terjadi.',gj:'Langsung masuk penjara!',c:'Ambil kartu Kesempatan.',d:'Ambil kartu Dana Umum.'};
 let AC=null,SND=true;try{SND=localStorage.getItem('aw_snd')!=='0'}catch(e){}
 function acReset(){try{if(BG&&BGG){BG.pause();BG=null;BGG=null;BGU=0}}catch(e){}MG=null;FG=null;NBF=null;AC=null}
@@ -766,7 +781,7 @@ else if(s.t=='gj'){await modal('<h3>👮 Masuk Penjara</h3><p>Kamu ditahan!</p>'
 async function card(p,t){
 const dk=S.dk[t],k=dk[S.di[t]++%dk.length];
 const v0=k[2],ic=/Griya/.test(k[0])?'💈':k[1]=='m'?B[v0].i:k[1]=='c'?(v0>0?'💰':'💸'):{b:'⏪',j:'🚓',e:v0>0?'🎉':'🍽️'}[k[1]];
-sfx(t=='c'?'chance':'dana');say(pick(VCI[t])+' '+speakable(k[0]),t=='c'?2:0);await modal(`<div class="cd ${t=='c'?'kc':'kd'}"><div class="cdh">${t=='c'?'KESEMPATAN':'DANA UMUM'}</div><div class="cdi">${{u:'⬆️',t:'🌀',sw:'🔄',rb:'🦹',dn:'🌊',tx:v0>0?'🧾':'💰'}[k[1]]||ic}</div><p>${k[0]}</p></div>`,['OK']);
+sfx(t=='c'?'chance':'dana');say(pick(VCI[t])+' '+speakable(k[0]),t=='c'?2:0);await modal(`<div class="cd ${t=='c'?'kc':'kd'}"><div class="cdh">${t=='c'?'KESEMPATAN':'DANA UMUM'}${k[4]?' · ISU NASIONAL':''}</div><div class="cdi">${k[3]||{u:'⬆️',t:'🌀',sw:'🔄',rb:'🦹',dn:'🌊',tx:v0>0?'🧾':'💰'}[k[1]]||ic}</div><p>${k[0]}</p></div>`,['OK']);
 log(`${p.n}: ${k[0]}`);
 const a=k[1],v=k[2];
 if(a=='c'){v<0?pay(p,-v):p.c+=v}
@@ -780,6 +795,10 @@ else if(a=='sw'){const q=S.pl.filter(x=>x!=p&&!x.out);if(q.length){const z=q[Mat
 else if(a=='rb'){const z=S.pl.filter(x=>x!=p&&!x.out).sort((x,y)=>y.c-x.c)[0];if(z)pay(z,v,p)}
 else if(a=='dn'){const z=S.pl.filter(x=>x!=p&&!x.out).sort((x,y)=>y.c-x.c)[0];if(z){const o=B.map((s,i)=>i).filter(i=>S.own[i]==S.pl.indexOf(z)&&S.lv[i]>0);if(o.length){S.lv[o[0]]--;log(`${B[o[0]].n} milik ${z.n} turun level`)}}}
 else if(a=='e')S.pl.forEach(o=>{if(o!=p&&!o.out){v>0?pay(o,v,p):pay(p,-v,o)}});render()}
+function cdIc(k){const a=k[1],v=k[2];return k[3]||({u:'⬆️',t:'🌀',sw:'🔄',rb:'🦹',dn:'🌊',m:'🧭',b:'⏪',j:'🚓',e:v>0?'🎉':'🍽️',tx:v>0?'🧾':'💰',c:v>0?'💰':'💸'}[a]||'🃏')}
+function cdKind(k){const a=k[1],v=k[2];if(a=='c')return v>0?'pos':'neg';if(a=='tx')return v>0?'neg':'pos';if(a=='e')return v>0?'pos':'neg';if(a=='j'||a=='b')return 'neg';if(a=='u'||a=='rb')return 'pos';return 'neu'}
+async function deckList(t){if(!$('m').hidden||!S||$('game').hidden)return;const arr=t=='c'?K2:D2,nm=t=='c'?'Kesempatan':'Dana Umum',ic=t=='c'?'❓':'📦';const h=`<h3>${ic} Kartu ${nm} (${arr.length})</h3><p class="cdk"><i class="pos"></i>Untung <i class="neg"></i>Bayar/rugi <i class="neu"></i>Efek khusus</p><div class="cdl">${arr.map(k=>`<div class="cdr ${cdKind(k)}"><span class="ci">${cdIc(k)}</span><span class="ct">${k[0]}${k[4]?' <u>ISU NASIONAL</u>':''}</span></div>`).join('')}</div>`;const r=await modal(h,['Tutup',t=='c'?'📦 Lihat Dana Umum':'❓ Lihat Kesempatan']);if(r==1)deckList(t=='c'?'d':'c')}
+document.addEventListener('click',e=>{const d=e.target.closest('.dk');if(d&&!d.closest('#m'))deckList(d.classList.contains('kc')?'c':'d')});
 function payJail(){const p=cur();if(S.busy||p.c<15)return;pay(p,15);p.jail=0;log(`${p.n} bayar denda dan bebas`);render()}
 
 /* ===== Perayaan kemenangan: petasan + lagu fanfare ===== */
