@@ -462,7 +462,7 @@ function gachaBtn(){
   if(!USER||!window.GCH)return '';
   try{const c=GCH.cur();if(!c)return '';
     return `<button class="gachab" data-o="gacha">🎰 Gacha Kelas<small>${c.e} ${E(c.n)} · 🪙${GCH.coins()} koin</small></button>`}catch(e){return ''}}
-const GORD=['common','uncommon','rare','legend'];
+const GORD=['common','uncommon','rare','legend','supreme'];
 const gart=id=>window.GART?GART.svg(id):'';
 const gRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 function gFlash(){const f=document.createElement('div');f.className='gflash';document.body.appendChild(f);setTimeout(()=>f.remove(),1100)}
@@ -476,7 +476,7 @@ function gConfetti(n){
 function gCard(r,i,big){
   const c=r.c,t=GCH.T[c.t];
   const art=gart(c.id)||`<span style="font-size:48px">${c.e}</span>`;
-  const sp=c.t==='legend'?'<span class="gsp"></span>'.repeat(4):'';
+  const sp=(c.t==='legend'||c.t==='supreme')?'<span class="gsp"></span>'.repeat(4):'';
   const bd=r.isNew?'<em class="gbadge">BARU!</em>':(r.refund?`<em class="gbadge dup">+${r.refund}🪙</em>`:'');
   return `<div class="gc${big?' big':''} t-${c.t}" data-t="${c.t}" style="--dl:${(i*0.07).toFixed(2)}s"><div class="gflipper">`+
   `<div class="gface gback"><span class="gq">?</span></div>`+
@@ -487,11 +487,11 @@ function gachaScreen(msg){
   const g=GCH.ld(),cur=GCH.cur(),co=g.coins,t=GCH.T[cur.t];
   show(`<h3>🎰 Gacha Kelas</h3>
   <div><span class="gcoin">🪙 ${co} koin</span></div>
-  <div class="gcur" style="--tc:${t.c}"><span class="gmini">${gart(cur.id)||cur.e}</span><div><b>${E(cur.n)}</b><small>${t.n} · Uang awal ${Gm(cur.cash)}<br>Harga & sewa ×${GCH.fx(GCH.pf(cur))}</small></div></div>
+  <div class="gcur" style="--tc:${t.c}"><span class="gmini">${gart(cur.id)||cur.e}</span><div><b>${E(cur.n)}</b><small>${t.n} · Uang awal ${Gm(cur.cash)}<br>Harga & sewa ×${GCH.fx(GCH.pf(cur))}${cur.sk?`<span class="gskill">👑 Skill: ${E(cur.sk)}</span>`:''}</small></div></div>
   <p class="gtip">Koin didapat dari menang atau ikut bermain melawan bot, dan dari mode online. Makin tinggi kelas, harga beli, sewa & biaya bangun yang kamu bayar ikut naik supaya tetap adil.</p>
   <button data-o="gp1" ${co<GCH.cost.one?'disabled':''}>🎰 Tarik 1× · 🪙${GCH.cost.one}</button>
   <button data-o="gp10" ${co<GCH.cost.ten?'disabled':''}>🎰 Tarik 10× · 🪙${GCH.cost.ten}</button>
-  <p class="gpity">Rare+ pasti dalam ${GCH.pity.rare-g.pr} tarikan · Legend pasti dalam ${GCH.pity.legend-g.pl} tarikan</p>
+  <p class="gpity">Rare+ pasti dalam ${GCH.pity.rare-g.pr} tarikan · Legend pasti dalam ${GCH.pity.legend-g.pl} tarikan · Supreme tanpa pity</p>
   ${msg?`<div class="oerr">${E(msg)}</div>`:''}
   <button class="sec" data-o="gcol">📖 Koleksi & Peluang</button>
   <button class="sec" data-o="gback">Kembali</button>`)}
@@ -507,29 +507,29 @@ function gachaPull(n){
   const at=(ms,f)=>T.push(setTimeout(()=>{if(tok===GTOK&&!done)f()},ms));
   const sk=$$('gskip');if(sk)sk.onclick=go;
   try{sfx('dice')}catch(e){}
-  const say_=['Peti mulai bergetar…','Ada cahaya hijau…','Cahaya biru menyala!','Cahaya EMAS?!'];
+  const say_=['Peti mulai bergetar…','Ada cahaya hijau…','Cahaya biru menyala!','Cahaya EMAS?!','Cahaya MERAH… SUPREME?!'];
   for(let k=0;k<=bi;k++)at(450+k*step,()=>{st.className='gstage s-'+GORD[k]+' shake'+Math.min(k+1,4);say.textContent=say_[k]});
   const tOpen=450+(bi+1)*step+300;
-  at(tOpen,()=>{st.classList.add('open');say.textContent=bi===3?'LEGEND!!':'Terbuka!';
-    try{sfx(bi===3?'buy':'coin')}catch(e){}
-    if(bi===3){gFlash();gConfetti(50)}});
+  at(tOpen,()=>{st.classList.add('open');say.textContent=bi===4?'SUPREME!!!':bi===3?'LEGEND!!':'Terbuka!';
+    try{sfx(bi>=3?'buy':'coin')}catch(e){}
+    if(bi>=3){gFlash();gConfetti(bi===4?90:50)}});
   at(tOpen+(rm?250:1000),go)}
 function gachaResult(r){
   const idx=x=>GCH.CL.indexOf(x.c);
   const best=r.res.reduce((a,x)=>idx(x)>idx(a)?x:a,r.res[0]),tier=best.c.t,one=r.res.length===1;
   const tok=GTOK;
   const cur=GCH.cur(),can=best.c.id!==cur.id&&GCH.CL.indexOf(best.c)>GCH.CL.indexOf(cur);
-  show(`<h3${tier==='legend'?' class="gtitle-legend"':''}>${tier==='legend'?'🌟 LEGEND! 🌟':'🎉 Hasil Gacha'}</h3>
+  show(`<h3${tier==='supreme'?' class="gtitle-supreme"':tier==='legend'?' class="gtitle-legend"':''}>${tier==='supreme'?'👑 SUPREME! 👑':tier==='legend'?'🌟 LEGEND! 🌟':'🎉 Hasil Gacha'}</h3>
   <div class="ggrid${one?' one':''}">${r.res.map((x,i)=>gCard(x,i,one)).join('')}</div>
   <p class="gtip">${one?'Ketuk kartu untuk membalik. ':''}${r.back?`Kelas ganda dikembalikan jadi 🪙${r.back}. `:''}Sisa 🪙${GCH.coins()} koin</p>
   ${can?`<button data-o="geq" data-id="${best.c.id}" data-f="r">👑 Pakai ${E(best.c.n)}</button>`:''}
   <button data-o="gacha">🎰 Tarik Lagi</button>
   <button class="sec" data-o="gback">Kembali</button>`);
   /* kartu terbalik satu per satu; ketuk kartu = balik sekarang */
-  const rm=gRM(),base=rm?60:(tier==='legend'&&one?900:550),gap=one?0:(rm?40:230);let fl=0;
+  const rm=gRM(),base=rm?60:((tier==='legend'||tier==='supreme')&&one?900:550),gap=one?0:(rm?40:230);let fl=0;
   const flip=el=>{if(tok!==GTOK||el.classList.contains('flip'))return;el.classList.add('flip');
     const t=el.dataset.t;
-    if(t==='legend'){try{sfx('buy')}catch(e){}if(!fl){fl=1;gFlash()}gConfetti(90)}
+    if(t==='legend'||t==='supreme'){try{sfx('buy')}catch(e){}if(!fl){fl=1;gFlash()}gConfetti(t==='supreme'?140:90)}
     else if(t==='rare'){try{sfx('coin')}catch(e){}}};
   [...document.querySelectorAll('#oc .gc')].forEach((el,i)=>{el.addEventListener('click',()=>flip(el));setTimeout(()=>flip(el),base+i*gap)})}
 function gachaCol(){
@@ -537,7 +537,7 @@ function gachaCol(){
   const g=GCH.ld(),T=GCH.T;
   const tot=Object.keys(T).map(k=>T[k].n+' '+gp(GCH.CL.filter(c=>c.t===k).reduce((a,c)=>a+c.p,0))).join(' · ');
   const rows=GCH.CL.map(c=>{const t=T[c.t],own=g.own[c.id],on=g.cls===c.id;
-    return `<div class="grow t-${c.t} ${own?'':'lock'}" style="--tc:${t.c}"><span class="gmini">${gart(c.id)||(own?c.e:'🔒')}</span><div class="gi"><b>${E(c.n)}</b><small>${t.n} · ${gp(c.p)} · Uang awal ${Gm(c.cash)} · Harga ×${GCH.fx(GCH.pf(c))}</small></div>${own?`<button data-o="geq" data-id="${c.id}" ${on?'disabled':''}>${on?'Dipakai':'Pakai'}</button>`:''}</div>`}).join('');
+    return `<div class="grow t-${c.t} ${own?'':'lock'}" style="--tc:${t.c}"><span class="gmini">${gart(c.id)||(own?c.e:'🔒')}</span><div class="gi"><b>${E(c.n)}</b><small>${t.n} · ${gp(c.p)} · Uang awal ${Gm(c.cash)} · Harga ×${GCH.fx(GCH.pf(c))}${c.sk?`<span class="gskill">👑 Skill: ${E(c.sk)}</span>`:''}</small></div>${own?`<button data-o="geq" data-id="${c.id}" ${on?'disabled':''}>${on?'Dipakai':'Pakai'}</button>`:''}</div>`}).join('');
   show(`<h3>📖 Koleksi Kelas</h3>
   <p class="gtip">${GCH.CL.filter(c=>g.own[c.id]).length}/${GCH.CL.length} terkumpul<br>Peluang: ${tot}</p>
   <div class="glist">${rows}</div>

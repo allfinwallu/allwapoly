@@ -53,3 +53,11 @@ Keamanan: game hanya mau menampilkan foto dari Google atau dari bucket `avatars`
 - **gacha-fx.css**: animasi peti (berubah warna sesuai tingkat sebelum dibuka, bergetar, tutup terbuka, sinar cahaya), kartu yang terbalik, bingkai kolektor per tingkat, kilatan layar + konfeti emas untuk Legend.
 - Ketuk kartu untuk membalik lebih cepat, atau tombol **Lewati** saat peti bergetar. Mode "kurangi gerakan" di perangkat dihormati.
 - Tidak perlu mengubah SQL Supabase.
+
+## Kelas Supreme: Presiden (v7.0)
+- Tingkat baru **Supreme** di Gacha Kelas, di atas Legend. Isinya satu kelas: **👑 Presiden** (uang awal Rp3,5 M·game, harga & sewa ×4).
+- Peluang sangat kecil (0,3%) dan **tanpa pity**: pity Rare+ dan Legend tidak pernah memilih Supreme. Tarikan Supreme tetap mereset hitungan pity Rare+ dan Legend. Kelas ganda dikembalikan 🪙500.
+- **Skill Kebal Pajak**: saat token Presiden mendarat di petak pajak (Pajak DPR Foya-foya / Pajak Studi Banding DPR), ia tidak membayar. Setelah dipakai, skill cooldown **3 giliran** milik Presiden itu sendiri (giliran ke-4 aktif lagi). Status 👑 (siap) / 👑⏳n (cooldown) tampil di panel pemain.
+- Skill hanya berlaku untuk petak pajak. Kartu bertema pajak dan potongan pajak bangunan saat melewati Mulai tetap berlaku normal.
+- Angka bisa diubah di `gacha.js`: `p` dan `cash` pada kelas `presiden`, `SKILL_CD`. Tidak perlu mengubah SQL Supabase.
+

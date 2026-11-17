@@ -103,10 +103,16 @@ mbg:()=>fig({sk:S3,top:'#fff6e0',
   arms:arm(62,148,50,172,'#fff6e0',S3)+arm(138,146,156,118,'#fff6e0',S3),
   hair:C(72,44,20,'#fff',4.5)+C(128,44,20,'#fff',4.5)+C(100,32,24,'#fff',4.5)+R(60,56,80,22,7,'#fff',4.5)+Pn('M72 66H128','#e6d9bd',3),
   eyes:'h',mouth:'grin',
-  front:P('M80 100Q92 90 100 98Q108 90 120 100Q108 109 100 102Q92 109 80 100Z','#2a1a12',3.5)+L(156,118,176,66,O,9)+L(156,118,176,66,'#c9ced6',4.5)+C(180,54,14,'#c9ced6',4.5)+C(180,56,8,'#e8651a',0)+R(52,168,96,38,10,'#4a4a52',5)+R(46,162,108,14,7,'#6b6b75',4.5)+R(32,178,16,10,5,'#4a4a52',4)+R(152,178,16,10,5,'#4a4a52',4)+Pn('M62 190Q64 184 72 182','#fff',3.5).replace('stroke-width="3.5"','stroke-width="3.5" stroke-opacity=".45"')+steam(82,158)+steam(112,158)})
+  front:P('M80 100Q92 90 100 98Q108 90 120 100Q108 109 100 102Q92 109 80 100Z','#2a1a12',3.5)+L(156,118,176,66,O,9)+L(156,118,176,66,'#c9ced6',4.5)+C(180,54,14,'#c9ced6',4.5)+C(180,56,8,'#e8651a',0)+R(52,168,96,38,10,'#4a4a52',5)+R(46,162,108,14,7,'#6b6b75',4.5)+R(32,178,16,10,5,'#4a4a52',4)+R(152,178,16,10,5,'#4a4a52',4)+Pn('M62 190Q64 184 72 182','#fff',3.5).replace('stroke-width="3.5"','stroke-width="3.5" stroke-opacity=".45"')+steam(82,158)+steam(112,158)}),
+presiden:()=>fig({sk:S2,top:'#23232b',
+  tor:P('M72 134L90 128L98 160L80 192Z','#2f2f3a',3.5)+P('M128 134L110 128L102 160L120 192Z','#2f2f3a',3.5)+P('M84 126L100 158L116 126Z','#fff',4)+P('M95 142H105L108 160L100 192L92 160Z','#d62d20',4)+P('M64 138L74 126L138 184L128 196Z','#d62d20',3.5)+L(72,134,132,190,'#fff',3)+C(100,172,8,'#ffd34d',3.5)+star(100,172,4,'#fff')+star(80,152,6,'#ffd34d'),
+  arms:arm(62,148,44,174,'#23232b',S2)+arm(138,146,158,112,'#23232b',S2,10),
+  hair:P('M54 72Q54 36 100 32Q146 36 146 72Q100 60 54 72Z','#17171c',4.5)+Pn('M56 67Q100 55 144 67','#ffd34d',3.5)+star(100,46,6,'#ffd34d'),
+  eyes:'n',mouth:'smile',
+  front:L(40,208,40,136,O,7)+L(40,208,40,136,'#c9a24a',3.5)+R(40,136,40,12,2,'#d62d20',4)+R(40,148,40,12,2,'#fff',4)+star(30,100,6,'#ffe27a')+star(176,150,7,'#fff')+star(168,84,5,'#ffd34d')})
 };
 
-const NAMA={warga:'Warga Biasa',pengemis:'Pengemis',kkn:'Mahasiswa KKN',preman:'Preman',aktivis:'Aktivis',buzzer:'Buzzer',pedagang:'Pedagang',buruh:'Buruh Kantoran',dpr:'DPR',bgn:'Kepala BGN',mbg:'Pemilik Dapur MBG'};
+const NAMA={warga:'Warga Biasa',pengemis:'Pengemis',kkn:'Mahasiswa KKN',preman:'Preman',aktivis:'Aktivis',buzzer:'Buzzer',pedagang:'Pedagang',buruh:'Buruh Kantoran',dpr:'DPR',bgn:'Kepala BGN',mbg:'Pemilik Dapur MBG',presiden:'Presiden'};
 function svg(id){
   const f=ART[id];if(!f)return '';
   return `<svg class="gsvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" role="img" aria-label="${NAMA[id]||id}" preserveAspectRatio="xMidYMid meet">${f()}</svg>`}

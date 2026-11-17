@@ -742,7 +742,7 @@ G.forEach((g,gi)=>{const l=g.filter(i=>S.own[i]==k);if(!l.length)return;const f=
 const ro=mine.filter(i=>B[i].t=='r'),uo=mine.filter(i=>B[i].t=='u');
 if(ro.length)det+='<div class="gh"><i style="background:#4a4f57"></i>Transportasi</div>'+ro.map(it).join('');
 if(uo.length)det+='<div class="gh"><i style="background:#4a4f57"></i>Usaha</div>'+uo.map(it).join('')}}
-return `<div class="pr${k==S.t?' on':''}${det&&mine.length?' wd':''}" style="border-left:5px solid ${PC[k]}" data-a="pl" data-v="${k}"><div class="prh"><span>${tkh(k)} ${p.bot?'🤖 ':''}<b>${esc(p.n)}</b>${p.jail?' ⛓️':''}${p.out?' ❌':''}${k==S.t&&!p.out?' ◀':''}</span><b>${m(p.c)}</b></div><div class="prs"><span>🏠 ${mine.length} properti · aset ${m(val)}</span>${chips}</div>${det?`<div class="det">${det}</div>`:''}</div>`}).join('');
+return `<div class="pr${k==S.t?' on':''}${det&&mine.length?' wd':''}" style="border-left:5px solid ${PC[k]}" data-a="pl" data-v="${k}"><div class="prh"><span>${tkh(k)} ${p.bot?'🤖 ':''}<b>${esc(p.n)}</b>${p.jail?' ⛓️':''}${p.out?' ❌':''}${p.cls==='presiden'?(p.cd>0?' 👑⏳'+p.cd:' 👑'):''}${k==S.t&&!p.out?' ◀':''}</span><b>${m(p.c)}</b></div><div class="prs"><span>🏠 ${mine.length} properti · aset ${m(val)}</span>${chips}</div>${det?`<div class="det">${det}</div>`:''}</div>`}).join('');
 if(h!==PLC){PLC=h;$('pl').innerHTML=h}}
 let PC0=[];
 function paint(H){const bd=$('board');if(bd.children.length!==H.length||!PC0.length){bd.innerHTML=H.join('');PC0=H.slice();return}
@@ -803,7 +803,9 @@ else{sfx('nofund');log(`${p.n} tidak cukup uang untuk membeli ${s.n}`)}}
 else if(S.own[i]!=k){const o=S.pl[S.own[i]],a=rent(i,r);
 sfx(p.c<a?'pity':'rent');await modal(`<h3>Bayar sewa</h3><p>${esc(p.n)} membayar ${m(a)} kepada ${esc(o.n)} untuk ${esc(s.n)}.</p>`,['Bayar']);
 pay(p,a,o);log(`${p.n} bayar sewa ${m(a)} ke ${o.n}`);render()}}
-else if(s.t=='x'){sfx('tax');await modal(`<h3>💸 ${esc(s.n)}</h3><p>Bayar pajak untuk DPR foya-foya sebesar ${m(s.p)}. 🤑</p>`,['Bayar']);pay(p,s.p);log(`${p.n} bayar ${s.n}`);render()}
+else if(s.t=='x'){
+if(p.cls==='presiden'&&!(p.cd>0)){p.cd=4;sfx('buy');await modal(`<h3>👑 Kebal Pajak!</h3><p>${esc(p.n)} adalah Presiden, jadi bebas dari ${esc(s.n)} (${m(s.p)}). Skill aktif lagi dalam 3 giliran.</p>`,['OK']);log(`👑 ${p.n} (Presiden) kebal ${s.n}, skill cooldown 3 giliran`);render()}
+else{sfx('tax');const cdn=(p.cls==='presiden'&&p.cd>0)?`<p><small>👑 Skill Presiden masih cooldown (sisa ${p.cd} giliran).</small></p>`:'';await modal(`<h3>💸 ${esc(s.n)}</h3><p>Bayar pajak untuk DPR foya-foya sebesar ${m(s.p)}. 🤑</p>${cdn}`,['Bayar']);pay(p,s.p);log(`${p.n} bayar ${s.n}`);render()}}
 else if(s.t=='c'||s.t=='d')await card(p,s.t);
 else if(s.t=='gj'){await modal('<h3>👮 Masuk Penjara</h3><p>Kamu ditahan!</p>',['OK']);jail(p);log(`${p.n} masuk penjara`)}}
 async function card(p,t){
@@ -885,6 +887,7 @@ function celebrateStop(){if(CEL){try{CEL.stop()}catch(e){}CEL=null}}
 async function endTurn(){
 const al=S.pl.filter(p=>!p.out);
 if(al.length<2){S.over=1;if(window.ONL)ONL.pushNow();clearSave();bgStop();celebrate();const rw=(()=>{try{return window.GCH?GCH.finish(S,al[0]):''}catch(e){return ''}})();await modal(`<h3>🎉🏆 ${esc(al[0].n)} menang!</h3><p>Selamat, dia menguasai Allwapoly!</p>${rw}`,['Main Lagi']);celebrateStop();goHome();return}
+{const q=cur();if(q&&q.cd>0)q.cd--}   /* cooldown skill Presiden berkurang tiap giliran miliknya berakhir */
 do{S.t=(S.t+1)%S.pl.length}while(cur().out);
 S.dbl=0;S.ph='roll';render()}
 document.addEventListener('click',e=>{ac();unlockSay();bgKick();const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=+t.dataset.v;if(NOTME()&&(a=='main'||a=='build'||a=='jail'))return;if(a=='n'){N=v;setupUI()}else if(a=='start')newGame();else if(a=='resume')begin(resume);else if(a=='help')help();else if(a=='pl'){OP=OP==v?-1:v;plUI()}else if(a=='home')$('hm').hidden=false;else if(a=='homeno')$('hm').hidden=true;else if(a=='homeyes')goHome();else if(a=='main'){if(!isBot())main()}else if(a=='mmus')menuMusToggle();else if(a=='bot'){bots[v]=!bots[v];setupUI()}else if(a=='solo'){N=v+1;bots=bots.map((x,k)=>k>0&&k<=v);setupUI()}else if(a=='build')build();else if(a=='jail')payJail();else if(a=='cell')cellInfo(v);else if(a=='snd'){SND=!SND;sv2('aw_snd',SND);auUI();sfx('buy')}else if(a=='mus'){MUS=!MUS;sv2('aw_mus',MUS);auUI();MUS?bgPlay():bgStop()}else if(a=='vox'){VOX=!VOX;sv2('aw_vox',VOX);auUI();VOX?say('Suara pemandu aktif!',0):cancelSay()}});

@@ -7,6 +7,7 @@
 .gstage.s-uncommon{--tc:#2fa84f;--cb:#48c26a;--cs:#1f7a3a;--cg:#d8ffd6}
 .gstage.s-rare{--tc:#2a7de1;--cb:#4a9cf2;--cs:#1f56a8;--cg:#d6ebff}
 .gstage.s-legend{--tc:#f4a300;--cb:#ffc83a;--cs:#e8841a;--cg:#fff6c8}
+.gstage.s-supreme{--tc:#d4163c;--cb:#e0243f;--cs:#ffd34d;--cg:#fff3b0}
 .gchest{position:relative;z-index:2;width:190px;transform-origin:50% 100%;filter:drop-shadow(0 0 0 transparent);transition:filter .3s}
 .gchest .cb{fill:var(--cb);transition:fill .25s}
 .gchest .cs{fill:var(--cs);transition:fill .25s}
@@ -140,4 +141,25 @@
   .gflipper{transition-duration:.01s}
   .gconf{display:none}
   .gflash{animation-duration:.01s;opacity:0}
+}
+
+/* ===== Supreme (Presiden): bingkai merah-emas, tanpa pity ===== */
+.gc.t-supreme{--tc:#d4163c;--fr:linear-gradient(135deg,#ffe27a,#d4163c 28%,#7a0b1e 50%,#ffd34d 74%,#d4163c);--pn:radial-gradient(circle at 50% 40%,#fff6f2,#ffd2c8 62%,#e8647a);--pl:#8a0e26}
+.gc.t-supreme .gback .gq::after{animation:gpings 1s ease-out infinite}
+@keyframes gpings{to{box-shadow:0 0 0 9px #d4163c00;transform:scale(1.2)}}
+.gc.t-supreme .gframe{padding:7.5cqw}
+.gc.t-supreme .gin::before{opacity:.8;animation:gspin 16s linear infinite}
+.gc.t-supreme .gframe u{display:block}
+.gc.t-supreme .gframe::before{content:"";position:absolute;inset:2cqw;border:2px dotted #fff;border-radius:8px;opacity:.85;pointer-events:none}
+.gc.t-supreme .gshine{display:block}
+.gc.t-supreme .gshine::after{background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.95) 42%,rgba(255,200,200,.6) 50%,transparent 62%);mix-blend-mode:normal;opacity:.75;animation-duration:2.4s}
+.gc.t-supreme .gsp{display:block}
+.gc.t-supreme.flip .gfront{animation:gauras 1.4s ease-in-out infinite .9s}
+@keyframes gauras{50%{box-shadow:0 3px 0 #3b2314,0 0 24px 8px #d4163ccc}}
+.gtitle-supreme{animation:gtls 1.1s ease-in-out infinite;color:#d4163c}
+@keyframes gtls{50%{text-shadow:0 0 16px #d4163c;transform:scale(1.08)}}
+.grow.t-supreme .gmini{background:radial-gradient(circle,#fff6f2,#ffb3a6);box-shadow:0 0 10px #d4163c99}
+.gskill{display:block;margin-top:2px;color:#d4163c;font-weight:700}
+@media (prefers-reduced-motion:reduce){
+  .gc.t-supreme .gin::before,.gc.t-supreme.flip .gfront,.gc.t-supreme .gback .gq::after,.gtitle-supreme{animation:none!important}
 }

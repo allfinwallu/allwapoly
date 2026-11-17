@@ -9,6 +9,8 @@ const PULL_COST=100,PULL10_COST=900;
 const WELCOME_COINS=100;        /* koin gratis untuk akun baru */
 const PITY_RARE=10;             /* tiap 10 tarikan tanpa Rare+, tarikan ke-10 pasti Rare/Legend */
 const PITY_LEGEND=60;           /* tiap 60 tarikan tanpa Legend, tarikan ke-60 pasti Legend */
+/* Supreme (Presiden): TIDAK punya pity. Hanya bisa muncul lewat peluang murni (p di bawah). */
+const SKILL_CD=3;               /* cooldown skill Presiden (kebal pajak), dalam giliran milik sendiri */
 /* hadiah koin: lawan bot (offline) & online (>=2 pemain manusia) */
 const RW={bot:{win:40,extra:10,cap:80,lose:10},on:{win:100,extra:20,cap:220,lose:30}};
 
@@ -17,10 +19,11 @@ const TIERS={
   common:{n:'Common',c:'#8e8e93',dup:10},
   uncommon:{n:'Uncommon',c:'#2fa84f',dup:25},
   rare:{n:'Rare',c:'#2a7de1',dup:60},
-  legend:{n:'Legend',c:'#f4a300',dup:150}
+  legend:{n:'Legend',c:'#f4a300',dup:150},
+  supreme:{n:'Supreme',c:'#d4163c',dup:500}
 };
 const CL=[
-  {id:'warga',n:'Warga Biasa',e:'🧑',t:'common',p:28,cash:500,d:'Rakyat biasa dengan modal pas-pasan.'},
+  {id:'warga',n:'Warga Biasa',e:'🧑',t:'common',p:27.7,cash:500,d:'Rakyat biasa dengan modal pas-pasan.'},
   {id:'pengemis',n:'Pengemis',e:'🙏',t:'common',p:18,cash:550,d:'Receh demi receh, pantang menyerah.'},
   {id:'kkn',n:'Mahasiswa KKN',e:'🎒',t:'common',p:14,cash:600,d:'Modal semangat dan uang saku dari rumah.'},
   {id:'preman',n:'Preman',e:'🕶️',t:'uncommon',p:11,cash:700,d:'Jago menagih uang keamanan.'},
@@ -30,7 +33,8 @@ const CL=[
   {id:'buruh',n:'Buruh Kantoran',e:'💼',t:'rare',p:4,cash:1300,d:'Gaji tetap tiap bulan.'},
   {id:'dpr',n:'DPR',e:'🏛️',t:'legend',p:2,cash:1600,d:'Tunjangan dan fasilitas berlimpah.'},
   {id:'bgn',n:'Kepala BGN',e:'🍱',t:'legend',p:1.2,cash:2000,d:'Memegang anggaran dapur negara.'},
-  {id:'mbg',n:'Pemilik Dapur MBG',e:'👨‍🍳',t:'legend',p:.8,cash:2500,d:'Dapur raksasa, pesanan tak pernah sepi.'}
+  {id:'mbg',n:'Pemilik Dapur MBG',e:'👨‍🍳',t:'legend',p:.8,cash:2500,d:'Dapur raksasa, pesanan tak pernah sepi.'},
+  {id:'presiden',n:'Presiden',e:'🇮🇩',t:'supreme',p:.3,cash:3500,sk:'Kebal Pajak (cooldown '+SKILL_CD+' giliran)',d:'Pemimpin tertinggi negara. Tidak membayar pajak saat mendarat di petak pajak.'}
 ];
 const BY={};CL.forEach(c=>BY[c.id]=c);
 const get=id=>BY[id]||null;
@@ -71,6 +75,7 @@ function push(){try{if(!G||!O().gsave)return;const R=san(O().gmeta&&O().gmeta())
 
 /* ===== tarik gacha ===== */
 function roll(g){
+  /* pity Rare+/Legend hanya memilih dari Rare & Legend, jadi Supreme tidak pernah ikut pity */
   let pool=CL;
   if(g.pl>=PITY_LEGEND-1)pool=CL.filter(c=>c.t==='legend');
   else if(g.pr>=PITY_RARE-1)pool=CL.filter(c=>c.t==='rare'||c.t==='legend');
@@ -86,7 +91,7 @@ function pull(n){
     const c=roll(g),isNew=!g.own[c.id];
     g.own[c.id]=(g.own[c.id]||0)+1;
     const refund=isNew?0:TIERS[c.t].dup;back+=refund;
-    g.pull++;g.pr=(c.t==='rare'||c.t==='legend')?0:g.pr+1;g.pl=c.t==='legend'?0:g.pl+1;
+    g.pull++;g.pr=(c.t==='rare'||c.t==='legend'||c.t==='supreme')?0:g.pr+1;g.pl=(c.t==='legend'||c.t==='supreme')?0:g.pl+1;
     res.push({c,isNew,refund})}
   g.coins=Math.min(1e7,g.coins+back);
   save();
@@ -121,10 +126,10 @@ function apply(S,cl){
     p.cls=c.id;p.c=c.cash;p.f=pf(c);
     if(c.cash!==BASE_CASH&&Array.isArray(S.log)){
       const f=typeof m==='function'?m(c.cash):c.cash;
-      S.log.push((typeof esc==='function'?esc(p.n):p.n)+' bermain sebagai '+c.e+' '+c.n+' (modal '+f+(p.f>1?', harga ×'+fx(p.f):'')+')')}})}
+      S.log.push((typeof esc==='function'?esc(p.n):p.n)+' bermain sebagai '+c.e+' '+c.n+' (modal '+f+(p.f>1?', harga ×'+fx(p.f):'')+')'+(c.sk?' · skill: '+c.sk:''))}})}
 
 window.GCH={CL,T:TIERS,get,pf,fx,ld,pull,equip,finish,apply,sync:push,
-  cost:{one:PULL_COST,ten:PULL10_COST},pity:{rare:PITY_RARE,legend:PITY_LEGEND},base:BASE_CASH,
+  skillCd:SKILL_CD,cost:{one:PULL_COST,ten:PULL10_COST},pity:{rare:PITY_RARE,legend:PITY_LEGEND},base:BASE_CASH,
   cfg:o=>{try{if(o.priceK!=null)PRICE_K=+o.priceK;RW.bot.win=+o.botWin;RW.bot.extra=+o.botExtra;RW.bot.cap=+o.botCap;RW.bot.lose=+o.botLose;RW.on.win=+o.onWin;RW.on.extra=+o.onExtra;RW.on.cap=+o.onCap;RW.on.lose=+o.onLose}catch(e){}},
   cur:()=>{const g=ld();return g?get(g.cls):null},
   coins:()=>{const g=ld();return g?g.coins:0}};
