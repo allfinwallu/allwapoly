@@ -1,1 +1,9 @@
-[]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "allwapolyapp.vercel.app",
+        "sha256_cert_fingerprints": ["E9:8E:84:04:37:C7:03:AB:84:E5:3A:00:4D:83:66:C9:3C:63:36:7F:E1:21:98:A4:CC:60:A9:21:7C:29:24:AF"]
+      }
+    }]
+
