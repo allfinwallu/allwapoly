@@ -436,6 +436,10 @@ html:has(#game:not([hidden])) body{background:transparent}
 .cdk i{display:inline-block;width:12px;height:12px;border-radius:4px;border:2px solid #3b2314;margin:0 -4px 0 4px}
 .cdk i.pos{background:#2f9e44}.cdk i.neg{background:#e03131}.cdk i.neu{background:#f08c00}
 @media(max-width:520px){.hbrand small{font-size:7.5px;letter-spacing:.04em;text-align:left}.dk::after{width:17px;height:17px;line-height:17px;font-size:9px;top:-7px;right:-7px;border-width:1.5px}}
+/* v7.5: kredit di tengah atas board */
+.ctr{position:relative}
+.cdev{position:absolute;top:calc(var(--cw)*.14);left:50%;transform:translateX(-50%);z-index:2;max-width:92%;white-space:nowrap;text-align:center;pointer-events:none;padding:calc(var(--cw)*.04) calc(var(--cw)*.3);border-radius:999px;background:#3b2314d9;border:2px solid #f6b73c;color:#ffe9b0;font:600 calc(var(--cw)*.26)/1.2 'Fredoka',system-ui,sans-serif;letter-spacing:.05em;text-shadow:0 1px 0 #1e0f07;box-shadow:0 2px 6px #0006}
+.cdev b{color:#fff;letter-spacing:.08em}
 /* v7.4: menu admin */
 #ann{max-width:min(92vw,420px);margin:8px auto 0;padding:7px 14px;border-radius:14px;border:3px solid #3b2314;background:linear-gradient(#fff6dc,#f9e2b0);color:#3b2314;font:700 13px/1.35 'Fredoka',system-ui,sans-serif;text-align:center;box-shadow:0 3px 0 #3b2314}
 .admb{font:700 13px 'Fredoka',system-ui,sans-serif;color:#fff;border:3px solid #3b2314;border-radius:14px;padding:6px 12px;background:linear-gradient(#8a5cf6,#5b35c9);box-shadow:0 3px 0 #1e0f07,inset 0 2px 0 #fff4;text-shadow:0 2px 0 #3b231488}
@@ -495,7 +499,7 @@ st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
 st.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)go(i+(dx<0?1:-1))});
 })();
 </script>
-<div id="hdr" hidden><button data-a="home">🏠 Menu Pemain</button><div class="hbrand"><span>ALLWAPOLY</span><small>GAME DIKEMBANGKAN OLEH <b>ALLFIN AWALLUDIN</b></small></div><span id="onb" hidden></span><button data-a="help" style="margin-left:auto;background:linear-gradient(135deg,#7a5230,#3d2a14)">❔ Cara Main</button></div>
+<div id="hdr" hidden><button data-a="home">🏠 Menu Pemain</button><div class="hbrand"><span>ALLWAPOLY</span></div><span id="onb" hidden></span><button data-a="help" style="margin-left:auto;background:linear-gradient(135deg,#7a5230,#3d2a14)">❔ Cara Main</button></div>
 <main id="game" hidden><div id="gbg"></div>
 <div class="bw"><div class="board" id="board"></div><div id="tks"></div></div>
 <section class="side"><div id="pl"></div><div id="xt"></div><div id="rk"></div><div id="au"></div><div id="lg"></div></section>
@@ -714,7 +718,7 @@ const cl=(S.dest===i?' dst':'')+(own?' own':'')+(S.pop===i?' pop':'');
 const b3=lv>0&&s.t=='p'?bldSvg(lv,PC[o]):'',flag=own?`<span class="flg"><u style="background:${PC[o]}">${tkh(o)}</u></span>`:'';
 H.push(`<div class="c a${i}${cl}" data-a="cell" data-v="${i}" style="grid-area:${r}/${c}${own?';--oc:'+PC[o]:''}">${bar}${b3}${flag}<b class="nm">${dnm(s.n)}</b>${nb}</div>`)});
 const lab=NOTME()?'⏳ Giliran '+esc(cur().n):cur().bot?'🤖 Bot bermain…':S.ph=='roll'?(S.dbl>0?'🎲 Lempar Lagi':'🎲 Lempar Dadu'):'Akhiri Giliran';
-H.push(`<div class="ctr"><div class="ttl">ALLWAPOLY</div><div class="who" style="color:${PC[S.t]}">${tkh(S.t)} ${esc(cur().n)}</div>${S.dest!=null?`<div class="dn">🎯 ${esc(B[S.dest].n)}</div>`:''}<div class="decks"><div class="dk kc">❓<small>KESEMPATAN</small></div><div class="dk kd">📦<small>DANA UMUM</small></div></div><div class="dice">${cube(S.d[0],S.rolling)}${cube(S.d[1],S.rolling)}</div><button class="big" data-a="main" ${S.busy||cur().bot||NOTME()?'disabled':''}>${lab}</button></div>`);
+H.push(`<div class="ctr"><div class="cdev">Game dikembangkan oleh <b>ALLFIN AWALLUDIN</b></div><div class="ttl">ALLWAPOLY</div><div class="who" style="color:${PC[S.t]}">${tkh(S.t)} ${esc(cur().n)}</div>${S.dest!=null?`<div class="dn">🎯 ${esc(B[S.dest].n)}</div>`:''}<div class="decks"><div class="dk kc">❓<small>KESEMPATAN</small></div><div class="dk kd">📦<small>DANA UMUM</small></div></div><div class="dice">${cube(S.d[0],S.rolling)}${cube(S.d[1],S.rolling)}</div><button class="big" data-a="main" ${S.busy||cur().bot||NOTME()?'disabled':''}>${lab}</button></div>`);
 paint(H);
 S.pl.forEach((p,k)=>{const e=$('tk'+k);if(!e)return;const[r,c]=pos(p.pos),mn=S.pl.length>4,ox=(mn?[0,.25,.5,0,.25,.5,0,.25]:[0,.3,0,.3])[k],oy=(mn?[0,0,0,.25,.25,.25,.5,.5]:[0,0,.3,.3])[k];e.style.left=`calc(var(--pt)*${c-1} + var(--cw)*${ox})`;e.style.top=`calc(var(--pt)*${r-1} + var(--cw)*${oy})`;e.style.display=p.out?'none':'flex';e.classList.toggle('on',k==S.t)});
 plUI();
