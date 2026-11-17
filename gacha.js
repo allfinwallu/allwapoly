@@ -4,7 +4,7 @@
 (()=>{
 /* ===== KONFIGURASI ===== */
 const BASE_CASH=500;            /* uang awal standar game (Rp5 jt) */
-const PRICE_K=0.5;              /* seberapa kuat harga/sewa ikut naik dengan modal kelas (0 = harga sama semua, 1 = naik penuh sebanding modal) */
+let PRICE_K=0.5;              /* seberapa kuat harga/sewa ikut naik dengan modal kelas (0 = harga sama semua, 1 = naik penuh sebanding modal) */
 const PULL_COST=100,PULL10_COST=900;
 const WELCOME_COINS=100;        /* koin gratis untuk akun baru */
 const PITY_RARE=10;             /* tiap 10 tarikan tanpa Rare+, tarikan ke-10 pasti Rare/Legend */
@@ -125,6 +125,7 @@ function apply(S,cl){
 
 window.GCH={CL,T:TIERS,get,pf,fx,ld,pull,equip,finish,apply,sync:push,
   cost:{one:PULL_COST,ten:PULL10_COST},pity:{rare:PITY_RARE,legend:PITY_LEGEND},base:BASE_CASH,
+  cfg:o=>{try{if(o.priceK!=null)PRICE_K=+o.priceK;RW.bot.win=+o.botWin;RW.bot.extra=+o.botExtra;RW.bot.cap=+o.botCap;RW.bot.lose=+o.botLose;RW.on.win=+o.onWin;RW.on.extra=+o.onExtra;RW.on.cap=+o.onCap;RW.on.lose=+o.onLose}catch(e){}},
   cur:()=>{const g=ld();return g?get(g.cls):null},
   coins:()=>{const g=ld();return g?g.coins:0}};
 })();
