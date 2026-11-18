@@ -24,7 +24,7 @@ function vol(P,stream){const a=P.a;a.volume=.5;const nat=a.volume===.5;a.volume=
 function applyVol(){Object.keys(peers).forEach(id=>{const P=peers[id];if(P.g)P.g.gain.value=VOL;else if(P.a)P.a.volume=VOL})}
 function drop(id){const P=peers[id];if(!P)return;try{P.pc.close()}catch(e){}if(P.a)P.a.remove();delete peers[id];delete AN[id];delete spk[id]}
 async function mk(id,init){
-  const pc=new RTCPeerConnection(ICE()),P=peers[id]={pc,st:''};
+  const pc=new RTCPeerConnection(ICE()),P=peers[id]={pc,st:'',t:Date.now()};
   ms.getTracks().forEach(t=>pc.addTrack(t,ms));
   pc.ontrack=e=>{if(P.a)return;const a=document.createElement('audio');a.autoplay=true;a.playsInline=true;
     a.srcObject=e.streams[0];a.style.display='none';document.body.appendChild(a);a.play().catch(()=>{});P.a=a;meter(e.streams[0],id);vol(P,e.streams[0])};
@@ -35,8 +35,16 @@ async function onSig(m){if(!joined||!m||m.to!==me.cid)return;
   try{
     if(m.type==='offer'){drop(m.from);const pc=await mk(m.from,false);await pc.setRemoteDescription(m.data);
       await pc.setLocalDescription(await pc.createAnswer());await waitIce(pc);send(m.from,'answer',pc.localDescription)}
+    else if(m.type==='req'){if(me.cid<m.from){drop(m.from);await mk(m.from,true)}}
     else if(m.type==='answer'){const P=peers[m.from];if(P&&P.pc.signalingState==='have-local-offer')await P.pc.setRemoteDescription(m.data)}
   }catch(e){console.warn('voice',e)}}
+/* percobaan ulang: sinyal hilang / koneksi gagal -> bangun ulang (yg ber-cid kecil menawar) */
+function retry(id){if(!joined||!me||!ch)return;drop(id);
+  if(me.cid<id)mk(id,true).catch(()=>drop(id));else send(id,'req',1)}
+/* buka kunci audio iOS/Safari: lanjutkan AudioContext & putar ulang audio yg tertahan */
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{
+  try{actx&&actx.state!=='running'&&actx.resume()}catch(e){}
+  Object.keys(peers).forEach(id=>{const A=peers[id].a;if(A&&A.paused)A.play().catch(()=>{})})},{passive:true}));
 function sync(){if(!ch||!me)return;const st=ch.presenceState();me.names={};
   Object.keys(st).forEach(id=>{me.names[id]=(st[id][0]||{}).name||'Pemain'});
   Object.keys(peers).forEach(id=>{if(!st[id])drop(id)});
@@ -45,6 +53,7 @@ function sync(){if(!ch||!me)return;const st=ch.presenceState();me.names={};
 async function join(){const inf=window.ONL&&ONL.info&&ONL.info();if(!inf||!ONL.sb())return;
   if(!navigator.mediaDevices||!window.RTCPeerConnection)return say('Browser ini belum mendukung voice.');
   if(!window.isSecureContext)return say('Voice butuh alamat https.');
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}   /* harus di dalam ketukan pengguna (iOS) */
   try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
   catch(e){return say('Izin mikrofon ditolak atau mikrofon tidak ditemukan. Aktifkan izin mikrofon lalu coba lagi.')}
   me={cid:inf.cid,name:inf.name||'Pemain',code:inf.code,names:{}};joined=true;muted=false;
@@ -84,5 +93,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(b.dataset.v==='m'&&ms){muted=!muted;ms.getAudioTracks().forEach(t=>t.enabled=!muted);ui()}});
 setInterval(()=>{const inf=window.ONL&&ONL.info&&ONL.info();
   if(joined&&(!inf||(me&&inf.code!==me.code)))leave();
+  if(joined)Object.keys(peers).forEach(id=>{const P=peers[id];if(!P)return;if(P.st==='connected'){P.t=Date.now();return}
+    if(Date.now()-P.t>(P.st==='failed'?1500:12000))retry(id)});
   const c=$$('vc');if(c&&c.dataset.p!=='1'&&$$('xt'))place();if(!c||c.hidden===!!inf)ui()},1000);
 })();
