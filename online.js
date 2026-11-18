@@ -125,7 +125,7 @@ function lobby(){
 async function enter(code,seat,host,row){
   ON={code,seat,host,ver:row?row.ver:0,players:row?row.players:[],held:0,inited:0,ready:0,remote:null,started:0,applying:0,over:0};
   LS('aw_room',{code});
-  ch=sb.channel('room-'+code,{config:{presence:{key:CID}}}).on('postgres_changes',{event:'*',schema:'public',table:'rooms',filter:'code=eq.'+code},p=>onRow(p.new)).on('presence',{event:'sync'},()=>{if(ON&&ON.code===code&&ch){try{ON.pres=new Set(Object.keys(ch.presenceState()))}catch(e){}}}).on('broadcast',{event:'skill'},msg=>{try{window.AWSK&&AWSK.notify(msg&&msg.payload)}catch(e){}}).subscribe(st=>{if(ON&&ON.code===code){ON.rt=(st==='SUBSCRIBED');if(st==='SUBSCRIBED'){try{ch.track({t:Date.now()})}catch(e){}}}});
+  ch=sb.channel('room-'+code,{config:{presence:{key:CID}}}).on('postgres_changes',{event:'*',schema:'public',table:'rooms',filter:'code=eq.'+code},p=>onRow(p.new)).on('presence',{event:'sync'},()=>{if(ON&&ON.code===code&&ch){try{ON.pres=new Set(Object.keys(ch.presenceState()))}catch(e){}}}).on('broadcast',{event:'skill'},msg=>{try{window.AWSK&&AWSK.notify(msg&&msg.payload)}catch(e){}}).on('broadcast',{event:'FREE_TRAVEL_MOVE'},msg=>onFT(msg&&msg.payload)).on('broadcast',{event:'BOT_STATUS'},msg=>{try{window.BOTAI&&BOTAI.recv(msg&&msg.payload)}catch(e){}}).subscribe(st=>{if(ON&&ON.code===code){ON.rt=(st==='SUBSCRIBED');if(st==='SUBSCRIBED'){try{ch.track({t:Date.now()})}catch(e){}}}});
   ON.sk=setInterval(skipCheck,1000);
   let tick=0;
   poll=setInterval(async()=>{if(document.hidden||!ON)return;tick++;
@@ -163,13 +163,19 @@ function init(){
     $('setup').hidden=true;$('game').hidden=false;$('hdr').hidden=false;render();auUI();bgPlay()}
   finally{ON.applying=0}
   if(S.over)over()}
+function onFT(pl){
+  if(!ON||!ON.inited||!pl||pl.seat===ON.seat||!S||!S.pl||!S.pl[pl.seat])return;
+  S.pl[pl.seat].pos=pl.to;S.ftm={k:pl.seat,to:pl.to,id:Date.now()};
+  ON.applying=1;try{render()}finally{ON.applying=0}
+  try{sfx('land')}catch(e){}
+  bubble({seat:pl.seat,name:S.pl[pl.seat].n,msg:'🅿️ Parkir Bebas → '+(pl.name||'')},1)}
 /* ---------- jalan per kotak di perangkat lain (anti-teleportasi) ---------- */
 const WK={};let wkRun=0;
 const wkSnap=()=>{Object.keys(WK).forEach(k=>{const p=S&&S.pl&&S.pl[k];if(p)p.pos=WK[k].tgt;delete WK[k]})};
 function walkPlan(prev){if(!S||!S.pl)return;
   if(S.t===ON.seat){wkSnap();return}
   const pp=(prev&&prev.pl)||[];
-  S.pl.forEach((p,k)=>{const w=WK[k],to=p.pos,from=w?w.cur:(pp[k]?pp[k].pos:to);
+  S.pl.forEach((p,k)=>{if(S.ftm&&S.ftm.k===k&&p.pos===S.ftm.to){delete WK[k];return}const w=WK[k],to=p.pos,from=w?w.cur:(pp[k]?pp[k].pos:to);
     if(from===to){delete WK[k];return}
     const d=(to-from+40)%40;
     if(d>24||p.out||(p.jail&&to===10)){delete WK[k];return}
@@ -280,7 +286,7 @@ function bubble(m,force){if(CH.open&&!force)return;extraCss();
 /* ---------- lewati giliran ---------- */
 function skipCheck(){
   let b=$$('sk');
-  if(!ON||!ON.started||!ON.inited||!S||!S.pl||S.over||S.t===ON.seat){if(b)b.hidden=true;return}
+  if(!ON||!ON.started||!ON.inited||!S||!S.pl||S.over||S.t===ON.seat||(S.pl[S.t]&&S.pl[S.t].isBot)){if(b)b.hidden=true;return}
   const h=(ON.players||[])[S.t],away=!!(h&&ON.pres&&!ON.pres.has(h.id));
   const idle=Date.now()-(ON.act||Date.now()),need=away?20000:90000;
   if(idle<need){if(b)b.hidden=true;return}
@@ -347,9 +353,12 @@ window.ONL={
   gmeta:()=>meta().aw_g||null,
   async gsave(g){if(!sb||!USER)return;try{await sb.auth.updateUser({data:{aw_g:g}})}catch(e){}},
   ph:k=>phSeat(k),
-  mine:()=>!!(ON&&S&&S.pl&&S.t===ON.seat),
-  hook(){if(!ON||!ON.inited||ON.applying||!S||!S.pl)return;const mine=S.t===ON.seat;if(mine||ON.held)push();ON.held=mine},
+  mine:()=>!!(ON&&S&&S.pl&&S.t===ON.seat&&!(S.pl[ON.seat]&&S.pl[ON.seat].isBot)),
+  raw:()=>ON,
+  bcast(ev,pl){try{if(!ch||!ON||!ON.started)return;const r=ch.send({type:'broadcast',event:ev,payload:pl});if(r&&r.catch)r.catch(()=>{})}catch(e){}},
+  hook(){if(!ON||!ON.inited||ON.applying||!S||!S.pl)return;const mine=window.ONL.mine(),run=!!(window.BOTAI&&BOTAI.runs());if(mine||run||ON.held)push();ON.held=mine||run},
   pushNow(){if(!ON||!ON.inited)return;clearTimeout(tm);tm=0;ON.force=1;doPush()},
+  ftMove(pl){try{if(!ch||!ON||!ON.started)return;const r=ch.send({type:'broadcast',event:'FREE_TRAVEL_MOVE',payload:pl});if(r&&r.catch)r.catch(()=>{})}catch(e){}},
   skill(fx){try{if(!ch||!ON||!ON.started)return;const r=ch.send({type:'broadcast',event:'skill',payload:fx});if(r&&r.catch)r.catch(()=>{})}catch(e){}},
   /* absen: true bila pemain di kursi k sudah tidak ada di channel room (keluar / terputus) */
   absent:k=>{try{const h=ON&&(ON.players||[])[k];return !!(h&&ON.pres&&!ON.pres.has(h.id))}catch(e){return false}},

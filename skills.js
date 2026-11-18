@@ -143,6 +143,12 @@ async use(){
   finally{S.busy=0}
   try{render()}catch(e){}},
 
+/* dipakai bot-ai.js: pakai skill aktif untuk pemain bot */
+async useBot(p){if(!S||!S.pl||S.over||!def(p))return false;const a=AS(p),c=AWSK.can(p);if(!a||!c.ok)return false;
+  S.busy=1;try{render()}catch(e){}let ok=false;
+  try{ok=await effect(p,a)}catch(e){try{showErr('Skill: '+(e&&e.message||e))}catch(x){}}finally{S.busy=0}
+  try{render()}catch(e){}return ok},
+
 /* tombol di papan (#xt): Gunakan Skill + info */
 btn(){try{css();if(!S||!S.pl||S.over)return '';
   const any=S.pl.some(q=>def(q)&&!q.out);if(!any)return '';
