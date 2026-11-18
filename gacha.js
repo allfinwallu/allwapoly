@@ -114,7 +114,7 @@ function finish(S,winner){
   const g=ld();if(!g||!S||!S.pl)return '';
   const on=!!(O().on&&O().on());
   let seat=-1,bots=0,humans=0;
-  if(on){const i=O().info&&O().info();seat=i?i.seat:-1;humans=S.pl.length;if(humans<2)return ''}
+  if(on)return '';   /* online: hadiah ditangani GCH.podium (v7.2) */
   else{bots=S.pl.filter(p=>p.bot).length;if(bots<1)return '';seat=S.pl.findIndex(p=>!p.bot)}
   if(seat<0||seat>=S.pl.length)return '';
   const gid=S.gid||('x'+S.pl.length+'-'+Date.now().toString(36));
@@ -139,7 +139,143 @@ function apply(S,cl){
       const f=typeof m==='function'?m(c.cash):c.cash;
       S.log.push((typeof esc==='function'?esc(p.n):p.n)+' bermain sebagai '+c.e+' '+c.n+' (modal '+f+(p.f>1?', harga ×'+fx(p.f):'')+')'+(c.passiveSkill&&c.activeSkill?' · pasif: '+c.passiveSkill.name+' · aktif: '+c.activeSkill.name:''))}})}
 
-window.GCH={CL,T:TIERS,get,pf,fx,skillHtml,ld,pull,equip,finish,apply,sync:push,
+/* ===== HADIAH PERTANDINGAN ONLINE (v7.2) =====
+   Semua pemain yang bertahan sampai game selesai dapat koin menurut peringkat.
+   Pemain yang sengaja keluar di tengah permainan (ONL.leave) TIDAK dapat.
+   Besar hadiah dihitung ulang di server (fungsi SQL claim_match_reward). Angka MR di bawah
+   HARUS sama dengan angka di supabase-setup.sql. Saldo tetap disimpan di metadata akun (ld()/save()). */
+const MR={base:[150,100,70,50],win:30,lapEach:5,lapMax:50};   // juara 1,2,3, juara 4 dst. | bonus menang | bonus per putaran | batas bonus putaran
+function mrCalc(rank,laps){      // rank mulai dari 1
+  const base=MR.base[Math.min(rank,MR.base.length)-1];
+  const win=rank===1?MR.win:0;
+  const lap=Math.min(MR.lapMax,Math.max(0,laps|0)*MR.lapEach);
+  return{base,win,lap,total:base+win+lap}}
+/* kekayaan bersih = uang tunai + harga properti + nilai bangunan (rumus sama dengan papan peringkat di index.html) */
+function netWorth(S,k){
+  try{const p=S.pl[k];let v=p.c||0;
+    B.forEach((x,i)=>{if(S.own[i]==k)v+=x.p+(S.lv[i]||0)*(x.t=='p'?bc(i):0)});
+    return v}catch(e){return 0}}
+/* urutan akhir: yang masih bertahan dulu (kekayaan terbesar di atas), lalu yang bangkrut paling akhir (S.pl[k].od = urutan bangkrut) */
+function rankMatch(S){
+  const rows=S.pl.map((p,k)=>({k,p,out:!!p.out,od:p.od||0,nw:netWorth(S,k),laps:p.laps||0}));
+  rows.sort((a,b)=>(a.out-b.out)||(b.od-a.od)||(b.nw-a.nw)||(a.k-b.k));
+  rows.forEach((r,i)=>r.rank=i+1);
+  return rows}
+const coinsEvt=g=>{try{document.querySelectorAll('.gcoin').forEach(e=>{e.textContent='🪙 '+g.coins+' koin'});
+  window.dispatchEvent(new CustomEvent('aw:coins',{detail:{coins:g.coins}}))}catch(e){}};
+/* klaim hadiah milik pemain ini saja. st: ok | dup | left | nologin | limit | err */
+async function claimMatch(S,info,me){
+  const g=ld();if(!g)return{st:'nologin'};
+  let left=null;try{left=JSON.parse(localStorage.getItem('aw_left')||'null')}catch(e){}
+  if(left===S.gid)return{st:'left'};                      // keluar di tengah game: tidak dapat hadiah
+  if(g.done.indexOf(S.gid)>=0)return{st:'dup',res:mrCalc(me.rank,me.laps)};   // sudah diklaim di perangkat ini
+  const sb=O().sb&&O().sb();if(!sb)return{st:'err',msg:'Supabase belum siap.'};
+  try{
+    const {data,error}=await sb.rpc('claim_match_reward',{p_match_id:info.code+'-'+S.gid,p_room:info.code,p_rank:me.rank,p_players:S.pl.length,p_laps:me.laps});
+    if(error)return{st:'err',msg:error.message};
+    const r=data||{};
+    if(r.reason==='limit')return{st:'limit'};
+    const res={base:+r.base||0,win:+r.win_bonus||0,lap:+r.lap_bonus||0,total:+r.total||0};
+    if(r.claimed){g.coins=Math.min(1e7,g.coins+res.total);g.done.push(S.gid);if(g.done.length>30)g.done.shift();save();coinsEvt(g);return{st:'ok',res}}
+    g.done.push(S.gid);if(g.done.length>30)g.done.shift();save();   // server bilang sudah pernah: catat lokal, jangan tambah koin
+    return{st:'dup',res}
+  }catch(e){return{st:'err',msg:e&&e.message||String(e)}}}
+/* ---------- tampilan podium ---------- */
+function podCss(){if(document.getElementById('podcss'))return;const s=document.createElement('style');s.id='podcss';s.textContent=`
+#pod{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 40%,#2a120acc,#000d);font-family:'Fredoka','Baloo 2',Nunito,system-ui,sans-serif;font-weight:600;overflow:auto}
+#pod .pc{width:100%;max-width:420px;max-height:100%;overflow:auto;box-sizing:border-box;padding:16px 14px;text-align:center;color:#3b2314;background:linear-gradient(#fff6dc,#f9e2b0);border:5px solid #3b2314;border-radius:26px;box-shadow:0 8px 0 #1e0f07,0 16px 30px #000a,inset 0 0 0 3px #f6b73c;animation:podin .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes podin{from{opacity:0;transform:scale(.8) translateY(20px)}}
+#pod h3{margin:0 0 2px;font-size:22px}
+#pod .ps{font-size:13px;opacity:.8;margin:0 0 8px}
+#pod .pr{display:flex;align-items:center;gap:8px;text-align:left;background:#fffdf5;border:3px solid #3b2314;border-radius:14px;padding:6px 8px;margin:6px 0;animation:podrow .4s both}
+#pod .pr.me{background:#fff1b8;border-color:#d4163c;box-shadow:0 0 0 2px #f6b73c}
+#pod .pr.away{opacity:.55}
+@keyframes podrow{from{opacity:0;transform:translateX(-18px)}}
+#pod .pk{flex:none;width:34px;text-align:center;font-size:24px;line-height:1}
+#pod .pn{flex:1;min-width:0}
+#pod .pn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+#pod .pn small{display:block;font-size:11px;opacity:.8;line-height:1.25}
+#pod .pt{flex:none;text-align:right;font-size:18px;font-weight:700;color:#8a5a00;min-width:64px}
+#pod .pt small{display:block;font-size:10px;font-weight:600;color:#3b2314;opacity:.7}
+#pod .bal{margin:10px 0 4px;padding:8px;border:3px dashed #3b2314;border-radius:14px;background:#fff6c8;font-size:15px}
+#pod .bal b{font-size:24px;color:#8a5a00}
+#pod .pm{font-size:13px;margin:4px 0;min-height:18px}
+#pod .pm.bad{color:#b3261e}
+#pod button{display:block;width:100%;margin-top:8px;padding:10px;font-family:inherit;font-weight:700;font-size:16px;color:#3b2314;background:linear-gradient(#ffe08a,#f6b73c);border:3px solid #3b2314;border-radius:999px;box-shadow:0 4px 0 #3b2314}
+#pod button:active{transform:translateY(3px);box-shadow:0 1px 0 #3b2314}
+#pod button.sec{background:#fff;font-size:14px}
+#pod button[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#pod .pc,#pod .pr{animation:none}}`;document.head.appendChild(s)}
+const medal=r=>r===1?'🥇':r===2?'🥈':r===3?'🥉':r+'.';
+function countUp(el,from,to,ms,fmt){
+  fmt=fmt||(v=>v);
+  if(from===to||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){el.textContent=fmt(to);return}
+  const t0=performance.now();
+  const f=now=>{const p=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(from+(to-from)*e));if(p<1)requestAnimationFrame(f)};
+  requestAnimationFrame(f)}
+let PODG='';
+/* tampilkan podium. Mengembalikan Promise berisi pilihan pemain: 'gacha' | 'again' | 'menu' */
+function podium(S){
+  if(!S||!S.pl||!S.gid)return Promise.resolve('menu');
+  if(PODG===S.gid)return new Promise(()=>{});          // sudah tampil untuk pertandingan ini: jangan tampilkan / tutup dua kali
+  PODG=S.gid;
+  const info=O().info&&O().info();
+  if(!info)return Promise.resolve('menu');
+  const rows=rankMatch(S),me=rows.find(r=>r.k===info.seat);
+  /* pemain lain yang sudah tidak ada di room (keluar/terputus) ditandai & tidak ditampilkan dapat koin */
+  rows.forEach(r=>{r.away=r.k!==info.seat&&!!(O().absent&&O().absent(r.k));r.rw=r.away?{base:0,win:0,lap:0,total:0}:mrCalc(r.rank,r.laps)});
+  const g=ld(),before=g?g.coins:0;
+  podCss();
+  let el=document.getElementById('pod');if(el)el.remove();
+  el=document.createElement('div');el.id='pod';document.body.appendChild(el);
+  const esc_=s=>typeof esc==='function'?esc(s):String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money=v=>typeof m==='function'?m(v):String(v);
+  const win=rows[0];
+  const rowHtml=r=>{const c=r.p.cls&&get(r.p.cls);
+    return `<div class="pr${r.k===info.seat?' me':''}${r.away?' away':''}" style="animation-delay:${(r.rank-1)*.12}s" data-k="${r.k}">
+    <div class="pk">${medal(r.rank)}</div>
+    <div class="pn"><b>${c?c.e+' ':''}${esc_(r.p.n)}${r.k===info.seat?' (kamu)':''}</b>
+    <small>${r.out?'💥 Bangkrut':'💰 '+money(r.nw)} · 🔄 ${r.laps} putaran</small>
+    <small class="pd">${r.away?'🚪 Keluar dari ruang · tanpa hadiah':`Peringkat ${r.rw.base}${r.rw.win?' · Menang +'+r.rw.win:''} · Putaran +${r.rw.lap}`}</small></div>
+    <div class="pt"><span class="pv">${r.away?'0':'+0'}</span><small>🪙 koin</small></div></div>`};
+  el.innerHTML=`<div class="pc"><h3>🏆 ${esc_(win.p.n)} juara!</h3><p class="ps">Peringkat akhir &amp; hadiah koin</p>
+  <div id="podl">${rows.map(rowHtml).join('')}</div>
+  <div class="bal">Saldo koinmu: <b id="podb">🪙 ${before}</b></div>
+  <div class="pm" id="podm">Menghitung hadiah…</div>
+  <button id="podr" class="sec" hidden>🔄 Coba klaim lagi</button>
+  <button id="podg" data-a="gacha">🎰 Ke Gacha</button>
+  <button id="poda" class="sec" data-a="again">🔁 Main Lagi</button>
+  <button id="podx" class="sec" data-a="menu">🏠 Menu Utama</button></div>`;
+  return new Promise(res=>{
+    const $p=id=>document.getElementById(id);
+    el.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;el.remove();res(b.dataset.a)};
+    /* animasi angka koin tiap baris, naik berurutan */
+    const animRows=()=>rows.forEach(r=>{if(r.away)return;const pv=el.querySelector('.pr[data-k="'+r.k+'"] .pv');
+      setTimeout(()=>{if(pv)countUp(pv,0,r.rw.total,900,v=>'+'+v)},350+(r.rank-1)*120)});
+    const run=async()=>{
+      $p('podr').hidden=true;$p('podm').className='pm';$p('podm').textContent='Menghitung hadiah…';
+      const c=await claimMatch(S,info,me);
+      const pm=$p('podm');
+      if(c.st==='ok'||c.st==='dup'){
+        if(c.res&&c.res.total){me.rw=c.res}                // pakai angka resmi dari server untuk barismu
+        const pv=el.querySelector('.pr[data-k="'+me.k+'"] .pd');
+        if(pv)pv.textContent='Peringkat '+me.rw.base+(me.rw.win?' · Menang +'+me.rw.win:'')+' · Putaran +'+me.rw.lap;
+        animRows();
+        const after=g?g.coins:before;
+        setTimeout(()=>countUp($p('podb'),before,after,1300,v=>'🪙 '+v),900);
+        pm.textContent=c.st==='ok'?`✅ +${me.rw.total} koin masuk ke akunmu!`:'ℹ️ Hadiah pertandingan ini sudah pernah diklaim.';
+      }else{
+        animRows();
+        if(c.st==='left'){pm.className='pm bad';pm.textContent='🚪 Kamu keluar di tengah permainan, jadi tidak mendapat hadiah.'}
+        else if(c.st==='nologin'){pm.className='pm bad';pm.textContent='Masuk dengan akun Google dulu agar koin tersimpan.'}
+        else if(c.st==='limit'){pm.className='pm bad';pm.textContent='Batas klaim harian tercapai. Coba lagi besok.'}
+        else{pm.className='pm bad';pm.textContent='Gagal klaim hadiah: '+(c.msg||'koneksi bermasalah')+'. Jangan tutup halaman ini.';$p('podr').hidden=false}
+        if(c.st!=='err'){const pv=el.querySelector('.pr[data-k="'+me.k+'"] .pv');if(pv)pv.textContent='0'}
+      }};
+    $p('podr').onclick=run;
+    run()})}
+
+window.GCH={CL,T:TIERS,get,pf,fx,skillHtml,ld,pull,equip,finish,apply,sync:push,podium,rankMatch,mrCalc,
   skillCd:SKILL_CD,cost:{one:PULL_COST,ten:PULL10_COST},pity:{rare:PITY_RARE,legend:PITY_LEGEND},base:BASE_CASH,
   cfg:o=>{try{if(o.priceK!=null)PRICE_K=+o.priceK;RW.bot.win=+o.botWin;RW.bot.extra=+o.botExtra;RW.bot.cap=+o.botCap;RW.bot.lose=+o.botLose;RW.on.win=+o.onWin;RW.on.extra=+o.onExtra;RW.on.cap=+o.onCap;RW.on.lose=+o.onLose}catch(e){}},
   cur:()=>{const g=ld();return g?get(g.cls):null},

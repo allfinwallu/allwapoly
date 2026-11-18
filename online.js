@@ -200,8 +200,12 @@ function apply(){
 function over(){
   if(ON.over)return;ON.over=1;bgStop();if(typeof celebrate==='function')celebrate();
   const al=S.pl.filter(p=>!p.out);
-  const rw=(()=>{try{return window.GCH?GCH.finish(S,al[0]):''}catch(e){return ''}})();
-  modal(`<h3>🎉🏆 ${E(al[0]?al[0].n:'Seseorang')} menang!</h3><p>Selamat, dia menguasai Allwapoly!</p>${rw}`,['Menu Utama']).then(()=>goHome())}
+  /* v7.2: layar podium + hadiah koin untuk SEMUA pemain (lihat GCH.podium di gacha.js) */
+  if(window.GCH&&GCH.podium){GCH.podium(S).then(a=>{goHome();afterEnd(a)});return}
+  /* cadangan bila gacha.js gagal dimuat */
+  modal(`<h3>🎉🏆 ${E(al[0]?al[0].n:'Seseorang')} menang!</h3><p>Selamat, dia menguasai Allwapoly!</p>`,['Menu Utama']).then(()=>goHome())}
+/* tujuan setelah podium: 'gacha' -> layar gacha, 'again' -> menu Main Online, selain itu tetap di Menu Pemain */
+function afterEnd(a){setTimeout(()=>{try{if(a==='gacha')gachaScreen();else if(a==='again')menu()}catch(e){}},60)}
 
 /* ---------- kirim state ---------- */
 const snap=()=>JSON.parse(JSON.stringify(Object.assign({},S,{log:S.log.slice(-20)})));
@@ -347,7 +351,13 @@ window.ONL={
   hook(){if(!ON||!ON.inited||ON.applying||!S||!S.pl)return;const mine=S.t===ON.seat;if(mine||ON.held)push();ON.held=mine},
   pushNow(){if(!ON||!ON.inited)return;clearTimeout(tm);tm=0;ON.force=1;doPush()},
   skill(fx){try{if(!ch||!ON||!ON.started)return;const r=ch.send({type:'broadcast',event:'skill',payload:fx});if(r&&r.catch)r.catch(()=>{})}catch(e){}},
-  leave(){if(!ON)return;try{ch&&sb.removeChannel(ch)}catch(e){}ch=null;chatStop();lastJs='';clearInterval(poll);poll=0;clearTimeout(tm);tm=0;try{clearInterval(ON.sk)}catch(e){}ON=null;guardOff();const sv=LS('aw_room');if(sv&&sv.playing)LS('aw_room',{code:sv.code});const b=$$('onb');if(b)b.hidden=true}
+  /* absen: true bila pemain di kursi k sudah tidak ada di channel room (keluar / terputus) */
+  absent:k=>{try{const h=ON&&(ON.players||[])[k];return !!(h&&ON.pres&&!ON.pres.has(h.id))}catch(e){return false}},
+  after:a=>afterEnd(a),
+  leave(){if(!ON)return;
+    /* keluar sengaja sebelum game selesai: catat id pertandingan supaya hadiah koin tidak bisa diklaim (juga bila masuk lagi) */
+    try{if(ON.started&&S&&S.pl&&!S.over&&S.gid)LS('aw_left',S.gid)}catch(e){}
+    try{ch&&sb.removeChannel(ch)}catch(e){}ch=null;chatStop();lastJs='';clearInterval(poll);poll=0;clearTimeout(tm);tm=0;try{clearInterval(ON.sk)}catch(e){}ON=null;guardOff();const sv=LS('aw_room');if(sv&&sv.playing)LS('aw_room',{code:sv.code});const b=$$('onb');if(b)b.hidden=true}
 };
 
 /* ---------- menu akun: profil + foto sendiri ---------- */

@@ -874,7 +874,7 @@ function pay(p,a,to){p.c-=a;if(to)to.c+=a}
 function liq(p){const k=S.pl.indexOf(p);
 while(p.c<0){const i=B.findIndex((s,j)=>S.own[j]==k);if(i<0)break;
 p.c+=Math.floor(B[i].p/2)+(S.lv[i]>0?S.lv[i]*Math.floor(bc(i)/2):0);S.own[i]=-1;S.lv[i]=0;log(`${p.n} menjual ${B[i].n} ke bank`)}
-if(p.c<0){p.out=1;p.c=0;log(`${p.n} bangkrut!`)}}
+if(p.c<0){p.out=1;p.od=S.oc=(S.oc||0)+1;p.c=0;log(`${p.n} bangkrut!`)}}
 async function land(p,r){
 const s=B[p.pos],i=p.pos,k=S.pl.indexOf(p);
 if(['p','r','u'].includes(s.t)&&S.own[i]>=0&&p.laps>0){if(S.own[i]==k){if(s.t=='p')await upgrade(i);return}await offerTake(p,i,r);return}
@@ -969,7 +969,10 @@ CEL.si=setInterval(sched,200);sched();CEL.raf=requestAnimationFrame(frame)}
 function celebrateStop(){if(CEL){try{CEL.stop()}catch(e){}CEL=null}}
 async function endTurn(){
 const al=S.pl.filter(p=>!p.out);
-if(al.length<2){S.over=1;if(window.ONL)ONL.pushNow();clearSave();bgStop();celebrate();const rw=(()=>{try{return window.GCH?GCH.finish(S,al[0]):''}catch(e){return ''}})();await modal(`<h3>🎉🏆 ${esc(al[0].n)} menang!</h3><p>Selamat, dia menguasai Allwapoly!</p>${rw}`,['Main Lagi']);celebrateStop();goHome();return}
+if(al.length<2){S.over=1;if(window.ONL)ONL.pushNow();clearSave();bgStop();celebrate();
+/* v7.2: online -> podium hadiah koin untuk semua pemain */
+if(window.ONL&&ONL.on()&&window.GCH&&GCH.podium){const a=await GCH.podium(S);celebrateStop();goHome();try{ONL.after(a)}catch(e){}return}
+const rw=(()=>{try{return window.GCH?GCH.finish(S,al[0]):''}catch(e){return ''}})();await modal(`<h3>🎉🏆 ${esc(al[0].n)} menang!</h3><p>Selamat, dia menguasai Allwapoly!</p>${rw}`,['Main Lagi']);celebrateStop();goHome();return}
 if(window.AWSK)AWSK.tick(cur());   /* cooldown skill berkurang tiap giliran miliknya berakhir */
 do{S.t=(S.t+1)%S.pl.length}while(cur().out);
 S.dbl=0;S.ph='roll';render()}
@@ -999,7 +1002,7 @@ async function settle(p){const k=S.pl.indexOf(p);
 while(p.c<0){const o=B.map((s,i)=>i).filter(i=>S.own[i]==k);if(!o.length)break;
 const x=await modal(`<h3>⚠️ Uang kurang ${m(-p.c)}</h3><p>${esc(p.n)}, jual aset untuk menutup utang, atau menyerah.</p>`,o.map(i=>`${B[i].i} ${B[i].n}: jual ${m(sv(i))}`).concat('🏳️ Nyatakan bangkrut'));
 if(x>=o.length)break;const i=o[x],v=sv(i);p.c+=v;S.own[i]=-1;S.lv[i]=0;log(`${p.n} menjual ${B[i].n} seharga ${m(v)}`)}
-if(p.c<0){B.forEach((s,i)=>{if(S.own[i]==k){S.own[i]=-1;S.lv[i]=0}});p.out=1;p.c=0;log(`${p.n} bangkrut!`);sfx('bankrupt');await modal(`<h3>💥 ${esc(p.n)} bangkrut</h3>`,['OK'])}}
+if(p.c<0){B.forEach((s,i)=>{if(S.own[i]==k){S.own[i]=-1;S.lv[i]=0}});p.out=1;p.od=S.oc=(S.oc||0)+1;p.c=0;log(`${p.n} bangkrut!`);sfx('bankrupt');await modal(`<h3>💥 ${esc(p.n)} bangkrut</h3>`,['OK'])}}
 async function build(){const p=cur(),i=p.pos,s=B[i];
 if(!p.laps)await modal('<h3>🏗️ Upgrade</h3><p>Lewati Mulai dulu satu kali sebelum bisa upgrade lahan.</p>',['OK']);
 else if(s.t!='p'||S.own[i]!=S.t)await modal('<h3>🏗️ Upgrade</h3><p>Upgrade hanya bisa dilakukan di lahan milikmu yang sedang kamu pijak.</p>',['OK']);
