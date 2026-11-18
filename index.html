@@ -954,19 +954,21 @@ const ftBanner=()=>ftOn()?`<div class="ftb">🅿️ Parkir Bebas! Ketuk petak tu
 async function freeTravel(i){
   try{
     const p=cur();if(!ftOn(p.bot)||i===p.pos)return;
-    S.busy=1;p.hasFreeTravel=false;const from=p.pos;
-    if(GIVE_START_SALARY_ON_FREE_TRAVEL&&i<from){
-      const tx=S.own.reduce((a,o,j)=>o==S.t?a+Math.round(B[j].p*.05):a,0),sal=Math.round(cfg('salary',60)*FC);
-      p.laps++;p.c+=sal-tx;log(`${p.n} melewati Mulai: gaji ${m(sal)}${tx?', pajak bangunan '+m(tx):''}`);
-      if(window.AWSK)p.c+=AWSK.onStart(p)}
-    const r=rd()+rd();S.last=r;p.pos=i;S.ftm={k:S.t,to:i,id:Date.now()};
-    log(`${p.n} memakai Parkir Bebas menuju ${B[i].n}`);sfx('land');
-    if(window.ONL&&ONL.ftMove)ONL.ftMove({seat:S.t,from,to:i,name:B[i].n});
-    render();const e=$('tk'+S.t);if(e){e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop')}
-    await sl(500);await land(p,r);
+    S.busy=1;p.hasFreeTravel=false;
+    const n = (i - p.pos + 40) % 40;
+    const r = rd() + rd(); 
+    S.last = r; 
+    S.dest = i;
+    log(`${p.n} memakai Parkir Bebas menuju ${B[i].n}`);
+    render();
+    await sl(500);
+    await go(p, n);
+    S.dest = null;
+    await land(p, r);
     for(const q of S.pl)if(!q.out&&q.c<0){ACT=q;try{await settle(q)}finally{ACT=null}}
     S.ph='end';S.busy=0;if(p.out)endTurn();else render();
-  }catch(x){showErr('Error parkir bebas: '+(x&&x.message||x));S.busy=0;try{render()}catch(y){}}}
+  }catch(x){showErr('Error parkir bebas: '+(x&&x.message||x));S.busy=0;try{render()}catch(y){}}
+}
 $('board').addEventListener('click',e=>{const c=e.target.closest('.c');
   if(c&&ftOn()&&$('m').hidden){e.stopPropagation();freeTravel(+c.dataset.v)}},true);
 function payJail(){const p=cur();if(S.busy||p.c<15)return;pay(p,15);p.jail=0;log(`${p.n} bayar denda dan bebas`);render()}
