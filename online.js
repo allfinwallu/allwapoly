@@ -68,8 +68,8 @@ async function openOnline(){
   menu()}
 
 /* ---------- overlay ---------- */
-function show(h){let e=$$('ol');if(!e){e=document.createElement('div');e.id='ol';document.body.appendChild(e)}e.innerHTML='<div id="oc"><img class="oclogo" alt="Allwapoly">'+h+'</div>';const lg=$$('mlogo'),im=e.querySelector('.oclogo');if(im&&lg&&lg.src)im.src=lg.src;else if(im)im.remove();e.hidden=false}
-function hide(){PFOPEN=0;PFROM='';GTOK++;const e=$$('ol');if(e)e.hidden=true}
+function show(h){let e=$$('ol');if(!e){e=document.createElement('div');e.id='ol';document.body.appendChild(e)}const lb=LBF;LBF=0;chStash();e.innerHTML='<div id="oc"><img class="oclogo" alt="Allwapoly">'+h+'</div>';const lg=$$('mlogo'),im=e.querySelector('.oclogo');if(im&&lg&&lg.src)im.src=lg.src;else if(im)im.remove();e.hidden=false;CH.lb=lb;chPlace()}
+function hide(){PFOPEN=0;PFROM='';GTOK++;const e=$$('ol');if(e)e.hidden=true;CH.lb=0;chPlace()}
 const nm=()=>LS('aw_oname')||'';
 function menu(msg){
   PFOPEN=0;PFROM='menu';
@@ -136,7 +136,7 @@ const roomDur=pl=>{const d=Math.round(+(pl&&pl[0]&&pl[0].dur));return d>=5&&d<=1
 /* ---------- lobi ---------- */
 function lobby(){
   if(!ON||ON.started)return;
-  PFOPEN=0;
+  PFOPEN=0;LBF=1;
   const pl=ON.players||[],tk=(typeof TK!=='undefined'?TK:[]),md=(pl[0]&&pl[0].mode)==='time'?'time':'n';
   show(`<h3>🌐 Ruang Online</h3><p>Bagikan kode ini ke temanmu:</p><div class="code">${ON.code}</div>
   <button class="sec" data-o="copy" style="width:auto;padding:6px 12px">📋 Salin kode</button>
@@ -269,15 +269,24 @@ main.hasch{--chh:min(290px,38vh);display:grid;grid-template-columns:auto minmax(
 main.hasch>.bw{grid-column:1;grid-row:1/3}
 main.hasch>.side{grid-column:2;grid-row:1;align-self:stretch;min-height:0;max-height:calc(var(--w) + 4px - var(--chh))}
 main.hasch>#cp{grid-column:2;grid-row:2;width:auto;height:var(--chh);margin:8px 0 26px}}
-/* lobi (papan belum tampil): chat tetap terbuka di dasar layar, di atas overlay */
-#cp.dock{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:min(100%,560px);height:clamp(190px,30vh,240px);z-index:85;border-radius:12px 12px 0 0;border-bottom:0;box-shadow:0 -6px 22px #0007;padding-bottom:env(safe-area-inset-bottom,0px)}
-body.chdock #ol{padding-bottom:calc(min(240px,30vh) + 24px + env(safe-area-inset-bottom,0px))}`;document.head.appendChild(s)}
+/* tersembunyi di luar lobi & papan (mis. menu utama) */
+#cp.off{display:none!important}
+/* lobi: chat jadi bagian layar lobi, di bawah kartu (kartu mengecil & bisa digulir, tidak ada yang tertutup) */
+#ol{--lbh:clamp(150px,25vh,210px)}
+#ol.lb{flex-direction:column;gap:10px}
+#ol.lb #oc{max-height:calc(100vh - var(--lbh) - 44px);max-height:calc(100dvh - var(--lbh) - 44px);flex:0 1 auto;min-height:0}
+#cp.lbm{width:100%;max-width:380px;height:var(--lbh);flex:none;margin:0}`;document.head.appendChild(s)}
 function chVis(){const p=$$('cp');if(!p||p.hidden)return false;const r=p.getBoundingClientRect();return r.width>0&&r.bottom>40&&r.top<innerHeight-40}
-function chPlace(){const p=$$('cp'),g=$$('game');if(!p)return;
-  if(g&&!g.hidden){const sd=g.querySelector('.side');if(p.parentNode!==g||(sd&&p.nextElementSibling!==sd))g.insertBefore(p,sd||null);p.classList.remove('dock');g.classList.add('hasch');document.body.classList.remove('chdock')}
-  else{if(p.parentNode!==document.body)document.body.appendChild(p);p.classList.add('dock');if(g)g.classList.remove('hasch');document.body.classList.add('chdock')}
-  chatDraw()}
-let chMO=null;
+function chStash(){const c=$$('cp'),e=$$('ol');if(c&&e&&e.contains(c)){if(document.activeElement&&c.contains(document.activeElement))CH.fc=1;c.classList.add('off');document.body.appendChild(c)}}
+function chPlace(){const p=$$('cp'),g=$$('game'),o=$$('ol');if(!p)return;
+  const inG=!!(g&&!g.hidden),inL=!inG&&!!CH.lb&&!!o&&!o.hidden;
+  if(inG){const sd=g.querySelector('.side');if(p.parentNode!==g||(sd&&p.nextElementSibling!==sd))g.insertBefore(p,sd||null);p.classList.remove('off','lbm');g.classList.add('hasch');if(o)o.classList.remove('lb')}
+  else{if(g)g.classList.remove('hasch');
+    if(inL){if(p.parentNode!==o)o.appendChild(p);p.classList.remove('off');p.classList.add('lbm');o.classList.add('lb')}
+    else{if(p.parentNode===o)document.body.appendChild(p);p.classList.remove('lbm');p.classList.add('off');if(o)o.classList.remove('lb')}}
+  chatDraw();
+  if(CH.fc&&!p.classList.contains('off')){CH.fc=0;const i=$$('ci');if(i)try{i.focus({preventScroll:true})}catch(e){}}}
+let chMO=null,LBF=0;
 function chatUI(){chatCss();
   if(!$$('cp')){
     const p=document.createElement('div');p.id='cp';p.hidden=true;
@@ -297,7 +306,7 @@ async function chatStart(){
     else(data||[]).reverse().forEach(m=>addMsg(m,true))}catch(e){}
   CH.ch=sb.channel('chat-'+code).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat',filter:'room=eq.'+code},p=>addMsg(p.new)).subscribe()}
 async function chatPoll(){if(!ON||!sb)return;try{const {data}=await sb.from('chat').select('*').eq('room',ON.code).gt('id',CH.last).order('id',{ascending:true}).limit(50);(data||[]).forEach(m=>addMsg(m))}catch(e){}}
-function chatStop(){try{CH.ch&&sb.removeChannel(CH.ch)}catch(e){}CH.ch=null;CH.msgs=[];CH.ids=new Set();CH.unread=0;CH.open=0;CH.last=0;const b=$$('cb'),p=$$('cp'),u=$$('bub'),k=$$('sk');if(b)b.hidden=true;if(p){p.hidden=true;p.classList.remove('dock')}document.body.classList.remove('chdock');{const g=$$('game');if(g)g.classList.remove('hasch')}if(u)u.remove();if(k)k.hidden=true}
+function chatStop(){try{CH.ch&&sb.removeChannel(CH.ch)}catch(e){}CH.ch=null;CH.msgs=[];CH.ids=new Set();CH.unread=0;CH.open=0;CH.last=0;const b=$$('cb'),p=$$('cp'),u=$$('bub'),k=$$('sk');if(b)b.hidden=true;if(p){p.hidden=true;p.classList.remove('lbm')}CH.lb=0;{const g=$$('game'),o=$$('ol');if(g)g.classList.remove('hasch');if(o)o.classList.remove('lb')}if(u)u.remove();if(k)k.hidden=true}
 async function chatSend(t){t=(t||'').trim().slice(0,140);if(!t||!ON||!sb)return;const now=Date.now();if(now-CH.sent<700)return;CH.sent=now;
   const nmx=((ON.players||[])[ON.seat]||{}).name||'Pemain';
   try{const {data,error}=await sb.from('chat').insert({room:ON.code,seat:ON.seat,name:nmx,msg:t}).select();
