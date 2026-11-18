@@ -1,6 +1,6 @@
 /* Allwapoly - Bot Takeover (online) + AI Bot. Dimuat SETELAH online.js. */
 (()=>{
-const GRACE=5000,IDLE=20000,TAG=/ \[BOT\]$/;
+const GRACE=5000,IDLE=80000,TAG=/ \[BOT\]$/;
 const GS={},WHY={},REQ={};let t0=0,stepping=0;
 const $$=id=>document.getElementById(id);
 const O=()=>{try{const o=window.ONL&&ONL.raw&&ONL.raw();if(!o||!o.started||!o.inited||typeof S==='undefined'||!S||!S.pl)return null;
