@@ -199,6 +199,15 @@ button.big{display:block;width:100%;margin-top:10px;font-size:18px;padding:14px}
 #setup .mlogos img{filter:drop-shadow(0 2px 6px #000c)}#setup .mlogos{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 10px}#setup .hero{width:64px;height:64px;border-radius:22%;box-shadow:0 4px 12px #0004}#mlogo{flex:none;width:min(92vw,500px);height:auto;object-fit:contain}
 .tut{font-size:13px;line-height:1.5;color:var(--mu);background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;margin:0 0 6px}.tut b{display:block;color:var(--tx);font-size:14px;margin-bottom:2px}
 .onbtn{display:block;width:100%;margin-top:10px;background:linear-gradient(135deg,#1f6feb,#0b3d91)}
+#gm{display:flex;gap:8px;margin:0 0 10px;justify-content:center;flex-wrap:wrap}
+#gm .gmh{width:100%;text-align:center;font-weight:800;font-size:14px;color:#fff;text-shadow:0 2px 0 #3b2314,0 0 8px #000a}
+#gm button{flex:1 1 140px;max-width:220px;padding:8px 10px;font-family:'Fredoka',system-ui,sans-serif;font-weight:700;font-size:14px;line-height:1.15;color:#3b2314;background:#fff6dc;border:3px solid #3b2314;border-radius:14px;box-shadow:0 3px 0 #3b2314;cursor:pointer}
+#gm button small{display:block;font-size:11px;font-weight:600;opacity:.8}
+#gm button.on{background:linear-gradient(#ffe08a,#f6b73c);box-shadow:0 3px 0 #3b2314,0 0 0 3px #d4163c}
+#tmr{font-size:13px;font-weight:700;background:#d4163c;color:#fff;border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums;letter-spacing:.02em!important;text-shadow:none!important}
+#tmr.low{animation:tmrb 1s infinite}
+#tmr.end{background:#3b2314}
+@keyframes tmrb{50%{opacity:.45}}
 #onb{font-size:12px;font-weight:700;background:#1f6feb;color:#fff;border-radius:8px;padding:3px 8px}
 #ol{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:70}#ol[hidden]{display:none}
 #oc{background:var(--sf);color:var(--tx);border-radius:16px;padding:18px;max-width:380px;width:100%;text-align:center;max-height:92vh;overflow:auto}
@@ -528,7 +537,7 @@ html:has(#game:not([hidden])) body{background:transparent}
 <button class="tbtn" data-t="open">❔ Cara Main</button>
 <button class="tbtn" data-pt="open">🎨 Tutorial Bergambar</button>
 <button class="tbtn" data-cr="open">💛 Ungkapan Terima Kasih</button>
-<div id="np"></div><div id="bt"></div><div id="nm"></div><div id="rs"></div>
+<div id="gm"></div><div id="np"></div><div id="bt"></div><div id="nm"></div><div id="rs"></div>
 <button data-a="start" class="big">Mulai Main</button>
 <button data-a="online" class="big onbtn">🌐 Main Online (beda perangkat)</button>
 <div id="ann" hidden></div>
@@ -560,7 +569,7 @@ const SL=[
 {c:'#a64dff',tag:'ONLINE · BEDA PERANGKAT',em:'🌐',wow:'WOW!',h:'Buat Room Online',s:['Tekan <b>🌐 Main Online</b>, lalu masuk dengan <b>akun Google</b>.','Tekan <b>➕ Buat Ruang Baru</b>. Kamu dapat <b>kode ruang</b>, ketuk 📋 untuk menyalin dan kirim ke kawan.','Kawan memilih <b>Gabung</b> dan memasukkan kode. Kalau sudah ≥ 2 pemain, host menekan <b>▶ Mulai Main</b>. Maksimal 8 pemain.']},
 {c:'#2fd05a',tag:'ATURAN DASAR',em:'🎲',wow:'BAM!',h:'Cara Main',s:['<b>Lempar dadu</b> saat giliranmu, bidak jalan sesuai angka. Dadu kembar = giliran tambahan.','Berhenti di kota kosong? <b>Beli</b>. Di kota lawan? <b>Bayar sewa</b> atau ambil alih.','<b>Bangun</b> di lahanmu dan kuasai satu set warna supaya sewa makin besar. Yang bertahan terakhir <b>menang</b>!']},
 {c:'#ff2e88',tag:'KELAS & SKILL',em:'🎰',wow:'JACKPOT!',h:'Cara Gacha',s:['Buka <b>🌐 Main Online → 🎰 Gacha Kelas</b> (perlu akun Google).','Tarik <b>1× (🪙100)</b> atau <b>10× (🪙900)</b>. Kelas dari Common sampai <b>Supreme</b>: makin tinggi, makin besar uang awal.','Tiap kelas punya <b>skill pasif &amp; aktif</b>. Pakai skill aktif lewat tombol <b>✨ Gunakan Skill</b>. Pilih kelas di <b>📖 Koleksi</b>.']},
-{c:'#ffb800',tag:'KOIN GACHA',em:'🪙',wow:'CUAN!',h:'Cara Dapat Koin',s:['Akun baru langsung dapat <b>🪙100 gratis</b>.','<b>Lawan bot</b>: menang dapat +40 koin (lebih banyak kalau botnya banyak), cuma ikut main tetap dapat +10.','<b>Online</b> (≥ 2 pemain manusia): menang +100 koin, ikut main +30. Hadiah cair sekali per permainan.']}
+{c:'#ffb800',tag:'KOIN GACHA',em:'🪙',wow:'CUAN!',h:'Cara Dapat Koin',s:['Akun baru langsung dapat <b>🪙100 gratis</b>.','<b>Lawan bot</b>: menang dapat +40 koin (lebih banyak kalau botnya banyak), cuma ikut main tetap dapat +10.','<b>Online</b> (≥ 2 pemain manusia): menang +100 koin, ikut main +30. Hadiah cair sekali per permainan.','<b>Mode ⏱ Durasi 30 Menit</b> (offline, lawan bot &amp; online): saat waktu habis, aset terbanyak jadi juara. Koin: juara 1 🪙500, juara 2 🪙350, juara 3 🪙250, dst. menurun.']}
 ];
 const pt=document.getElementById('pt'),tr=document.getElementById('ptt'),dt=document.getElementById('ptd'),nn=document.getElementById('ptn'),sw=pt.querySelector('.pts'),
 prev=pt.querySelector('[data-pt=prev]'),next=pt.querySelector('[data-pt=next]'),go_=pt.querySelector('.ptgo'),sk=pt.querySelector('.ptskip');
@@ -583,7 +592,7 @@ sw.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[
 window.AWTUT={open,close,auto};
 })();
 </script>
-<div id="hdr" hidden><button data-a="home">🏠 Menu Pemain</button><div class="hbrand"><span>ALLWAPOLY</span></div><span id="onb" hidden></span><button data-a="help" style="margin-left:auto;background:linear-gradient(135deg,#7a5230,#3d2a14)">❔ Cara Main</button></div>
+<div id="hdr" hidden><button data-a="home">🏠 Menu Pemain</button><div class="hbrand"><span>ALLWAPOLY</span></div><span id="onb" hidden></span><span id="tmr" hidden></span><button data-a="help" style="margin-left:auto;background:linear-gradient(135deg,#7a5230,#3d2a14)">❔ Cara Main</button></div>
 <main id="game" hidden><div id="gbg"></div>
 <div class="bw"><div class="board" id="board"></div><div id="tks"></div></div>
 <section class="side"><div id="pl"></div><div id="xt"></div><div id="rk"></div><div id="au"></div><div id="lg"></div></section>
@@ -746,6 +755,12 @@ const VCI={c:['Kartu kesempatan! Mari kita lihat nasibmu.','Kesempatan datang! S
 function auUI(){const r=(a,on,l,id,v,lb)=>`<div class="ar"><button class="${on?'':'off'}" data-a="${a}">${l}</button><input type="range" id="${id}" min="0" max="100" value="${Math.round(v*100)}" aria-label="${lb}"></div>`;$('au').innerHTML=r('mus',MUS,'🎵 Musik','vol',VOL,'Volume musik')+r('snd',SND,'🔊 Efek','evol',EVOL,'Volume efek')+r('vox',VOX,'🗣️ Suara','xvol',XVOL,'Volume suara')}
 
 let S,N=2,names=['','','','','','','',''];
+/* v7.3: mode permainan. 'n' = normal (sampai tersisa 1 pemain), 'time' = durasi 30 menit (aset terbanyak = juara 1) */
+const TIME_MS=30*60*1000;let GMODE='n';try{if(localStorage.getItem('aw_gmode')==='time')GMODE='time'}catch(e){}
+function gmUI(){const e=$('gm');if(!e)return;e.innerHTML='<div class="gmh">Mode Permainan</div><button data-a="gmode" data-m="n" class="'+(GMODE=='n'?'on':'')+'">🎲 Normal<small>Sampai tersisa 1 pemain</small></button><button data-a="gmode" data-m="time" class="'+(GMODE=='time'?'on':'')+'">⏱ Durasi 30 Menit<small>Aset terbanyak = juara 1 · 🪙500</small></button>'}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a="gmode"]');if(!t)return;GMODE=t.dataset.m=='time'?'time':'n';try{localStorage.setItem('aw_gmode',GMODE)}catch(x){}gmUI()});
+function tmrTick(){const e=$('tmr');if(!e)return;if(!S||!S.pl||S.mode!=='time'||!S.endAt||S.over||$('game').hidden){e.hidden=true;return}const r=Math.max(0,S.endAt-Date.now());e.hidden=false;e.className=r<=0?'end':(r<=60000?'low':'');const s=Math.ceil(r/1000);e.textContent=r<=0?'⏱ Waktu habis · selesai setelah giliran ini':'⏱ '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+setInterval(tmrTick,1000);
 const cur=()=>S.pl[S.t],bc=i=>Math.max(5,Math.round(B[i].p*(.5+S.lv[i]*.25)/5)*5),sv=i=>Math.floor(B[i].p/2)+(S.lv[i]>0?Math.floor(B[i].p*S.lv[i]*.1):0),tov=i=>Math.round(B[i].p*5+S.lv[i]*B[i].p*2);
 const log=x=>S.log.push(esc(x));
 function pos(i){if(i<=10)return[11,11-i];if(i<=20)return[21-i,1];if(i<=30)return[1,i-19];return[i-29,11]}
@@ -765,10 +780,10 @@ function botStep(){const p=cur();if(S.ph=='roll'&&p.jail&&p.c>=200)payJail();mai
 const SK='aw_save1';let SVT=0,OP=-1,PLC='';
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SK)||'null');if(d&&d.v==1&&d.S&&Array.isArray(d.S.pl)&&d.S.pl.length>1&&Array.isArray(d.S.own)&&d.S.own.length==40&&Array.isArray(d.S.lv)&&d.S.dk&&!d.S.over)return d}catch(e){}return null}
 function clearSave(){clearTimeout(SVT);try{localStorage.removeItem(SK)}catch(e){}}
-function sav(){try{if(window.ONL&&ONL.on())return;if(!S||S.over||S.busy||S.rolling||$('game').hidden||!$('m').hidden)return;const js=JSON.stringify({v:1,ts:Date.now(),N:S.pl.length,names:S.pl.map(p=>p.n),S:Object.assign({},S,{busy:0,rolling:0,pop:null,dest:null})});clearTimeout(SVT);SVT=setTimeout(()=>{try{localStorage.setItem(SK,js)}catch(e){}},300)}catch(e){}}
-function flushSav(){if(SVT){clearTimeout(SVT);SVT=0}try{if(window.ONL&&ONL.on())return;if(S&&!S.over&&!S.busy&&!S.rolling&&!$('game').hidden&&$('m').hidden)localStorage.setItem(SK,JSON.stringify({v:1,ts:Date.now(),N:S.pl.length,names:S.pl.map(p=>p.n),S:Object.assign({},S,{busy:0,rolling:0,pop:null,dest:null})}))}catch(e){}}
+function sav(){try{if(window.ONL&&ONL.on())return;if(!S||S.over||S.busy||S.rolling||$('game').hidden||!$('m').hidden)return;const js=JSON.stringify({v:1,ts:Date.now(),N:S.pl.length,names:S.pl.map(p=>p.n),S:Object.assign({},S,{busy:0,rolling:0,pop:null,dest:null,rem:S.mode=='time'?Math.max(0,(S.endAt||0)-Date.now()):0})});clearTimeout(SVT);SVT=setTimeout(()=>{try{localStorage.setItem(SK,js)}catch(e){}},300)}catch(e){}}
+function flushSav(){if(SVT){clearTimeout(SVT);SVT=0}try{if(window.ONL&&ONL.on())return;if(S&&!S.over&&!S.busy&&!S.rolling&&!$('game').hidden&&$('m').hidden)localStorage.setItem(SK,JSON.stringify({v:1,ts:Date.now(),N:S.pl.length,names:S.pl.map(p=>p.n),S:Object.assign({},S,{busy:0,rolling:0,pop:null,dest:null,rem:S.mode=='time'?Math.max(0,(S.endAt||0)-Date.now()):0})}))}catch(e){}}
 addEventListener('pagehide',flushSav);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSav()});
-function resume(){const d=loadSave();if(!d)return start();GEN++;PC0=[];N=d.N;names=d.names.concat(Array(8).fill('')).slice(0,8);S=d.S;bots=S.pl.map(p=>!!p.bot).concat(Array(8).fill(false)).slice(0,8);clearTimeout(BOTT);BOTT=0;S.busy=0;S.rolling=0;S.pop=null;S.dest=null;
+function resume(){const d=loadSave();if(!d)return start();GEN++;PC0=[];N=d.N;names=d.names.concat(Array(8).fill('')).slice(0,8);S=d.S;if(S.mode=='time')S.endAt=Date.now()+(+S.rem||0);bots=S.pl.map(p=>!!p.bot).concat(Array(8).fill(false)).slice(0,8);clearTimeout(BOTT);BOTT=0;S.busy=0;S.rolling=0;S.pop=null;S.dest=null;
 $('tks').className=N>4?'many':'';$('tks').innerHTML=S.pl.map((p,k)=>`<div class="tkn" id="tk${k}" style="background:${PC[k]}">${tkh(k)}</div>`).join('');$('setup').hidden=true;$('game').hidden=false;$('hdr').hidden=false;PLC='';render();auUI();bgPlay()}
 async function newGame(){if(BEG)return;if(!bots.slice(0,N).some(x=>!x)){await modal('<h3>Minimal satu pemain manusia</h3><p>Matikan ikon 🤖 pada setidaknya satu pemain.</p>',['OK']);return}
 if(loadSave()){const x=await modal('<h3>Mulai permainan baru?</h3><p>Permainan tersimpan akan terhapus dan diganti yang baru.</p>',['Ya, mulai baru','Batal']);if(x!=0)return}begin()}
@@ -781,13 +796,14 @@ document.body.appendChild(e)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a="av"]');if(!t)return;const k=+t.dataset.v;if(bots[k])return;
 avPick(AVS[k],[],a=>{const j=AVS.indexOf(a);if(j>=0)AVS[j]=AVS[k];AVS[k]=a;avSave();setupUI()})});
 function help(){if(!$('m').hidden)return;modal('<h3>❔ Cara Main</h3><div class="hlp"><p>🎲 <b>Lempar dadu</b>, jalan sesuai angka, lalu beli kota yang kosong.</p><p>🏷️ <b>Strip atas petak</b>: harga bila belum dimiliki. Bila sudah dimiliki: level bangunan (▪) dan sewa saat ini.</p><p>🔢 <b>Angka kuning di petak</b>: jumlah langkah dari posisimu (2–12 = bisa dicapai dengan dua dadu).</p><p>🧑 <b>Panel pemain</b>: ketuk kartu pemain untuk melihat daftar propertinya. Kotak warna menunjukkan set warna yang dimiliki. Set penuh = sewa dua kali lipat.</p><p>💰 <b>Jual</b>: ketuk petak milikmu saat giliranmu untuk menjual ke bank.</p><p>🏗️ <b>Bangun</b>: berdiri di lahanmu lalu tekan Bangun untuk naik level.</p><p>🤖 <b>Bot</b>: di Menu Pemain pilih "1 bot" dst. untuk main sendiri, atau ketuk ikon 🤖 di samping nama pemain. Bot membeli, upgrade, dan memutuskan sendiri.</p><p>💾 <b>Simpan otomatis</b>: permainan tersimpan di perangkat ini dan bisa dilanjutkan dari Menu Pemain.</p></div>',['Tutup'])}
-function setupUI(){
+function setupUI(){gmUI();
 const sd=loadSave();$('rs').innerHTML=sd?`<button class="rsb" data-a="resume">▶ Lanjutkan Permainan</button><div class="rss">${sd.S.pl.length} pemain: ${sd.names.map(esc).join(', ')} · ${new Date(sd.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>`:'';
 $('np').innerHTML=`<button class="stp" data-a="n" data-v="${Math.max(2,N-1)}" ${N<=2?'disabled':''} aria-label="Kurangi pemain">−</button><div class="cnt"><b>${N}</b> pemain</div><button class="stp" data-a="n" data-v="${Math.min(8,N+1)}" ${N>=8?'disabled':''} aria-label="Tambah pemain">+</button>`;mtUI();
 $('bt').innerHTML='';
 $('nm').innerHTML=Array.from({length:N},(_,k)=>`<label><span${bots[k]?'':` class="avb" data-a="av" data-v="${k}" title="Ganti gambar token"`}>${bots[k]?'🤖':tkv(AVS[k])}</span><input maxlength="12" value="${esc(names[k])}" placeholder="${bots[k]?'Bot':'Pemain '+(k+1)}" data-k="${k}"><button class="bt${bots[k]?' on':''}" data-a="bot" data-v="${k}" title="Jadikan bot">🤖</button></label>`).join('')}
 function start(av,cl){
 GEN++;clearTimeout(BOTT);BOTT=0;PC0=[];PLC='';OP=-1;S={gid:Math.random().toString(36).slice(2,10),pc:null,pl:Array.from({length:N},(_,k)=>({n:names[k].trim()||(bots[k]?'Bot '+bots.slice(0,k+1).filter(Boolean).length:'Pemain '+(k+1)),c:500,laps:0,pos:0,jail:0,jt:0,out:0,bot:!!bots[k],av:(av||AVS)[k]})),t:0,own:Array(40).fill(-1),lv:Array(40).fill(0),ph:'roll',dbl:0,busy:0,d:[1,1],last:0,log:['Selamat bermain Allwapoly!'],dk:{c:sh(K2.filter(cardOK)),d:sh(D2.filter(cardOK))},di:{c:0,d:0}};
+S.mode=GMODE=='time'?'time':'n';if(S.mode=='time')S.endAt=Date.now()+TIME_MS;
 try{window.GCH&&GCH.apply(S,cl)}catch(e){} {const sbn=+cfg('startBonus',0)||0;if(sbn)S.pl.forEach(p=>{p.c=Math.max(0,p.c+sbn)})}
 $('tks').className=N>4?'many':'';$('tks').innerHTML=S.pl.map((p,k)=>`<div class="tkn" id="tk${k}" style="background:${PC[k]}">${tkh(k)}</div>`).join('');$('setup').hidden=true;$('game').hidden=false;$('hdr').hidden=false;render();auUI();bgPlay()}
 function cfg(k,d){try{return window.AWS?AWS.get(k,d):d}catch(e){return d}}
@@ -997,9 +1013,10 @@ CEL.si=setInterval(sched,200);sched();CEL.raf=requestAnimationFrame(frame)}
 function celebrateStop(){if(CEL){try{CEL.stop()}catch(e){}CEL=null}}
 async function endTurn(){
 const al=S.pl.filter(p=>!p.out);
-if(al.length<2){S.over=1;if(window.ONL)ONL.pushNow();clearSave();bgStop();celebrate();
-/* v7.2: online -> podium hadiah koin untuk semua pemain */
-if(window.ONL&&ONL.on()&&window.GCH&&GCH.podium){const a=await GCH.podium(S);celebrateStop();goHome();try{ONL.after(a)}catch(e){}return}
+const tup=S.mode==='time'&&S.endAt&&Date.now()>=S.endAt;   /* v7.3: mode durasi, waktu habis */
+if(al.length<2||tup){S.over=1;if(tup)S.tup=1;if(window.ONL)ONL.pushNow();clearSave();bgStop();celebrate();
+/* v7.2: online -> podium hadiah koin untuk semua pemain. v7.3: mode durasi (offline/bot) juga memakai podium */
+if(window.GCH&&GCH.podium&&((window.ONL&&ONL.on())||S.mode==='time')){const a=await GCH.podium(S);celebrateStop();goHome();try{window.ONL&&ONL.after(a)}catch(e){}return}
 const rw=(()=>{try{return window.GCH?GCH.finish(S,al[0]):''}catch(e){return ''}})();await modal(`<h3>🎉🏆 ${esc(al[0].n)} menang!</h3><p>Selamat, dia menguasai Allwapoly!</p>${rw}`,['Main Lagi']);celebrateStop();goHome();return}
 if(window.AWSK)AWSK.tick(cur());   /* cooldown skill berkurang tiap giliran miliknya berakhir */
 do{S.t=(S.t+1)%S.pl.length}while(cur().out);

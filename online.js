@@ -109,14 +109,27 @@ async function changeAv(a){
     if(u&&u.length){ON.players=u[0].players;ON.ver=u[0].ver;LS('aw_oav',a);lobby();return}}}
   catch(e){}}
 
+/* ---------- mode permainan (host memilih di lobi) ---------- */
+async function setRoomMode(m){
+  if(!ON||ON.started||!ON.host||!sb)return;m=m==='time'?'time':'n';
+  try{for(let i=0;i<4;i++){
+    const {data}=await sb.from('rooms').select('*').eq('code',ON.code).maybeSingle();
+    if(!data||data.status!=='lobby')return;
+    const pl=(data.players||[]).slice(),ix=pl.findIndex(p=>p.id===CID);if(ix<0)return;
+    pl[ix]=Object.assign({},pl[ix],{mode:m});
+    const {data:u}=await sb.from('rooms').update({players:pl,ver:data.ver+1}).eq('code',ON.code).eq('ver',data.ver).select();
+    if(u&&u.length){ON.players=u[0].players;ON.ver=u[0].ver;lobby();return}}}
+  catch(e){}}
+
 /* ---------- lobi ---------- */
 function lobby(){
   if(!ON||ON.started)return;
   PFOPEN=0;
-  const pl=ON.players||[],tk=(typeof TK!=='undefined'?TK:[]);
+  const pl=ON.players||[],tk=(typeof TK!=='undefined'?TK:[]),md=(pl[0]&&pl[0].mode)==='time'?'time':'n';
   show(`<h3>🌐 Ruang Online</h3><p>Bagikan kode ini ke temanmu:</p><div class="code">${ON.code}</div>
   <button class="sec" data-o="copy" style="width:auto;padding:6px 12px">📋 Salin kode</button>
   <div class="pls">${pl.map((p,k)=>`<div>${avTag(p,k)} ${E(p.name)}${gcl(p.cls)}${k==0?' (host)':''}${p.id===CID?' — kamu':''}</div>`).join('')}</div>
+  ${ON.host?`<div class="gmo" style="display:flex;gap:6px;margin:6px 0"><button class="sec ${md=='n'?'on':''}" data-o="gmode" data-m="n" style="flex:1;${md=='n'?'outline:3px solid #d4163c':''}">🎲 Normal</button><button class="sec ${md=='time'?'on':''}" data-o="gmode" data-m="time" style="flex:1;${md=='time'?'outline:3px solid #d4163c':''}">⏱ Durasi 30 Menit</button></div>`:`<p>Mode: <b>${md=='time'?'⏱ Durasi 30 Menit (aset terbanyak juara)':'🎲 Normal'}</b></p>`}
   ${ON.host?`<button data-o="start" ${pl.length<2?'disabled':''}>▶ Mulai Main (${pl.length} pemain)</button>`:'<p>Menunggu host memulai permainan…</p>'}
   <button class="sec" data-o="profile">📷 Foto & Profil</button>
   <button class="sec" data-o="out">Keluar Ruang</button>`)}
@@ -153,7 +166,7 @@ function startGame(r){
     if(!ON)return;
     if(fresh){
       N=ON.players.length;names=ON.players.map(p=>p.name).concat(Array(8).fill('')).slice(0,8);bots=Array(8).fill(false);
-      const fin=finAv(ON.players);ON.inited=1;ON.ready=1;start(fin,ON.players.map(p=>p&&p.cls))}
+      const fin=finAv(ON.players);ON.inited=1;ON.ready=1;const keepM=GMODE;GMODE=(ON.players[0]&&ON.players[0].mode)==='time'?'time':'n';try{start(fin,ON.players.map(p=>p&&p.cls))}finally{GMODE=keepM}}
     else{ON.ready=1;init()}})}
 function init(){
   if(!ON||ON.inited||!ON.ready||!ON.remote)return;
@@ -640,6 +653,7 @@ document.addEventListener('click',async e=>{
   else if(k=='ccancel'){cropClose();profile()}
   else if(k=='create')createRoom();
   else if(k=='join')joinRoom();
+  else if(k=='gmode')setRoomMode(o.dataset.m);
   else if(k=='start')startRoom();
   else if(k=='out')leaveLobby();
   else if(k=='av'){const ix=ON.players.findIndex(p=>p.id===CID),tk2=ON.players.filter((p,i)=>i!==ix&&p.av!=null).map(p=>p.av);avPick(ix>=0&&ON.players[ix].av!=null?ON.players[ix].av:ix,tk2,changeAv)}

@@ -145,7 +145,10 @@ function apply(S,cl){
    Besar hadiah dihitung ulang di server (fungsi SQL claim_match_reward). Angka MR di bawah
    HARUS sama dengan angka di supabase-setup.sql. Saldo tetap disimpan di metadata akun (ld()/save()). */
 const MR={base:[150,100,70,50],win:30,lapEach:5,lapMax:50};   // juara 1,2,3, juara 4 dst. | bonus menang | bonus per putaran | batas bonus putaran
-function mrCalc(rank,laps){      // rank mulai dari 1
+/* v7.3: mode durasi 30 menit: koin tetap menurut juara (aset terbanyak = juara 1). HARUS sama dengan fungsi SQL (supabase-mode-durasi.sql) */
+const TM=[500,350,250,175,120,80,50,30];
+function mrCalc(rank,laps,mode){      // rank mulai dari 1
+  if(mode==='time'){const b=TM[Math.min(Math.max(1,rank|0),TM.length)-1];return{base:b,win:0,lap:0,total:b}}
   const base=MR.base[Math.min(rank,MR.base.length)-1];
   const win=rank===1?MR.win:0;
   const lap=Math.min(MR.lapMax,Math.max(0,laps|0)*MR.lapEach);
@@ -166,12 +169,16 @@ const coinsEvt=g=>{try{document.querySelectorAll('.gcoin').forEach(e=>{e.textCon
 /* klaim hadiah milik pemain ini saja. st: ok | dup | left | nologin | limit | err */
 async function claimMatch(S,info,me){
   const g=ld();if(!g)return{st:'nologin'};
+  if(info.off){                                          // v7.3: mode durasi offline / lawan bot -> koin langsung ke akun ini
+    const res=mrCalc(me.rank,me.laps,S.mode);
+    if(g.done.indexOf(S.gid)>=0)return{st:'dup',res};
+    g.coins=Math.min(1e7,g.coins+res.total);g.done.push(S.gid);if(g.done.length>30)g.done.shift();save();coinsEvt(g);return{st:'ok',res}}
   let left=null;try{left=JSON.parse(localStorage.getItem('aw_left')||'null')}catch(e){}
   if(left===S.gid)return{st:'left'};                      // keluar di tengah game: tidak dapat hadiah
-  if(g.done.indexOf(S.gid)>=0)return{st:'dup',res:mrCalc(me.rank,me.laps)};   // sudah diklaim di perangkat ini
+  if(g.done.indexOf(S.gid)>=0)return{st:'dup',res:mrCalc(me.rank,me.laps,S.mode)};   // sudah diklaim di perangkat ini
   const sb=O().sb&&O().sb();if(!sb)return{st:'err',msg:'Supabase belum siap.'};
   try{
-    const {data,error}=await sb.rpc('claim_match_reward',{p_match_id:info.code+'-'+S.gid,p_room:info.code,p_rank:me.rank,p_players:S.pl.length,p_laps:me.laps});
+    const {data,error}=await sb.rpc('claim_match_reward',{p_match_id:info.code+'-'+S.gid,p_room:info.code,p_rank:me.rank,p_players:S.pl.length,p_laps:me.laps,p_mode:S.mode==='time'?'time':'normal'});
     if(error)return{st:'err',msg:error.message};
     const r=data||{};
     if(r.reason==='limit')return{st:'limit'};
@@ -219,26 +226,28 @@ function podium(S){
   if(!S||!S.pl||!S.gid)return Promise.resolve('menu');
   if(PODG===S.gid)return new Promise(()=>{});          // sudah tampil untuk pertandingan ini: jangan tampilkan / tutup dua kali
   PODG=S.gid;
-  const info=O().info&&O().info();
+  let info=O().info&&O().info();
+  if(!info&&S.mode==='time'){const sx=S.pl.findIndex(p=>!p.bot);info={code:'',seat:sx<0?0:sx,off:1}}   // offline / lawan bot: koin untuk pemain manusia pertama (akun yang login)
   if(!info)return Promise.resolve('menu');
   const rows=rankMatch(S),me=rows.find(r=>r.k===info.seat);
   /* pemain lain yang sudah tidak ada di room (keluar/terputus) ditandai & tidak ditampilkan dapat koin */
-  rows.forEach(r=>{r.away=r.k!==info.seat&&!!(O().absent&&O().absent(r.k));r.rw=r.away?{base:0,win:0,lap:0,total:0}:mrCalc(r.rank,r.laps)});
+  rows.forEach(r=>{r.away=r.k!==info.seat&&!!(O().absent&&O().absent(r.k));r.rw=r.away?{base:0,win:0,lap:0,total:0}:mrCalc(r.rank,r.laps,S.mode)});
   const g=ld(),before=g?g.coins:0;
   podCss();
   let el=document.getElementById('pod');if(el)el.remove();
   el=document.createElement('div');el.id='pod';document.body.appendChild(el);
   const esc_=s=>typeof esc==='function'?esc(s):String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money=v=>typeof m==='function'?m(v):String(v);
-  const win=rows[0];
+  const win=rows[0],TMODE=S.mode==='time';
+  const rwTxt=r=>TMODE?'Hadiah juara '+r.rank:('Peringkat '+r.rw.base+(r.rw.win?' · Menang +'+r.rw.win:'')+' · Putaran +'+r.rw.lap);
   const rowHtml=r=>{const c=r.p.cls&&get(r.p.cls);
     return `<div class="pr${r.k===info.seat?' me':''}${r.away?' away':''}" style="animation-delay:${(r.rank-1)*.12}s" data-k="${r.k}">
     <div class="pk">${medal(r.rank)}</div>
     <div class="pn"><b>${c?c.e+' ':''}${esc_(r.p.n)}${r.k===info.seat?' (kamu)':''}</b>
-    <small>${r.out?'💥 Bangkrut':'💰 '+money(r.nw)} · 🔄 ${r.laps} putaran</small>
-    <small class="pd">${r.away?'🚪 Keluar dari ruang · tanpa hadiah':`Peringkat ${r.rw.base}${r.rw.win?' · Menang +'+r.rw.win:''} · Putaran +${r.rw.lap}`}</small></div>
+    <small>${r.out?'💥 Bangkrut':(TMODE?'💰 Aset ':'💰 ')+money(r.nw)} · 🔄 ${r.laps} putaran</small>
+    <small class="pd">${r.away?'🚪 Keluar dari ruang · tanpa hadiah':rwTxt(r)}</small></div>
     <div class="pt"><span class="pv">${r.away?'0':'+0'}</span><small>🪙 koin</small></div></div>`};
-  el.innerHTML=`<div class="pc"><h3>🏆 ${esc_(win.p.n)} juara!</h3><p class="ps">Peringkat akhir &amp; hadiah koin</p>
+  el.innerHTML=`<div class="pc"><h3>${S.tup?'⏱ Waktu habis! ':''}🏆 ${esc_(win.p.n)} juara!</h3><p class="ps">${TMODE?'Peringkat berdasarkan aset terbanyak':'Peringkat akhir'} &amp; hadiah koin</p>
   <div id="podl">${rows.map(rowHtml).join('')}</div>
   <div class="bal">Saldo koinmu: <b id="podb">🪙 ${before}</b></div>
   <div class="pm" id="podm">Menghitung hadiah…</div>
@@ -259,7 +268,7 @@ function podium(S){
       if(c.st==='ok'||c.st==='dup'){
         if(c.res&&c.res.total){me.rw=c.res}                // pakai angka resmi dari server untuk barismu
         const pv=el.querySelector('.pr[data-k="'+me.k+'"] .pd');
-        if(pv)pv.textContent='Peringkat '+me.rw.base+(me.rw.win?' · Menang +'+me.rw.win:'')+' · Putaran +'+me.rw.lap;
+        if(pv)pv.textContent=rwTxt(me);
         animRows();
         const after=g?g.coins:before;
         setTimeout(()=>countUp($p('podb'),before,after,1300,v=>'🪙 '+v),900);
