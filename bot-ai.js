@@ -1,6 +1,6 @@
 /* Allwapoly - Bot Takeover (online) + AI Bot. Dimuat SETELAH online.js. */
 (()=>{
-const GRACE=5000,IDLE=80000,TAG=/ \[BOT\]$/;
+const GRACE=50000,IDLE=80000,TAG=/ \[BOT\]$/;
 const GS={},WHY={},REQ={};let t0=0,stepping=0,WANT=0;
 const $$=id=>document.getElementById(id);
 const O=()=>{try{const o=window.ONL&&ONL.raw&&ONL.raw();if(!o||!o.started||!o.inited||typeof S==='undefined'||!S||!S.pl)return null;
@@ -54,30 +54,27 @@ function watch(){const o=O();if(!o||S.over){banner(0);return}
 setInterval(watch,1000);
 
 /* ---- AI bot (online & offline) ---- */
-function pickTravel(p){const k=S.pl.indexOf(p);let best=-1,bs=0;
-  B.forEach((s,i)=>{if(i===p.pos)return;let v=0;const o=S.own[i];
-    if(['p','r','u'].includes(s.t)){
-      if(o<0){const pr=window.AWSK?AWSK.price(p,s.p):s.p;if(p.c-pr<p.c*.3)return;v=10+s.p/10;
-        if(s.t==='p'){const g=G[s.g],mn=g.filter(j=>j!=i&&S.own[j]==k).length;v+=mn*25+(mn===g.length-1?40:0)}else v+=8}
-      else if(o===k){if(s.t==='p'&&S.lv[i]<5&&p.c>bc(i)*1.5)v=6+S.lv[i]}
-      else return}                      /* hindari sewa lawan */
-    else if(s.t==='c'||s.t==='d')v=3;
-    if(v>bs){bs=v;best=i}});
-  return best}
-async function trySkill(p){try{const a=window.AWSK&&AWSK.AS(p);if(!a||!AWSK.can(p).ok)return;
-  const want={cash:1,cashPerProp:1,stealAll:1,stealRich:1,shieldRent:1,freeUpgrade:1,jailKey:!!p.jail,buyDisc:p.c>=150,upgDisc:p.c>=250,dice:!p.jail,tol:p.pos>=20&&!p.jail}[a.type];
-  if(want)await AWSK.useBot(p)}catch(e){}}
 async function act(){
   await new Promise(r=>setTimeout(r,550));                       /* 950ms (botKick) + 550ms = jeda 1,5 dtk */
   if(!S||S.over||S.busy||!$$('m').hidden)return;const p=cur();if(!p||!p.bot||p.out)return;
-  if(S.ph==='roll'){
-    if(p.hasFreeTravel&&ftOn(true)){const i=pickTravel(p);if(i>=0){await freeTravel(i);return}p.hasFreeTravel=false}
-    await trySkill(p);if(S.over||!p.bot)return}
+  // Bot hanya berjalan/roll dadu, tidak menggunakan free travel atau skill
   stepOrig()}
 const stepOrig=botStep;
 botStep=function(){const n=Date.now();if(stepping&&n-stepping<20000)return;stepping=n;act().catch(()=>{}).finally(()=>{if(stepping===n)stepping=0})};
+
 const _bp=botPick;
-botPick=function(h,b){if(b[0]==='Beli'){const p=actor(),s=B[p.pos],pr=window.AWSK?AWSK.price(p,s.p):s.p;return p.c-pr>=p.c*.3?0:1}return _bp(h,b)};
+botPick=function(h,b){
+  // Jika bot, selalu tolak pembelian agar tidak menghabiskan uang AFK player
+  if(b[0]==='Beli' || b[0]==='Tingkatkan' || h.includes('Beli') || h.includes('Upgrade')){
+    return 1; // Pilihan indeks 1 biasanya Batal/Tolak di Allwapoly
+  }
+  // Jika ini modal bayar sewa/denda yang wajib dibayar
+  if(b[0]==='Bayar'){
+    return 0; // Pilihan 0 untuk bayar jika wajib
+  }
+  // Default fallback
+  return _bp(h,b)
+};
 
 /* ---- hadiah: pemain yang berakhir sebagai bot tidak dapat koin ---- */
 function wrapGCH(){const G_=window.GCH;if(!G_||G_.__bw||!G_.podium)return;G_.__bw=1;const _p=G_.podium;
