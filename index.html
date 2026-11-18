@@ -204,6 +204,14 @@ button.big{display:block;width:100%;margin-top:10px;font-size:18px;padding:14px}
 #gm button{flex:1 1 140px;max-width:220px;padding:8px 10px;font-family:'Fredoka',system-ui,sans-serif;font-weight:700;font-size:14px;line-height:1.15;color:#3b2314;background:#fff6dc;border:3px solid #3b2314;border-radius:14px;box-shadow:0 3px 0 #3b2314;cursor:pointer}
 #gm button small{display:block;font-size:11px;font-weight:600;opacity:.8}
 #gm button.on{background:linear-gradient(#ffe08a,#f6b73c);box-shadow:0 3px 0 #3b2314,0 0 0 3px #d4163c}
+#gm .gdur{width:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font-size:13px;font-weight:700;color:#fff;text-shadow:0 2px 0 #3b2314,0 0 8px #000a}
+#gm .gdur button{flex:0 0 auto;min-width:44px;max-width:none;padding:6px 10px;font-size:14px}
+#gm .gdur label{display:flex;align-items:center;gap:4px}
+#gm .gdur input{width:64px;padding:5px 6px;font:700 14px 'Fredoka',system-ui,sans-serif;color:#3b2314;background:#fff6dc;border:3px solid #3b2314;border-radius:10px;text-align:center}
+.pcls{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:12px;font-weight:700;color:#7a5230}
+.pcls span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pcls i{font-style:normal;font-size:9.5px;font-weight:800;color:#fff;border-radius:6px;padding:0 5px;line-height:15px;flex:none}
+#rk .rk small.rkc{flex:0 1 auto;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;font-weight:700;color:#7a5230}
 #tmr{font-size:13px;font-weight:700;background:#d4163c;color:#fff;border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums;letter-spacing:.02em!important;text-shadow:none!important}
 #tmr.low{animation:tmrb 1s infinite}
 #tmr.end{background:#3b2314}
@@ -569,7 +577,7 @@ const SL=[
 {c:'#a64dff',tag:'ONLINE · BEDA PERANGKAT',em:'🌐',wow:'WOW!',h:'Buat Room Online',s:['Tekan <b>🌐 Main Online</b>, lalu masuk dengan <b>akun Google</b>.','Tekan <b>➕ Buat Ruang Baru</b>. Kamu dapat <b>kode ruang</b>, ketuk 📋 untuk menyalin dan kirim ke kawan.','Kawan memilih <b>Gabung</b> dan memasukkan kode. Kalau sudah ≥ 2 pemain, host menekan <b>▶ Mulai Main</b>. Maksimal 8 pemain.']},
 {c:'#2fd05a',tag:'ATURAN DASAR',em:'🎲',wow:'BAM!',h:'Cara Main',s:['<b>Lempar dadu</b> saat giliranmu, bidak jalan sesuai angka. Dadu kembar = giliran tambahan.','Berhenti di kota kosong? <b>Beli</b>. Di kota lawan? <b>Bayar sewa</b> atau ambil alih.','<b>Bangun</b> di lahanmu dan kuasai satu set warna supaya sewa makin besar. Yang bertahan terakhir <b>menang</b>!']},
 {c:'#ff2e88',tag:'KELAS & SKILL',em:'🎰',wow:'JACKPOT!',h:'Cara Gacha',s:['Buka <b>🌐 Main Online → 🎰 Gacha Kelas</b> (perlu akun Google).','Tarik <b>1× (🪙100)</b> atau <b>10× (🪙900)</b>. Kelas dari Common sampai <b>Supreme</b>: makin tinggi, makin besar uang awal.','Tiap kelas punya <b>skill pasif &amp; aktif</b>. Pakai skill aktif lewat tombol <b>✨ Gunakan Skill</b>. Pilih kelas di <b>📖 Koleksi</b>.']},
-{c:'#ffb800',tag:'KOIN GACHA',em:'🪙',wow:'CUAN!',h:'Cara Dapat Koin',s:['Akun baru langsung dapat <b>🪙100 gratis</b>.','<b>Lawan bot</b>: menang dapat +40 koin (lebih banyak kalau botnya banyak), cuma ikut main tetap dapat +10.','<b>Online</b> (≥ 2 pemain manusia): menang +100 koin, ikut main +30. Hadiah cair sekali per permainan.','<b>Mode ⏱ Durasi 30 Menit</b> (offline, lawan bot &amp; online): saat waktu habis, aset terbanyak jadi juara. Koin: juara 1 🪙500, juara 2 🪙350, juara 3 🪙250, dst. menurun.']}
+{c:'#ffb800',tag:'KOIN GACHA',em:'🪙',wow:'CUAN!',h:'Cara Dapat Koin',s:['Akun baru langsung dapat <b>🪙100 gratis</b>.','<b>Lawan bot</b>: menang dapat +40 koin (lebih banyak kalau botnya banyak), cuma ikut main tetap dapat +10.','<b>Online</b> (≥ 2 pemain manusia): menang +100 koin, ikut main +30. Hadiah cair sekali per permainan.','<b>Mode ⏱ Durasi</b> (offline, lawan bot &amp; online; lama main bebas kamu atur, 5–180 menit): saat waktu habis, aset terbanyak jadi juara. Koin: juara 1 🪙500, juara 2 🪙350, juara 3 🪙250, dst. menurun.']}
 ];
 const pt=document.getElementById('pt'),tr=document.getElementById('ptt'),dt=document.getElementById('ptd'),nn=document.getElementById('ptn'),sw=pt.querySelector('.pts'),
 prev=pt.querySelector('[data-pt=prev]'),next=pt.querySelector('[data-pt=next]'),go_=pt.querySelector('.ptgo'),sk=pt.querySelector('.ptskip');
@@ -754,11 +762,16 @@ const VJ=['Berhenti! Polisi! Kamu ditangkap, silakan masuk penjara!','Waduh, ket
 const VCI={c:['Kartu kesempatan! Mari kita lihat nasibmu.','Kesempatan datang! Siapa tahu hoki.','Ambil kartunya! Semoga beruntung.'],d:['Dana umum! Buka amplopnya.','Kartu dana umum! Semoga isinya bagus.','Dana umum datang! Mari kita lihat.']};
 function auUI(){const r=(a,on,l,id,v,lb)=>`<div class="ar"><button class="${on?'':'off'}" data-a="${a}">${l}</button><input type="range" id="${id}" min="0" max="100" value="${Math.round(v*100)}" aria-label="${lb}"></div>`;$('au').innerHTML=r('mus',MUS,'🎵 Musik','vol',VOL,'Volume musik')+r('snd',SND,'🔊 Efek','evol',EVOL,'Volume efek')+r('vox',VOX,'🗣️ Suara','xvol',XVOL,'Volume suara')}
 
+const clsOf=p=>{try{const c=p&&p.cls&&window.GCH&&GCH.get(p.cls);if(!c)return null;const t=(GCH.T&&GCH.T[c.t])||{};return{e:c.e,n:c.n,t:t.n||'',c:t.c||'#8e8e93'}}catch(e){return null}};
+const clsTag=p=>{const c=clsOf(p);return c?`<div class="pcls">${c.e} <span>${esc(c.n)}</span><i style="background:${c.c}">${esc(c.t)}</i></div>`:''};
 let S,N=2,names=['','','','','','','',''];
 /* v7.3: mode permainan. 'n' = normal (sampai tersisa 1 pemain), 'time' = durasi 30 menit (aset terbanyak = juara 1) */
-const TIME_MS=30*60*1000;let GMODE='n';try{if(localStorage.getItem('aw_gmode')==='time')GMODE='time'}catch(e){}
-function gmUI(){const e=$('gm');if(!e)return;e.innerHTML='<div class="gmh">Mode Permainan</div><button data-a="gmode" data-m="n" class="'+(GMODE=='n'?'on':'')+'">🎲 Normal<small>Sampai tersisa 1 pemain</small></button><button data-a="gmode" data-m="time" class="'+(GMODE=='time'?'on':'')+'">⏱ Durasi 30 Menit<small>Aset terbanyak = juara 1 · 🪙500</small></button>'}
+let TIME_MIN=30;try{const d=Math.round(+localStorage.getItem('aw_gdur'));if(d>=5&&d<=180)TIME_MIN=d}catch(e){}const TIME_PRE=[10,15,20,30,45,60,90];let GMODE='n';try{if(localStorage.getItem('aw_gmode')==='time')GMODE='time'}catch(e){}
+function gmUI(){const e=$('gm');if(!e)return;const T=GMODE=='time';e.innerHTML='<div class="gmh">Mode Permainan</div><button data-a="gmode" data-m="n" class="'+(!T?'on':'')+'">🎲 Normal<small>Sampai tersisa 1 pemain</small></button><button data-a="gmode" data-m="time" class="'+(T?'on':'')+'">⏱ Durasi '+TIME_MIN+' Menit<small>Aset terbanyak = juara 1 · 🪙500</small></button>'+(T?'<div class="gdur"><span>Lama main (menit):</span>'+TIME_PRE.map(v=>'<button data-gd="'+v+'" class="'+(v==TIME_MIN?'on':'')+'">'+v+'</button>').join('')+'<label>Atur sendiri <input id="gdi" type="number" min="5" max="180" step="1" inputmode="numeric" value="'+TIME_MIN+'"> menit</label></div>':'')}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a="gmode"]');if(!t)return;GMODE=t.dataset.m=='time'?'time':'n';try{localStorage.setItem('aw_gmode',GMODE)}catch(x){}gmUI()});
+function setDur(v){v=Math.round(+v);if(!(v>0))v=TIME_MIN;v=Math.min(180,Math.max(5,v));TIME_MIN=v;try{localStorage.setItem('aw_gdur',v)}catch(x){}gmUI()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-gd]');if(t&&$('gm')&&$('gm').contains(t))setDur(t.dataset.gd)});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='gdi')setDur(e.target.value)});
 function tmrTick(){const e=$('tmr');if(!e)return;if(!S||!S.pl||S.mode!=='time'||!S.endAt||S.over||$('game').hidden){e.hidden=true;return}const r=Math.max(0,S.endAt-Date.now());e.hidden=false;e.className=r<=0?'end':(r<=60000?'low':'');const s=Math.ceil(r/1000);e.textContent=r<=0?'⏱ Waktu habis · selesai setelah giliran ini':'⏱ '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 setInterval(tmrTick,1000);
 const cur=()=>S.pl[S.t],bc=i=>Math.max(5,Math.round(B[i].p*(.5+S.lv[i]*.25)/5)*5),sv=i=>Math.floor(B[i].p/2)+(S.lv[i]>0?Math.floor(B[i].p*S.lv[i]*.1):0),tov=i=>Math.round(B[i].p*5+S.lv[i]*B[i].p*2);
@@ -803,13 +816,13 @@ $('bt').innerHTML='';
 $('nm').innerHTML=Array.from({length:N},(_,k)=>`<label><span${bots[k]?'':` class="avb" data-a="av" data-v="${k}" title="Ganti gambar token"`}>${bots[k]?'🤖':tkv(AVS[k])}</span><input maxlength="12" value="${esc(names[k])}" placeholder="${bots[k]?'Bot':'Pemain '+(k+1)}" data-k="${k}"><button class="bt${bots[k]?' on':''}" data-a="bot" data-v="${k}" title="Jadikan bot">🤖</button></label>`).join('')}
 function start(av,cl){
 GEN++;clearTimeout(BOTT);BOTT=0;PC0=[];PLC='';OP=-1;S={gid:Math.random().toString(36).slice(2,10),pc:null,pl:Array.from({length:N},(_,k)=>({n:names[k].trim()||(bots[k]?'Bot '+bots.slice(0,k+1).filter(Boolean).length:'Pemain '+(k+1)),c:500,laps:0,pos:0,jail:0,jt:0,out:0,bot:!!bots[k],av:(av||AVS)[k]})),t:0,own:Array(40).fill(-1),lv:Array(40).fill(0),ph:'roll',dbl:0,busy:0,d:[1,1],last:0,log:['Selamat bermain Allwapoly!'],dk:{c:sh(K2.filter(cardOK)),d:sh(D2.filter(cardOK))},di:{c:0,d:0}};
-S.mode=GMODE=='time'?'time':'n';if(S.mode=='time')S.endAt=Date.now()+TIME_MS;
+S.mode=GMODE=='time'?'time':'n';if(S.mode=='time'){S.dur=TIME_MIN;S.endAt=Date.now()+TIME_MIN*60000}
 try{window.GCH&&GCH.apply(S,cl)}catch(e){} {const sbn=+cfg('startBonus',0)||0;if(sbn)S.pl.forEach(p=>{p.c=Math.max(0,p.c+sbn)})}
 $('tks').className=N>4?'many':'';$('tks').innerHTML=S.pl.map((p,k)=>`<div class="tkn" id="tk${k}" style="background:${PC[k]}">${tkh(k)}</div>`).join('');$('setup').hidden=true;$('game').hidden=false;$('hdr').hidden=false;render();auUI();bgPlay()}
 function cfg(k,d){try{return window.AWS?AWS.get(k,d):d}catch(e){return d}}
 function cardOK(k){return !k[4]||cfg('isuOn',true)!==false}
 window.AWS_APPLY=function(){try{SP.s='Setiap melewati Mulai, terima gaji '+m(cfg('salary',60))+' (dipotong pajak bangunan 5%).'}catch(e){}};
-function rkUI(){const e=$('rk');if(!e||!S||!S.pl)return;const a=S.pl.map((p,k)=>{let v=p.c;B.forEach((x,i)=>{if(S.own[i]==k)v+=x.p+S.lv[i]*(x.t=='p'?bc(i):0)});return{k,p,v}}).sort((x,y)=>y.v-x.v);const mx=Math.max(1,a[0].v);e.innerHTML='<h4>\u{1F3C6} Peringkat Kekayaan</h4>'+a.map((r,j)=>`<div class="rk${r.p.out?' out':''}"><span>${['\u{1F947}','\u{1F948}','\u{1F949}'][j]||(j+1)+'.'}</span>${tkh(r.k)}<b>${esc(r.p.n)}</b><em>${m(r.v)}</em><i style="width:${Math.max(4,Math.round(Math.max(0,r.v)/mx*100))}%;background:${PC[r.k]}"></i></div>`).join('')}
+function rkUI(){const e=$('rk');if(!e||!S||!S.pl)return;const a=S.pl.map((p,k)=>{let v=p.c;B.forEach((x,i)=>{if(S.own[i]==k)v+=x.p+S.lv[i]*(x.t=='p'?bc(i):0)});return{k,p,v}}).sort((x,y)=>y.v-x.v);const mx=Math.max(1,a[0].v);e.innerHTML='<h4>\u{1F3C6} Peringkat Kekayaan</h4>'+a.map((r,j)=>`<div class="rk${r.p.out?' out':''}"><span>${['\u{1F947}','\u{1F948}','\u{1F949}'][j]||(j+1)+'.'}</span>${tkh(r.k)}<b>${esc(r.p.n)}</b>${(()=>{const c=clsOf(r.p);return c?`<small class="rkc">${c.e} ${esc(c.n)}</small>`:''})()}<em>${m(r.v)}</em><i style="width:${Math.max(4,Math.round(Math.max(0,r.v)/mx*100))}%;background:${PC[r.k]}"></i></div>`).join('')}
 function render(){fitB();
 let h='';const H=[];
 B.forEach((s,i)=>{const[r,c]=pos(i),o=S.own[i],lv=S.lv[i],own=o>=0&&['p','r','u'].includes(s.t);
@@ -847,7 +860,7 @@ G.forEach((g,gi)=>{const l=g.filter(i=>S.own[i]==k);if(!l.length)return;const f=
 const ro=mine.filter(i=>B[i].t=='r'),uo=mine.filter(i=>B[i].t=='u');
 if(ro.length)det+='<div class="gh"><i style="background:#4a4f57"></i>Transportasi</div>'+ro.map(it).join('');
 if(uo.length)det+='<div class="gh"><i style="background:#4a4f57"></i>Usaha</div>'+uo.map(it).join('')}}
-return `<div class="pr${k==S.t?' on':''}${det&&mine.length?' wd':''}" style="border-left:5px solid ${PC[k]}" data-a="pl" data-v="${k}"><div class="prh"><span>${tkh(k)} ${p.bot?'🤖 ':''}<b>${esc(p.n)}</b>${p.jail?' ⛓️':''}${p.hasFreeTravel?' 🅿️':''}${p.out?' ❌':''}${p.cls==='presiden'?(p.cd>0?' 👑⏳'+p.cd:' 👑'):''}${k==S.t&&!p.out?' ◀':''}</span><b>${m(p.c)}</b></div><div class="prs"><span>🏠 ${mine.length} properti · aset ${m(val)}</span>${chips}</div>${det?`<div class="det">${det}</div>`:''}</div>`}).join('');
+return `<div class="pr${k==S.t?' on':''}${det&&mine.length?' wd':''}" style="border-left:5px solid ${PC[k]}" data-a="pl" data-v="${k}"><div class="prh"><span>${tkh(k)} ${p.bot?'🤖 ':''}<b>${esc(p.n)}</b>${p.jail?' ⛓️':''}${p.hasFreeTravel?' 🅿️':''}${p.out?' ❌':''}${p.cls==='presiden'?(p.cd>0?' 👑⏳'+p.cd:' 👑'):''}${k==S.t&&!p.out?' ◀':''}</span><b>${m(p.c)}</b></div>${clsTag(p)}<div class="prs"><span>🏠 ${mine.length} properti · aset ${m(val)}</span>${chips}</div>${det?`<div class="det">${det}</div>`:''}</div>`}).join('');
 if(h!==PLC){PLC=h;$('pl').innerHTML=h}}
 let PC0=[];
 function paint(H){const bd=$('board');if(bd.children.length!==H.length||!PC0.length){bd.innerHTML=H.join('');PC0=H.slice();return}
