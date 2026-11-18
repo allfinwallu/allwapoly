@@ -81,6 +81,43 @@ function openPanel(){
  const cn=document.createElement('div');cn.className='adr col';cn.innerHTML='<input type="email" id="ad_mail" placeholder="email akun (Google)" autocapitalize="off" autocomplete="off"><input type="number" id="ad_amt" placeholder="jumlah koin (negatif = kurangi)" inputmode="numeric"><button class="adc2" type="button">🪙 Proses koin</button>';body.appendChild(cn);
  const msg=document.createElement('div');msg.id='adm_msg';body.appendChild(msg);
  const say=(t,ok)=>{msg.textContent=t;msg.className=ok?'ok':'bad'};
+ /* === KREDIT + PESAN GLOBAL === */
+ let CR=[];
+ const cs=document.createElement('div');cs.className='adcr';
+ cs.innerHTML='<h4>Kelola Ungkapan Terima Kasih</h4><div class="adr col"><input id="cr_name" maxlength="60" placeholder="Nama"><input id="cr_role" maxlength="40" placeholder="Peran/Kategori (mis. Top Supporter)"><input id="cr_msg" maxlength="140" placeholder="Pesan singkat (opsional)"><button class="adc2" type="button" id="cr_add">➕ Tambah ke Credits</button></div><div id="cr_list"></div><h4>Pesan global (pop up pemain online)</h4><div class="adr col"><input id="bc_txt" maxlength="200" placeholder="Isi pesan"><button class="adc2" type="button" id="bc_send">📢 Kirim ke pemain online</button></div>';
+ body.insertBefore(cs,msg);
+ const crDraw=()=>{
+  const L=$('cr_list');L.innerHTML='';
+  CR.forEach((r,i)=>{
+   const d=document.createElement('div');d.className='adr col';
+   d.innerHTML='<input class="n" maxlength="60"><input class="r" maxlength="40"><input class="m" maxlength="140"><div><button class="up" type="button">↑</button><button class="dn" type="button">↓</button><button class="sv" type="button">💾 Simpan</button><button class="rm" type="button">Hapus</button></div>';
+   d.querySelector('.n').value=r.name;d.querySelector('.r').value=r.role||'';d.querySelector('.m').value=r.message||'';
+   d.querySelector('.sv').onclick=async()=>{const cl=sb();if(!cl)return;
+    const n=d.querySelector('.n').value.trim();if(!n){say('Nama wajib diisi.',false);return}
+    const {error}=await cl.from('game_credits').update({name:n,role:d.querySelector('.r').value.trim(),message:d.querySelector('.m').value.trim()}).eq('id',r.id);
+    error?say('Gagal: '+error.message,false):(say('Tersimpan.',true),crLoad())};
+   d.querySelector('.rm').onclick=async()=>{if(!confirm('Hapus '+r.name+'?'))return;const cl=sb();if(!cl)return;
+    const {error}=await cl.from('game_credits').delete().eq('id',r.id);
+    error?say('Gagal: '+error.message,false):(say('Dihapus.',true),crLoad())};
+   const mv=dx=>async()=>{const j=i+dx;if(j<0||j>=CR.length)return;const cl=sb();if(!cl)return;
+    [CR[i],CR[j]]=[CR[j],CR[i]];
+    await Promise.all(CR.map((x,k)=>cl.from('game_credits').update({sort_order:k}).eq('id',x.id)));crLoad()};
+   d.querySelector('.up').onclick=mv(-1);d.querySelector('.dn').onclick=mv(1);
+   L.appendChild(d)})};
+ const crLoad=async()=>{const cl=sb();if(!cl)return;
+  const {data,error}=await cl.from('game_credits').select('*').order('sort_order').order('created_at');
+  if(error){say('Gagal memuat kredit: '+error.message,false);return}
+  CR=data||[];crDraw()};
+ $('cr_add').onclick=async()=>{const cl=sb();if(!cl){say('Belum terhubung ke server.',false);return}
+  const n=$('cr_name').value.trim();if(!n){say('Nama wajib diisi.',false);return}
+  const {error}=await cl.from('game_credits').insert({name:n,role:$('cr_role').value.trim(),message:$('cr_msg').value.trim(),sort_order:CR.length});
+  if(error){say('Gagal: '+error.message,false);return}
+  $('cr_name').value=$('cr_role').value=$('cr_msg').value='';say('Ditambahkan.',true);crLoad()};
+ $('bc_send').onclick=async()=>{const cl=sb();if(!cl)return;
+  const t=$('bc_txt').value.trim();if(!t){say('Isi pesan dulu.',false);return}
+  const {error}=await cl.from('game_broadcast').insert({message:t.slice(0,200)});
+  error?say('Gagal: '+error.message,false):(say('Pesan terkirim ke pemain online.',true),$('bc_txt').value='')};
+ crLoad();
  c.querySelector('.adx').onclick=()=>o.remove();
  o.addEventListener('click',e=>{if(e.target===o)o.remove()});
  c.querySelector('.adx2').onclick=()=>{FIELDS.forEach(f=>{if(f[0]!=='g'){const i=$('ad_'+f[0]);if(i){i.value=DEF[f[0]];i.dispatchEvent(new Event('input'))}}});$('ad_isuOn').checked=DEF.isuOn;$('ad_announce').value='';say('Terisi nilai default. Tekan Simpan untuk menerapkan.',true)};

@@ -527,6 +527,7 @@ html:has(#game:not([hidden])) body{background:transparent}
 <div class="mlogos"><img id="mlogo" alt="ALLWAPOLY - Indonesia's Adventure Guide"></div>
 <button class="tbtn" data-t="open">❔ Cara Main</button>
 <button class="tbtn" data-pt="open">🎨 Tutorial Bergambar</button>
+<button class="tbtn" data-cr="open">💛 Ungkapan Terima Kasih</button>
 <div id="np"></div><div id="bt"></div><div id="nm"></div><div id="rs"></div>
 <button data-a="start" class="big">Mulai Main</button>
 <button data-a="online" class="big onbtn">🌐 Main Online (beda perangkat)</button>
@@ -1105,4 +1106,45 @@ try{$('mlogo').src=document.querySelector('.ldl').src;$('tlogo').src=$('mlogo').
 setupUI();(()=>{const L=$('ld'),K=$('ldtap'),H=document.documentElement;L.hidden=false;H.classList.add('ldon');K.hidden=false;
 const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);K.hidden=true;loading(LD_FIRST,Promise.all([imgReady('icon-512.png'),imgReady('center.jpg')]),null,true).then(()=>{try{window.AWTUT&&AWTUT.auto()}catch(e){}})};
 addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)})();
-</script><script src="supabase-config.js"></script><script src="admin.js"></script><script src="gacha.js"></script><script src="skills.js"></script><script src="gacha-art.js"></script><script src="online.js"></script><script src="bot-ai.js"></script><script src="voice.js"></script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
+</script><script src="supabase-config.js"></script><script src="admin.js"></script><script src="gacha.js"></script><script src="skills.js"></script><script src="gacha-art.js"></script><script src="online.js"></script><script src="bot-ai.js"></script><script src="voice.js"></script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><style>
+#crm,#bcm{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#000a;padding:14px}
+.crc{width:min(92vw,420px);max-height:80vh;overflow-y:auto;background:linear-gradient(#fff6dc,#f9e2b0);color:#3b2314;border:4px solid #3b2314;border-radius:18px;padding:16px;font:600 14px/1.35 'Fredoka',system-ui,sans-serif;text-align:center;box-shadow:0 5px 0 #1e0f07}
+.crc h3{margin:0 0 10px}.crc h4{margin:12px 0 6px;font-size:13px;letter-spacing:.08em;color:#7a5230}
+.crc .cri{padding:6px 10px;margin:0 0 6px;border:2px solid #3b2314;border-radius:12px;background:#fffdf5;text-align:left}
+.crc .cri small{display:block;font-weight:500;opacity:.85}
+.crc>button{margin-top:12px;font:700 14px 'Fredoka',system-ui,sans-serif;padding:8px 18px;border:3px solid #3b2314;border-radius:14px;background:linear-gradient(#ffd75e,#f6b73c);cursor:pointer}
+.adcr .adr.col>div{display:flex;gap:6px;flex-wrap:wrap}
+.adcr button{font:700 12px 'Fredoka',system-ui,sans-serif;padding:4px 10px;border:2px solid #3b2314;border-radius:10px;background:#fff6dc;cursor:pointer}
+</style>
+<script>
+(function(){
+const FB=[{name:'ALLFIN AWALLUDIN',role:'Developer',message:'Terima kasih sudah bermain ALLWAPOLY!'}]; /* fallback offline/kosong */
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ov(id,html){const o=document.createElement('div');o.id=id;o.innerHTML='<div class="crc">'+html+'<button type="button">Tutup</button></div>';
+ o.addEventListener('click',e=>{if(e.target===o||e.target.tagName==='BUTTON')o.remove()});document.body.appendChild(o);return o}
+async function fetchCredits(){
+ const u=window.AW_SUPABASE;if(!u||!u.url)return null;
+ try{const r=await fetch(u.url+'/rest/v1/game_credits?select=name,role,message&order=sort_order.asc,created_at.asc',{headers:{apikey:u.anonKey,Authorization:'Bearer '+u.anonKey},cache:'no-store'});
+  if(!r.ok)return null;const j=await r.json();return Array.isArray(j)&&j.length?j:null}catch(e){return null}}
+async function openCredits(){
+ if(document.getElementById('crm'))return;
+ const o=ov('crm','<h3>💛 Ungkapan Terima Kasih</h3><div id="crb">Memuat...</div>');
+ const list=(await fetchCredits())||FB,b=o.querySelector('#crb');if(!b||!b.isConnected)return;
+ const g={};list.forEach(x=>{const k=x.role||'Terima kasih';(g[k]=g[k]||[]).push(x)});
+ b.innerHTML=Object.keys(g).map(k=>'<h4>'+E(k)+'</h4>'+g[k].map(x=>'<div class="cri">'+E(x.name)+(x.message?'<small>'+E(x.message)+'</small>':'')+'</div>').join('')).join('')}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-cr]'))openCredits()});
+
+/* pesan global: hanya tampil saat sedang main online */
+let LC=null,LAST=0;
+function listen(){
+ let c=null;try{c=window.ONL&&ONL.sb&&ONL.sb()}catch(e){}
+ if(!c||c===LC)return;LC=c;
+ c.channel('aw_bc').on('postgres_changes',{event:'INSERT',schema:'public',table:'game_broadcast'},p=>{
+  const m=p.new&&p.new.message;if(!m||p.new.id===LAST)return;LAST=p.new.id;
+  let on=false;try{on=!!(window.ONL&&ONL.on&&ONL.on())}catch(e){}
+  if(on&&!document.getElementById('bcm'))ov('bcm','<h3>📢 Pesan dari Admin</h3><p>'+E(String(m).slice(0,200))+'</p>')
+ }).subscribe()}
+setInterval(listen,3000);
+})();
+</script>
+</body></html>
