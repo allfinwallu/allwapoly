@@ -87,7 +87,7 @@ function openPanel(){
  cs.innerHTML='<h4>Kelola Ungkapan Terima Kasih</h4><div class="adr col"><input id="cr_name" maxlength="60" placeholder="Nama"><input id="cr_role" maxlength="40" placeholder="Peran/Kategori (mis. Top Supporter)"><input id="cr_msg" maxlength="140" placeholder="Pesan singkat (opsional)"><button class="adc2" type="button" id="cr_add">➕ Tambah ke Credits</button></div><div id="cr_list"></div><h4>Pesan global (pop up pemain online)</h4><div class="adr col"><input id="bc_txt" maxlength="200" placeholder="Isi pesan"><button class="adc2" type="button" id="bc_send">📢 Kirim ke pemain online</button></div>';
  body.insertBefore(cs,msg);
  const crDraw=()=>{
-  const L=$('cr_list');L.innerHTML='';
+  const L=cs.querySelector('#cr_list');L.innerHTML='';
   CR.forEach((r,i)=>{
    const d=document.createElement('div');d.className='adr col';
    d.innerHTML='<input class="n" maxlength="60"><input class="r" maxlength="40"><input class="m" maxlength="140"><div><button class="up" type="button">↑</button><button class="dn" type="button">↓</button><button class="sv" type="button">💾 Simpan</button><button class="rm" type="button">Hapus</button></div>';
@@ -108,12 +108,12 @@ function openPanel(){
   const {data,error}=await cl.from('game_credits').select('*').order('sort_order').order('created_at');
   if(error){say('Gagal memuat kredit: '+error.message,false);return}
   CR=data||[];crDraw()};
- $('cr_add').onclick=async()=>{const cl=sb();if(!cl){say('Belum terhubung ke server.',false);return}
+ cs.querySelector('#cr_add').onclick=async()=>{const cl=sb();if(!cl){say('Belum terhubung ke server.',false);return}
   const n=$('cr_name').value.trim();if(!n){say('Nama wajib diisi.',false);return}
   const {error}=await cl.from('game_credits').insert({name:n,role:$('cr_role').value.trim(),message:$('cr_msg').value.trim(),sort_order:CR.length});
   if(error){say('Gagal: '+error.message,false);return}
   $('cr_name').value=$('cr_role').value=$('cr_msg').value='';say('Ditambahkan.',true);crLoad()};
- $('bc_send').onclick=async()=>{const cl=sb();if(!cl)return;
+ cs.querySelector('#bc_send').onclick=async()=>{const cl=sb();if(!cl)return;
   const t=$('bc_txt').value.trim();if(!t){say('Isi pesan dulu.',false);return}
   const {error}=await cl.from('game_broadcast').insert({message:t.slice(0,200)});
   error?say('Gagal: '+error.message,false):(say('Pesan terkirim ke pemain online.',true),$('bc_txt').value='')};
