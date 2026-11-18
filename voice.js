@@ -1,6 +1,8 @@
 /* Voice online Allwapoly: WebRTC (suara langsung antar pemain).
    Sinyal lewat Supabase Realtime Broadcast + Presence (tanpa tabel baru).
-   TURN: Cloudflare lewat /api/turn (token aman di server; fallback STUN Google). VAD + Opus 24 kbps untuk hemat kuota. */
+   TURN: Cloudflare (fallback STUN Google). VAD + Opus 24 kbps untuk hemat kuota. */
+const CF_TURN_TOKEN_ID = "5e47a8c5f504bc4b5bb80797e175ef62";
+const CF_API_TOKEN = "f00051e007033cf2381835e48fcefc32e1d07d3c45e36fbf222640f89c23c59a";
 (()=>{
 const $$=id=>document.getElementById(id);
 const E=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -16,8 +18,10 @@ function getIce(){
   if(ip)return ip;
   ip=(async()=>{let ok=0;
     try{
+      if(CF_TURN_TOKEN_ID.indexOf('ISI_')===0||CF_API_TOKEN.indexOf('ISI_')===0)throw 0;
       const ac=new AbortController(),to=setTimeout(()=>ac.abort(),5000);
-      const r=await fetch('/api/turn',{signal:ac.signal});
+      const r=await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/'+CF_TURN_TOKEN_ID+'/credentials/generate-ice-servers',
+        {method:'POST',headers:{'Authorization':'Bearer '+CF_API_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({ttl:86400}),signal:ac.signal});
       clearTimeout(to);if(!r.ok)throw 0;
       const j=await r.json();let a=j.iceServers;if(a&&!Array.isArray(a))a=[a];
       a=(a||[]).map(s=>({...s,urls:[].concat(s.urls).filter(u=>!/:53(\?|$)/.test(u))})).filter(s=>s.urls.length);
