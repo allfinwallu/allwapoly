@@ -82,7 +82,13 @@ function save(){
   G.rev++;
   try{localStorage.setItem(key(GU),JSON.stringify(G))}catch(e){}
   clearTimeout(syncT);syncT=setTimeout(push,1500)}
-function push(){try{if(!G||!O().gsave)return;const R=san(O().gmeta&&O().gmeta());if(R&&R.rev>=G.rev)return;O().gsave(G)}catch(e){}}
+async function push(){
+  try{if(!G||!O().gsave)return;
+    if(O().gfresh)await O().gfresh();                       /* ambil metadata terbaru dari server dulu */
+    const R=san(O().gmeta&&O().gmeta());if(R&&R.rev>=G.rev)return;
+    const ok=await O().gsave(G);
+    if(ok===false){clearTimeout(syncT);syncT=setTimeout(push,6000)}   /* gagal simpan ke akun: coba lagi */
+  }catch(e){clearTimeout(syncT);syncT=setTimeout(push,6000)}}
 
 /* ===== tarik gacha ===== */
 function roll(g){
@@ -111,7 +117,8 @@ function equip(id){const g=ld();if(!g||!g.own[id])return false;g.cls=id;save();r
 
 /* ===== hadiah koin setelah permainan ===== */
 function finish(S,winner){
-  const g=ld();if(!g||!S||!S.pl)return '';
+  const g=ld();if(!S||!S.pl)return '';
+  if(!g){const hb=!(O().on&&O().on())&&S.pl.some(p=>p.bot);return hb?'<p class="gwin">⚠️ Masuk dengan akun Google dulu agar koin hadiah tersimpan.</p>':''}
   const on=!!(O().on&&O().on());
   let seat=-1,bots=0,humans=0;
   if(on)return '';   /* online: hadiah ditangani GCH.podium (v7.2) */
@@ -177,15 +184,24 @@ async function claimMatch(S,info,me){
   if(left===S.gid)return{st:'left'};                      // keluar di tengah game: tidak dapat hadiah
   if(g.done.indexOf(S.gid)>=0)return{st:'dup',res:mrCalc(me.rank,me.laps,S.mode)};   // sudah diklaim di perangkat ini
   const sb=O().sb&&O().sb();if(!sb)return{st:'err',msg:'Supabase belum siap.'};
+  /* ambil ulang saldo SETELAH await (objek g lama bisa sudah diganti oleh ld()) lalu tambah koin & simpan */
+  const credit=res=>{const g2=ld();if(!g2)return false;g2.coins=Math.min(1e7,g2.coins+res.total);g2.done.push(S.gid);if(g2.done.length>30)g2.done.shift();save();coinsEvt(g2);return true};
+  const markDone=()=>{const g2=ld();if(!g2)return;if(g2.done.indexOf(S.gid)<0){g2.done.push(S.gid);if(g2.done.length>30)g2.done.shift();save()}};
+  const noFn=er=>/PGRST202|42883|schema cache|could not find the function/i.test(((er&&er.message)||'')+' '+((er&&er.code)||''));
   try{
     const {data,error}=await sb.rpc('claim_match_reward',{p_match_id:info.code+'-'+S.gid,p_room:info.code,p_rank:me.rank,p_players:S.pl.length,p_laps:me.laps,p_mode:S.mode==='time'?'time':'normal'});
-    if(error)return{st:'err',msg:error.message};
+    if(error){
+      /* fungsi SQL claim_match_reward belum dibuat di Supabase: hitung hadiah di perangkat (anti-ganda lewat g.done) */
+      if(noFn(error)){const res=mrCalc(me.rank,me.laps,S.mode);return credit(res)?{st:'ok',res}:{st:'nologin'}}
+      return{st:'err',msg:error.message}}
     const r=data||{};
     if(r.reason==='limit')return{st:'limit'};
-    const res={base:+r.base||0,win:+r.win_bonus||0,lap:+r.lap_bonus||0,total:+r.total||0};
-    if(r.claimed){g.coins=Math.min(1e7,g.coins+res.total);g.done.push(S.gid);if(g.done.length>30)g.done.shift();save();coinsEvt(g);return{st:'ok',res}}
-    g.done.push(S.gid);if(g.done.length>30)g.done.shift();save();   // server bilang sudah pernah: catat lokal, jangan tambah koin
-    return{st:'dup',res}
+    if(r.claimed){
+      const res={base:+r.base||0,win:+r.win_bonus||0,lap:+r.lap_bonus||0,total:+r.total||0};
+      if(!res.total)Object.assign(res,mrCalc(me.rank,me.laps,S.mode));   /* server tidak mengirim angka: pakai hitungan lokal */
+      return credit(res)?{st:'ok',res}:{st:'nologin'}}
+    if(r.reason==='duplicate'||r.reason==='already'){markDone();return{st:'dup',res:mrCalc(me.rank,me.laps,S.mode)}}
+    return{st:'err',msg:'Server menolak klaim ('+(r.reason||'tanpa alasan')+')'}
   }catch(e){return{st:'err',msg:e&&e.message||String(e)}}}
 /* ---------- tampilan podium ---------- */
 function podCss(){if(document.getElementById('podcss'))return;const s=document.createElement('style');s.id='podcss';s.textContent=`
@@ -270,7 +286,7 @@ function podium(S){
         const pv=el.querySelector('.pr[data-k="'+me.k+'"] .pd');
         if(pv)pv.textContent=rwTxt(me);
         animRows();
-        const after=g?g.coins:before;
+        const g3=ld(),after=g3?g3.coins:before;
         setTimeout(()=>countUp($p('podb'),before,after,1300,v=>'🪙 '+v),900);
         pm.textContent=c.st==='ok'?`✅ +${me.rw.total} koin masuk ke akunmu!`:'ℹ️ Hadiah pertandingan ini sudah pernah diklaim.';
       }else{
