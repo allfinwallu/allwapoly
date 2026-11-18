@@ -1,7 +1,7 @@
 /* Allwapoly - Bot Takeover (online) + AI Bot. Dimuat SETELAH online.js. */
 (()=>{
 const GRACE=5000,IDLE=80000,TAG=/ \[BOT\]$/;
-const GS={},WHY={},REQ={};let t0=0,stepping=0;
+const GS={},WHY={},REQ={};let t0=0,stepping=0,WANT=0;
 const $$=id=>document.getElementById(id);
 const O=()=>{try{const o=window.ONL&&ONL.raw&&ONL.raw();if(!o||!o.started||!o.inited||typeof S==='undefined'||!S||!S.pl)return null;
   if(!o.bots){o.bots={};S.pl.forEach((p,k)=>{o.bots[k]=!!p.isBot})}return o}catch(e){return null}};
@@ -34,13 +34,16 @@ function banner(on){let e=$$('botban');if(!on){if(e)e.hidden=true;return}
     e.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:87;max-width:92vw;display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:14px;border:3px solid #3b2314;background:#fff6dc;color:#3b2314;font:700 13px system-ui;box-shadow:0 4px 0 #3b2314';
     e.innerHTML='<span>🤖 Bot memainkan giliranmu.</span><button data-bot="resume" style="padding:6px 10px;font-size:13px">Ambil Kembali</button>';document.body.appendChild(e)}
   e.hidden=false}
-document.addEventListener('click',e=>{if(e.target.closest('[data-bot="resume"]')){const o=O();if(o)send({req:o.seat})}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-bot="resume"]')){const o=O();if(o){WANT=WANT||Date.now();send({req:o.seat})}}});
 
 /* ---- deteksi disconnect (Presence) / idle >20 dtk di gilirannya ---- */
 function watch(){const o=O();if(!o||S.over){banner(0);return}
   const now=Date.now();if(!t0)t0=now;wrapGCH();
   S.pl.forEach((p,k)=>{if(k===o.seat)return;if(pres(o,k))delete GS[k];else if(!GS[k])GS[k]=now});
   banner(!!o.bots[o.seat]);try{sync()}catch(e){}
+  /* minta ambil kembali berulang tiap detik (pesan sekali kirim bisa hilang); bila tak ada manusia lain online, ambil sendiri */
+  if(o.bots[o.seat]){if(WANT){send({req:o.seat});if(acting(o)<0||Date.now()-WANT>4000){restore(o,o.seat);WANT=0}}}else WANT=0;
+  {const rb=document.querySelector('[data-bot="resume"]');if(rb)rb.textContent=WANT?'Meminta…':'Ambil Kembali'}
   const ah=acting(o);if(ah<0||now-t0<8000)return;
   const mk=S.t===ah?nextHuman(o,ah):ah;   /* penanda idle: host; bila host sendiri yg idle, manusia berikutnya */
   S.pl.forEach((p,k)=>{if(p.out||k===o.seat)return;
