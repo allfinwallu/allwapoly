@@ -100,7 +100,7 @@ function setupUI(){
   '<button class="lud-tk" data-l="tok" data-k="'+k+'" aria-label="Pilih token karakter" title="Token karakter">'+(p.tok>=0?'<img src="tk'+p.tok+'.webp" alt="">':'🙂')+'</button>'+
   '<input maxlength="12" data-k="'+k+'" value="'+esc(p.name)+'" placeholder="'+(p.bot?'Bot':'Pemain '+(k+1))+'">'+
   '<button class="lud-bt'+(p.bot?' on':'')+'" data-l="bot" data-k="'+k+'" title="Jadikan bot">🤖</button></div>').join('')+
- '<button class="lud-btn lud-go" data-l="go">▶ Mulai Main</button><button class="lud-btn sec" data-l="help">❔ Aturan Main</button><button class="lud-btn sec" data-l="exit">Kembali ke Menu</button></div>'}
+ (loadSave()?'<button class="lud-btn lud-go" data-l="resume">⏯ Lanjutkan Permainan</button><button class="lud-btn sec" data-l="go">▶ Mulai Baru</button>':'<button class="lud-btn lud-go" data-l="go">▶ Mulai Main</button>')+'<button class="lud-btn sec" data-l="help">❔ Aturan Main</button><button class="lud-btn sec" data-l="exit">Kembali ke Menu</button></div>'}
 
 /* ---------- pilih token karakter (gambar tk0..tk7.webp milik Monopoly) ---------- */
 function pickToken(k){
@@ -244,13 +244,34 @@ function startGame(){
  if(!cf.some(p=>!p.bot)){dlg('<h3>Minimal 1 manusia</h3><p>Matikan ikon 🤖 pada setidaknya satu pemain.</p>',['OK']);return}
  saveCfg();TK++;setGeo(CFG.n);
  L={pl:cf.map((p,k)=>{return{a:ARM[CFG.n][k],n:p.name.trim()||(p.bot?'Bot '+(cf.slice(0,k+1).filter(x=>x.bot).length):'Pemain '+(k+1)),c:p.c,bot:p.bot,tok:p.tok,tp:p.tp,pcs:[-1,-1,-1,-1],done:0,rank:0}}),
-    t:0,d:0,sixes:0,ph:'roll',busy:0,moves:null,order:[],log:[],over:0};
+    n:CFG.n,t:0,d:0,sixes:0,ph:'roll',busy:0,moves:null,order:[],log:[],over:0};
+ mountBoard();
+ say('Selamat bermain Ludo!');
+ turn(false)}
+
+function mountBoard(){
  $('lud-st').hidden=true;
  const svg=$('lud-svg');svg.innerHTML=boardSvg(L.pl);svg.setAttribute('viewBox',VB);svg.style.setProperty('--hp',(.62*U).toFixed(1)+'px');
  $('lud-pcs').innerHTML=L.pl.map((p,pi)=>p.pcs.map((_,i)=>pieceSvg(pi,i,COL[p.c],p.tok>=0&&p.tp!=='n'?p.tok:-1)).join('')).join('');
  place();requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#lud .lp').forEach(e=>e.classList.remove('nt'))));
- say('Selamat bermain Ludo!');
- turn(false)}
+ }
+
+/* ---------- simpan & lanjutkan permainan ---------- */
+const SAVEK='aw_ludo_save';
+function saveGame(){if(!L||L.over)return;try{localStorage.setItem(SAVEK,JSON.stringify({v:1,n:L.n,t:L.t,d:L.d,sixes:L.sixes,order:L.order.map(q=>L.pl.indexOf(q)),pl:L.pl.map(p=>({a:p.a,n:p.n,c:p.c,bot:!!p.bot,tok:p.tok,tp:p.tp,pcs:p.pcs.slice(),done:p.done,rank:p.rank})),ts:Date.now()}))}catch(e){}}
+function clearSave(){try{localStorage.removeItem(SAVEK)}catch(e){}}
+function loadSave(){
+ try{const s=JSON.parse(localStorage.getItem(SAVEK)||'null');
+  if(!s||s.v!==1||!(s.n>=2&&s.n<=6)||!Array.isArray(s.pl)||s.pl.length!==s.n||!(s.t>=0&&s.t<s.n))return null;
+  const na=s.n>4?6:4,home=na*AP-1+5;
+  for(const p of s.pl){if(!Array.isArray(p.pcs)||p.pcs.length!==4||!p.pcs.every(r=>Number.isInteger(r)&&r>=-1&&r<=home)||!(p.c>=0&&p.c<6)||!(p.a>=0&&p.a<na))return null}
+  return s}catch(e){return null}}
+function resumeGame(){
+ const sv=loadSave();if(!sv)return;TK++;setGeo(sv.n);
+ L={n:sv.n,pl:sv.pl.map(p=>({a:p.a,n:String(p.n||'Pemain').slice(0,12),c:p.c,bot:!!p.bot,tok:Number.isInteger(p.tok)?p.tok:-1,tp:['p','n','b'].includes(p.tp)?p.tp:'b',pcs:p.pcs.slice(),done:p.done?1:0,rank:p.rank|0})),
+  t:sv.t,d:0,sixes:0,ph:'roll',busy:0,moves:null,order:[],log:[],over:0};
+ L.order=(sv.order||[]).map(i=>L.pl[i]).filter(Boolean);
+ mountBoard();say('Permainan dilanjutkan.');turn(false)}
 
 function say(t){if(!L)return;L.log.push(esc(t));const lg=$('lud-lg');if(lg)lg.innerHTML=L.log.slice(-4).reverse().map(x=>'<div>'+x+'</div>').join('')}
 const cur=()=>L.pl[L.t];
@@ -267,7 +288,7 @@ function mark(mv){
  p.pcs.forEach((r,i)=>{if(froms.has(r)){const e=$('lp'+L.t+'_'+i);if(e)e.classList.add('mv')}})}
 
 function turn(bonus){
- if(!L)return;L.ph='roll';L.busy=0;L.moves=null;mark(null);ui();
+ if(!L)return;L.ph='roll';L.busy=0;L.moves=null;mark(null);ui();saveGame();
  if(cur().bot){const t=TK;setTimeout(()=>{if(t===TK&&L&&L.ph==='roll'&&!L.busy)doRoll()},bonus?650:900)}}
 function nextTurn(){
  L.sixes=0;let g=0;do{L.t=(L.t+1)%L.pl.length;g++}while(cur().done&&g<20);turn(false)}
@@ -308,7 +329,7 @@ async function doMove(m){
  if(bonus){say('🎲 '+p.n+' dapat lemparan bonus!');turn(true)}else nextTurn()}
 
 async function endGame(){
- L.over=1;L.ph='over';mark(null);ui();S_('win');try{typeof celebrate==='function'&&celebrate()}catch(e){}
+ L.over=1;L.ph='over';clearSave();mark(null);ui();S_('win');try{typeof celebrate==='function'&&celebrate()}catch(e){}
  const med=['🥇','🥈','🥉'];
  const a=await dlg('<h3>🏆 Permainan Selesai!</h3>'+L.order.map((q,i)=>'<div class="lud-rk" style="border-left-color:'+COL[q.c].c+'"><span>'+(med[i]||(i+1)+'.')+'</span><b>'+esc(q.n)+'</b></div>').join(''),['🔁 Main Lagi','Menu Utama']);
  try{typeof celebrateStop==='function'&&celebrateStop()}catch(e){}
@@ -342,14 +363,15 @@ function onClick(e){
  else if(a==='col'){const k=+t.dataset.k,u=new Set(CFG.pl.slice(0,CFG.n).map((p,j)=>j===k?-1:p.c));let c=CFG.pl[k].c;do{c=(c+1)%6}while(u.has(c));CFG.pl[k].c=c;saveCfg();setupUI()}
  else if(a==='bot'){CFG.pl[+t.dataset.k].bot=!CFG.pl[+t.dataset.k].bot;saveCfg();setupUI()}
  else if(a==='tok')pickToken(+t.dataset.k);
- else if(a==='go')startGame();
+ else if(a==='resume')resumeGame();
+ else if(a==='go'){if(loadSave())dlg('<h3>Mulai baru?</h3><p>Permainan yang tersimpan akan dihapus.</p>',['Batal','Ya, Mulai Baru']).then(x=>{if(x===1){clearSave();startGame()}});else startGame()}
  else if(a==='exit')closeLudo();
  else if(a==='help')help();
  else if(a==='roll'){if(L&&!cur().bot)doRoll()}
  else if(a==='mv'){if(L&&L.ph==='move'&&!L.busy&&!cur().bot)pickPiece(+t.dataset.i)}
  else if(a==='menu'){
   if(!L||L.over){openSetup();return}
-  dlg('<h3>🏠 Keluar?</h3><p>Permainan Ludo yang sedang berjalan akan hilang.</p>',['Lanjut Main','Ya, ke Menu']).then(x=>{if(x===1)openSetup()})}}
+  dlg('<h3>🏠 Keluar?</h3><p>Permainan tersimpan otomatis. Kamu bisa melanjutkannya lewat tombol Lanjutkan di menu Ludo.</p>',['Lanjut Main','Ya, ke Menu']).then(x=>{if(x===1)openSetup()})}}
 
 function pickPiece(i){
  const p=cur(),from=p.pcs[i],m=L.moves&&L.moves.find(x=>x.from===from);if(m)doMove(m)}
