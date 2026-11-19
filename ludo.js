@@ -1,4 +1,4 @@
-/* ===== ALLWAPOLY LUDO v1 =====
+/* ===== ALLWAPOLY LUDO v2 (layar penuh, dadu per pemain) =====
    Mode mandiri (overlay) untuk 2-6 pemain, offline / lawan bot, di satu perangkat.
    Tidak memakai state Monopoly (S), hanya meminjam efek suara (sfx), celebrate() bila ada.
    Pasang: <link rel="stylesheet" href="ludo.css"> dan <script src="ludo.js"></script> di index.html. */
@@ -44,7 +44,12 @@ function yardXY(a,i){const f=th(a)+180/NA;
  const q=[[5.2,0],[6.9,-1.35],[6.9,0],[6.9,1.35]][i],p=polar(q[0]*U,f),r=rad(f);return[p[0]-q[1]*U*Math.sin(r),p[1]+q[1]*U*Math.cos(r)]}
 const cellOf=(p,r)=>(AP*p.a+8+r)%RING;
 const isSafe=k=>k%AP===8||k%AP===3;
-const face=n=>[1,2,3,4,5,6,7,8,9].map(j=>'<i'+(PT[n]&&PT[n].includes(j)?' class="pp"':'')+'></i>').join('');
+const DSZ=()=>2.05*U;
+let VB='0 0 1000 1000';
+/* mata dadu (digambar di SVG); n=0 -> tanda tanya */
+const pips=(n,s)=>!n?'<text y="3" font-size="'+(s*.6).toFixed(0)+'" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#8a7a62">?</text>':
+ (PT[n]||[]).map(j=>'<circle cx="'+((((j-1)%3)-1)*s*.27).toFixed(1)+'" cy="'+((Math.floor((j-1)/3)-1)*s*.27).toFixed(1)+'" r="'+(s*.075).toFixed(1)+'" fill="#222"/>').join('');
+const hop=el=>{if(!el)return;el.classList.remove('hop');void el.getBoundingClientRect();el.classList.add('hop')};
 
 /* ---------- state ---------- */
 let L=null,TK=0,CFG=null,root=null;
@@ -68,13 +73,11 @@ function build(){
  if(root)return;
  root=document.createElement('div');root.id='lud';root.hidden=true;
  root.innerHTML=
- '<div class="lud-hd"><button data-l="menu">🏠 Menu</button><div class="lud-ti">LUDO</div><button data-l="help">❔</button></div>'+
- '<div class="lud-body"><div class="lud-bw"><svg id="lud-svg" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg"></svg></div>'+
- '<div class="lud-side"><div class="lud-ban" id="lud-ban"></div>'+
- '<div class="lud-ctl"><div class="lud-dice dim" id="lud-dice"></div><button class="lud-roll" id="lud-roll" data-l="roll">🎲 Lempar</button></div>'+
- '<div class="lud-mv" id="lud-mv"></div><div class="lud-pl" id="lud-pl"></div><div class="lud-lg" id="lud-lg"></div></div></div>'+
- '<div class="lud-st" id="lud-st" hidden></div><div class="lud-dl" id="lud-dl" hidden></div>';
+ '<div class="lud-bw"><svg id="lud-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg></div>'+
+ '<button class="lud-menu" data-l="menu" aria-label="Menu">🏠</button>'+
+ '<div class="lud-st" id="lud-st" hidden></div>';
  document.body.appendChild(root);
+ const dl=document.createElement('div');dl.id='lud-dl';dl.className='lud-dl';dl.hidden=true;document.body.appendChild(dl);
  root.addEventListener('click',onClick);
  root.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.k!==undefined&&t.tagName==='INPUT'){CFG.pl[+t.dataset.k].name=t.value;saveCfg()}});
 }
@@ -88,7 +91,7 @@ function dlg(html,btns){
 /* ---------- menu setup ---------- */
 function openSetup(){
  build();CFG=CFG||loadCfg();TK++;L=null;try{typeof celebrateStop==='function'&&celebrateStop()}catch(e){}
- root.hidden=false;$('lud-st').hidden=false;document.body.style.overflow='hidden';setupUI()}
+ root.hidden=false;$('lud-st').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('lud-on');setupUI()}
 function setupUI(){
  const n=CFG.n;
  $('lud-st').innerHTML='<div class="lud-card"><h3>🎲 Ludo</h3><p>Keluarkan 4 bidakmu dari markas dengan angka 6, lalu antar semuanya ke Home!</p>'+
@@ -101,15 +104,17 @@ function setupUI(){
 /* ---------- papan SVG (petak-petak, gaya Ludo klasik) ---------- */
 function boardSvg(pl){
  const by={};pl.forEach(p=>by[p.a]=COL[p.c]);
- const on=a=>!!by[a],cc=a=>on(a)?by[a].c:'#d9cfb4',cl=a=>on(a)?by[a].l:'#f1ead8';
+ const on=a=>!!by[a],cc=a=>on(a)?by[a].c:'#d9cfb4',cl=a=>on(a)?by[a].l:'#f1ead8',gcol=a=>on(a)&&by[a]===COL[2]?'#ff5a00':'#fff04d';
  const P=arr=>arr.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
  const sq=(q,rot,fill)=>'<rect x="'+(-U/2)+'" y="'+(-U/2)+'" width="'+U+'" height="'+U+'" rx="3" transform="translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+') rotate('+rot+')" fill="'+fill+'" stroke="'+BROWN+'" stroke-width="2.4"/>';
  const star=(x,y,R)=>{const p=[];for(let i=0;i<10;i++){const r=i%2?R*.45:R,a=rad(-90+i*36);p.push([x+r*Math.cos(a),y+r*Math.sin(a)])}
   return '<polygon points="'+P(p)+'" fill="#ffe27a" stroke="'+BROWN+'" stroke-width="2" stroke-linejoin="round"/>'};
  let s='';
+ const ext=[];const dice=[];
  /* alas papan */
- if(NA===4){const w=15*U,x=CX-w/2;s+='<rect x="'+x+'" y="'+x+'" width="'+w+'" height="'+w+'" rx="14" fill="#fff6dc" stroke="'+BROWN+'" stroke-width="14"/>'}
+ if(NA===4){const w=15*U,x=CX-w/2;ext.push([x-7,x-7],[x+w+7,x+w+7]);s+='<rect x="'+x+'" y="'+x+'" width="'+w+'" height="'+w+'" rx="14" fill="#fff6dc" stroke="'+BROWN+'" stroke-width="14"/>'}
  else{const o=[];for(let a=0;a<NA;a++)o.push(armPt(a,D+6*U,-1.5*U),armPt(a,D+6*U,1.5*U));
+  o.forEach(q=>ext.push([q[0]-7,q[1]-7],[q[0]+7,q[1]+7]));
   s+='<polygon points="'+P(o)+'" fill="#fff6dc" stroke="'+BROWN+'" stroke-width="14" stroke-linejoin="round"/>'}
  /* markas */
  for(let a=0;a<NA;a++){
@@ -117,10 +122,14 @@ function boardSvg(pl){
   let g='<g class="yd" '+(pi>=0?'id="yd'+pi+'"':'')+'>';
   if(NA===4){const y=polar(4.5*U*Math.SQRT2,f);
    g+='<rect x="'+(y[0]-3*U)+'" y="'+(y[1]-3*U)+'" width="'+6*U+'" height="'+6*U+'" rx="6" fill="'+cc(a)+'" stroke="'+BROWN+'" stroke-width="3"/>'+
-   '<rect x="'+(y[0]-2*U)+'" y="'+(y[1]-2*U)+'" width="'+4*U+'" height="'+4*U+'" rx="12" fill="#fff" stroke="'+BROWN+'" stroke-width="2.4"/>'}
+   '<rect x="'+(y[0]-2*U)+'" y="'+(y[1]-2*U)+'" width="'+4*U+'" height="'+4*U+'" rx="12" fill="#fff" stroke="'+BROWN+'" stroke-width="2.4"/>'+
+   '<rect class="gl" style="stroke:'+gcol(a)+'" x="'+(y[0]-3*U)+'" y="'+(y[1]-3*U)+'" width="'+6*U+'" height="'+6*U+'" rx="6"/>';
+   if(pi>=0){const sy=Math.sin(rad(f))<0?-1:1;dice.push([pi,y[0],y[1]+sy*(3*U+DSZ()/2+18)])}}
   else{const T=[armPt(a,D,1.5*U),armPt(a,D+6*U,1.5*U),armPt(a+1,D+6*U,-1.5*U)],ce=[(T[0][0]+T[1][0]+T[2][0])/3,(T[0][1]+T[1][1]+T[2][1])/3];
    g+='<polygon points="'+P(T)+'" fill="'+cc(a)+'" stroke="'+BROWN+'" stroke-width="3" stroke-linejoin="round"/>'+
-   '<polygon points="'+P(T.map(q=>[ce[0]+(q[0]-ce[0])*.8,ce[1]+(q[1]-ce[1])*.8]))+'" fill="#fff" stroke="'+BROWN+'" stroke-width="2.4" stroke-linejoin="round"/>'}
+   '<polygon points="'+P(T.map(q=>[ce[0]+(q[0]-ce[0])*.8,ce[1]+(q[1]-ce[1])*.8]))+'" fill="#fff" stroke="'+BROWN+'" stroke-width="2.4" stroke-linejoin="round"/>'+
+   '<polygon class="gl" style="stroke:'+gcol(a)+'" points="'+P(T)+'" stroke-linejoin="round"/>';
+   if(pi>=0){const mx=(T[1][0]+T[2][0])/2,my=(T[1][1]+T[2][1])/2,dx=Math.cos(rad(f)),dy=Math.sin(rad(f)),r=DSZ()/2+22;dice.push([pi,mx+dx*r,my+dy*r])}}
   if(on(a))for(let i=0;i<4;i++){const q=yardXY(a,i);g+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+(.44*U).toFixed(1)+'" fill="'+cl(a)+'" stroke="'+by[a].c+'" stroke-width="3" stroke-dasharray="7 5"/>'}
   s+=g+'</g>'}
  /* lengan: 3 lajur x 6 petak */
@@ -136,6 +145,21 @@ function boardSvg(pl){
  /* pusat: segitiga Home tiap warna */
  for(let a=0;a<NA;a++)s+='<polygon points="'+P([[CX,CY],armPt(a,D,-1.5*U),armPt(a,D,1.5*U)])+'" fill="'+cc(a)+'" stroke="'+BROWN+'" stroke-width="2.4" stroke-linejoin="round"/>';
  s+='<circle cx="500" cy="500" r="'+(.5*U).toFixed(1)+'" fill="#fff6dc" stroke="'+BROWN+'" stroke-width="3"/><text x="500" y="502" font-size="'+(.6*U).toFixed(0)+'" text-anchor="middle" dominant-baseline="central">🏠</text>';
+ /* dadu tiap pemain, di samping markasnya */
+ const ds=DSZ(),h=ds/2;
+ dice.forEach(([pi,x,y])=>{const col=COL[pl[pi].c];ext.push([x-h-12,y-h-12],[x+h+12,y+h+12]);
+  s+='<g class="dc dn" id="dc'+pi+'" data-pi="'+pi+'" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')">'+
+   '<rect class="gl" style="stroke:'+(pl[pi].c===2?'#ff5a00':'#fff04d')+'" x="'+(-h-7)+'" y="'+(-h-7)+'" width="'+(ds+14)+'" height="'+(ds+14)+'" rx="'+(ds*.26).toFixed(1)+'"/>'+
+   '<g class="db"><rect x="'+-h+'" y="'+-h+'" width="'+ds+'" height="'+ds+'" rx="'+(ds*.2).toFixed(1)+'" fill="'+col.c+'" stroke="'+BROWN+'" stroke-width="4"/>'+
+   '<rect x="'+(-h+7)+'" y="'+(-h+7)+'" width="'+(ds-14)+'" height="'+(ds-14)+'" rx="'+(ds*.14).toFixed(1)+'" fill="#fff" stroke="'+BROWN+'" stroke-opacity=".5" stroke-width="2"/>'+
+   '<g class="pp">'+pips(0,ds)+'</g></g>'+
+   '<rect x="'+(-h-10)+'" y="'+(-h-10)+'" width="'+(ds+20)+'" height="'+(ds+20)+'" fill="transparent"/></g>';
+  /* nama pemain kecil di dekat dadu (di atas bila dadu di sisi atas papan, selain itu di bawah) */
+  const fs=.42*U,nm=(pl[pi].bot?'🤖 ':'')+(pl[pi].n.length>11?pl[pi].n.slice(0,10)+'…':pl[pi].n),up=y<CY-5,ty=up?y-h-20:y+h+20+fs*.75,w=nm.length*fs*.3+8;
+  ext.push([x-w,ty-fs-4],[x+w,ty+8]);
+  s+='<text class="nm" id="nm'+pi+'" x="'+x.toFixed(1)+'" y="'+ty.toFixed(1)+'" style="font-size:'+fs.toFixed(1)+'px">'+esc(nm)+'</text>'});
+ {let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ext.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])});
+  const m=10;VB=[x0-m,y0-m,x1-x0+2*m,y1-y0+2*m].map(v=>v.toFixed(1)).join(' ')}
  s+='<g id="lud-pcs"></g>';return s}
 
 /* bidak berbentuk pin (seperti Ludo klasik): alas warna + pin putih + bola warna bernomor */
@@ -193,34 +217,20 @@ function startGame(){
  L={pl:cf.map((p,k)=>{return{a:ARM[CFG.n][k],n:p.name.trim()||(p.bot?'Bot '+(cf.slice(0,k+1).filter(x=>x.bot).length):'Pemain '+(k+1)),c:p.c,bot:p.bot,pcs:[-1,-1,-1,-1],done:0,rank:0}}),
     t:0,d:0,sixes:0,ph:'roll',busy:0,moves:null,order:[],log:[],over:0};
  $('lud-st').hidden=true;
- const svg=$('lud-svg');svg.innerHTML=boardSvg(L.pl);
+ const svg=$('lud-svg');svg.innerHTML=boardSvg(L.pl);svg.setAttribute('viewBox',VB);svg.style.setProperty('--hp',(.62*U).toFixed(1)+'px');
  $('lud-pcs').innerHTML=L.pl.map((p,pi)=>p.pcs.map((_,i)=>pieceSvg(pi,i,COL[p.c])).join('')).join('');
  place();requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#lud .lp').forEach(e=>e.classList.remove('nt'))));
- $('lud-dice').innerHTML=face(1);say('Selamat bermain Ludo! Keluarkan bidak dengan angka 6.');
+ say('Selamat bermain Ludo!');
  turn(false)}
 
 function say(t){if(!L)return;L.log.push(esc(t));const lg=$('lud-lg');if(lg)lg.innerHTML=L.log.slice(-4).reverse().map(x=>'<div>'+x+'</div>').join('')}
 const cur=()=>L.pl[L.t];
 
-function desc(m){
- const p=cur();
- if(m.to===HOME)return '🏠 Masuk Home';
- if(m.from===-1)return '🚀 Keluar markas';
- if(capAt(p,m.to))return '⚔️ Makan lawan!';
- if(m.to>=RL)return '🛤️ Jalur Home';
- if(isSafe(cellOf(p,m.to)))return '⭐ Petak aman';
- return '▶ Maju '+L.d}
-
 function ui(){
- if(!L)return;const p=cur(),c=COL[p.c],human=!p.bot,canRoll=L.ph==='roll'&&!L.busy&&human&&!L.over;
- $('lud-ban').innerHTML='<i style="--c:'+c.c+'"></i><span>'+(p.bot?'🤖 ':'')+esc(p.n)+'</span><small>'+(L.ph==='move'?'Pilih bidak':L.ph==='roll'&&human?'Giliranmu':'…')+'</small>';
- const r=$('lud-roll');r.disabled=!canRoll;r.classList.toggle('pulse',canRoll);r.textContent=p.bot?'🤖 Bot bermain…':(L.sixes>0&&canRoll?'🎲 Lempar Lagi':'🎲 Lempar');
- $('lud-dice').classList.toggle('dim',!L.d||L.ph==='roll');
- $('lud-mv').innerHTML=(L.ph==='move'&&human&&L.moves&&!L.busy)?L.moves.map(m=>'<button class="lud-chip" style="--c:'+c.c+';--c2:'+c.c2+'" data-l="mv" data-i="'+m.i+'">Bidak '+(m.i+1)+'<br><small>'+desc(m)+'</small></button>').join(''):'';
- document.querySelectorAll('#lud .yd.on').forEach(e=>e.classList.remove('on'));
- {const y=$('yd'+L.t);if(y&&!p.done&&!L.over)y.classList.add('on')}
- $('lud-pl').innerHTML=L.pl.map((q,k)=>{const h=q.pcs.filter(x=>x===HOME).length;
-  return '<div class="lud-p'+(k===L.t&&!q.done?' on':'')+(q.done?' dn':'')+'" style="border-left-color:'+COL[q.c].c+';--c:'+COL[q.c].c+'"><b>'+(q.bot?'🤖 ':'')+esc(q.n)+(q.done?' 🏆#'+q.rank:'')+'</b><div class="lud-pp">'+[0,1,2,3].map(i=>'<i class="'+(i<h?'h':'')+'"></i>').join('')+'<small>'+h+'/4 Home</small></div></div>'}).join('')}
+ if(!L)return;const p=cur(),canRoll=L.ph==='roll'&&!L.busy&&!p.bot&&!L.over;
+ L.pl.forEach((q,k)=>{const on=k===L.t&&!q.done&&!L.over,dc=$('dc'+k),y=$('yd'+k);
+  if(dc){dc.classList.toggle('on',on);dc.classList.toggle('dn',!on);dc.classList.toggle('can',on&&canRoll)}
+  if(y)y.classList.toggle('on',on);const nm=$('nm'+k);if(nm)nm.classList.toggle('on',on)})}
 
 function mark(mv){
  document.querySelectorAll('#lud .lp.mv').forEach(e=>e.classList.remove('mv'));
@@ -235,11 +245,11 @@ function nextTurn(){
 
 async function doRoll(){
  if(!L||L.ph!=='roll'||L.busy||L.over)return;
- L.busy=1;L.ph='rolling';const p=cur(),dv=$('lud-dice');ui();S_('dice');
- dv.classList.remove('dim');dv.classList.add('spin');
- for(let k=0;k<7;k++){dv.innerHTML=face(1+Math.floor(Math.random()*6));if(!await sl(90))return}
- dv.classList.remove('spin');
- const d=1+Math.floor(Math.random()*6);L.d=d;dv.innerHTML=face(d);S_('land');
+ L.busy=1;L.ph='rolling';const p=cur(),dc=$('dc'+L.t),pp=dc&&dc.querySelector('.pp'),ds=DSZ();ui();S_('dice');
+ if(dc)dc.classList.add('spin');
+ for(let k=0;k<8;k++){if(pp)pp.innerHTML=pips(1+Math.floor(Math.random()*6),ds);if(!await sl(90))return}
+ if(dc)dc.classList.remove('spin');
+ const d=1+Math.floor(Math.random()*6);L.d=d;if(pp)pp.innerHTML=pips(d,ds);S_('land');
  say(p.n+' melempar angka '+d+(d===6?' 🎉':''));
  if(d===6){L.sixes++;if(L.sixes>=3){say('Tiga angka 6 beruntun! Giliran '+p.n+' hangus.');S_('tax');if(!await sl(1200))return;nextTurn();return}}else L.sixes=0;
  const mv=movesOf(p,d);
@@ -253,12 +263,12 @@ async function doMove(m){
  if(!L||L.over)return;const p=cur(),pi=L.t;L.busy=1;L.ph='anim';L.moves=null;mark(null);ui();
  const el=$('lp'+pi+'_'+m.i);if(el)el.parentNode.appendChild(el);
  let cap=0,home=0;
- if(m.from===-1){p.pcs[m.i]=0;place();S_('land');if(!await sl(380))return;say(p.n+' mengeluarkan bidak '+(m.i+1))}
- else{for(let s=0;s<L.d;s++){p.pcs[m.i]++;place();S_('step');if(!await sl(210))return}}
+ if(m.from===-1){p.pcs[m.i]=0;place();hop(el);S_('land');if(!await sl(380))return;say(p.n+' mengeluarkan bidak '+(m.i+1))}
+ else{for(let s=0;s<L.d;s++){p.pcs[m.i]++;place();hop(el);S_('step');if(!await sl(230))return}}
  const r=p.pcs[m.i];
- if(r===HOME){home=1;S_('coin');say('🏠 '+p.n+' memasukkan bidak '+(m.i+1)+' ke Home!')}
+ if(r===HOME){home=1;hop(el);S_('coin');say('🏠 '+p.n+' memasukkan bidak '+(m.i+1)+' ke Home!')}
  else if(r<RL){const k=cellOf(p,r);
-  if(!isSafe(k))L.pl.forEach(q=>{if(q===p)return;q.pcs.forEach((x,j)=>{if(x>=0&&x<RL&&cellOf(q,x)===k){q.pcs[j]=-1;cap++}})});
+  if(!isSafe(k))L.pl.forEach((q,qi)=>{if(q===p)return;q.pcs.forEach((x,j)=>{if(x>=0&&x<RL&&cellOf(q,x)===k){q.pcs[j]=-1;cap++;const ce=$('lp'+qi+'_'+j);if(ce){ce.classList.remove('hit');void ce.getBoundingClientRect();ce.classList.add('hit')}}})});
   if(cap){S_('takeover');say('⚔️ '+p.n+' memakan '+cap+' bidak lawan! Kembali ke markas.')}}
  place();
  if(cap&&!await sl(450))return;
@@ -277,7 +287,7 @@ async function endGame(){
 
 function closeLudo(){
  TK++;L=null;try{typeof celebrateStop==='function'&&celebrateStop()}catch(e){}
- if(root)root.hidden=true;document.body.style.overflow='';
+ if(root)root.hidden=true;document.body.style.overflow='';document.body.classList.remove('lud-on');{const d=$('lud-dl');if(d){d.hidden=true;d.onclick=null}}
  try{window.gmUI&&window.gmUI()}catch(e){}}
 
 function help(){
@@ -290,10 +300,12 @@ function help(){
  '<li>Mendarat di petak lawan (bukan aman) = bidak lawan <b>dimakan</b> dan kembali ke markas. Kamu dapat lemparan bonus.</li>'+
  '<li>Masuk Home butuh angka <b>pas</b>. Bidak masuk Home juga memberi lemparan bonus.</li>'+
  '<li>Yang memasukkan 4 bidak lebih dulu juara 1. Permainan lanjut sampai tinggal satu pemain.</li>'+
- '<li>Hanya satu pilihan jalan? Bidak otomatis jalan. Ketuk langsung bidak yang melompat-lompat, atau tombol di bawah dadu.</li></ol>',['Tutup'])}
+ '<li>Giliranmu: markas dan dadu warnamu menyala. <b>Ketuk dadu</b> untuk melempar, lalu <b>ketuk bidak</b> yang melompat-lompat untuk menjalankannya. Hanya satu pilihan? Bidak jalan sendiri.</li></ol>',['Tutup'])}
 
 /* ---------- event ---------- */
 function onClick(e){
+ const dc=e.target.closest&&e.target.closest('.dc.can');
+ if(dc&&L&&+dc.dataset.pi===L.t&&!cur().bot){doRoll();return}
  const lp=e.target.closest&&e.target.closest('.lp.mv');
  if(lp&&L&&L.ph==='move'&&!L.busy&&!cur().bot){pickPiece(+lp.dataset.i);return}
  const t=e.target.closest('[data-l]');if(!t)return;const a=t.dataset.l;
