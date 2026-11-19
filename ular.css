@@ -13,7 +13,8 @@
 .utn b{font-size:28px}
 #ut .utn button{width:46px;height:46px;border-radius:50%;padding:0;font-size:26px;line-height:1}
 .utrow{display:flex;align-items:center;gap:6px;margin:0 0 7px}
-.utrow i{flex:none;width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #3b2314;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px}
+.utrow i{flex:none;overflow:hidden;cursor:pointer;padding:0;width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #3b2314;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px}
+.utrow i .tki,.utph i .tki{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
 .utrow input,.utrow select{min-width:0;font:600 14px 'Fredoka',system-ui,sans-serif;color:#3b2314;background:#fffdf5;border:3px solid #3b2314;border-radius:12px;padding:7px 8px}
 .utrow input{flex:1 1 90px}
 .utrow select{flex:1 1 110px;max-width:150px}
@@ -33,16 +34,21 @@
 .ut1 s{position:absolute;left:3px;top:1px;text-decoration:none;font-size:.78em;font-weight:700;color:#3b2314aa}
 .ut1 em{position:absolute;left:0;right:0;top:50%;transform:translateY(-45%);text-align:center;font-style:normal;font-size:1.9em;line-height:1;filter:drop-shadow(0 1px 0 #fff8)}
 .ut1 u{position:absolute;left:0;right:0;bottom:1px;text-align:center;text-decoration:none;font-size:.62em;color:#7a5230;white-space:nowrap}
+.ut1.art em{font-size:1.75em;opacity:.93}
 .ut1.lad{box-shadow:inset 0 0 0 2px #2f9e44}
 .ut1.snk{box-shadow:inset 0 0 0 2px #e03131}
 .utsv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.utsv .utem{text-anchor:middle;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;pointer-events:none}
+.utsv .fx{animation:utfl 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes utfl{50%{transform:scale(1.2)}}
 .utsv .rl{stroke:#8a5a2b;stroke-width:.9;stroke-linecap:round}
 .utsv .rg{stroke:#b9803f;stroke-width:.7;stroke-linecap:round}
 .utsv .sko{fill:none;stroke:#2a1608;stroke-width:2.6;stroke-linecap:round;opacity:.85}
 .utsv .ski{fill:none;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:2.2 .7}
 .utsv .skh{stroke:#2a1608;stroke-width:.5}
 #utk{position:absolute;inset:0;pointer-events:none}
-.utt{position:absolute;width:calc(var(--w)*.05);height:calc(var(--w)*.05);transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #3b2314,0 3px 0 2px #3b2314;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*.03);transition:left .28s ease-in-out,top .28s ease-in-out;z-index:2}
+.utt{position:absolute;overflow:hidden;width:calc(var(--w)*.058);height:calc(var(--w)*.058);transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #3b2314,0 3px 0 2px #3b2314;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*.03);transition:left .28s ease-in-out,top .28s ease-in-out;z-index:2}
+.utt .tki{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none}
 .utt.on{animation:utbob .8s ease-in-out infinite;z-index:3}
 @keyframes utbob{50%{margin-top:-1.2%;filter:brightness(1.2)}}
 /* panel samping */
@@ -50,12 +56,13 @@
 .utpl{background:linear-gradient(#fff6dc,#f9e2b0);border:3px solid #3b2314;border-left-width:9px;border-radius:12px;box-shadow:0 3px 0 #3b2314;padding:5px 9px;font-size:12.5px}
 .utpl.on{box-shadow:0 0 0 3px #ffd43b,0 4px 0 3px #3b2314,0 0 18px #ffd43baa}
 .utph{display:flex;justify-content:space-between;gap:6px;font-size:14px}
-.utph i{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;font-style:normal;font-size:13px;border:2px solid #fff;box-shadow:0 0 0 1px #3b2314;vertical-align:middle}
+.utph i{overflow:hidden;display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;font-style:normal;font-size:13px;border:2px solid #fff;box-shadow:0 0 0 1px #3b2314;vertical-align:middle}
 .utps{color:#7a5230;font-size:11.5px;margin-top:2px}
 #utx{background:#fff6dcf2;border:3px solid #3b2314;border-radius:14px;box-shadow:0 3px 0 #3b2314;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .utdie{font-size:64px;line-height:1;color:#3b2314}
 .utdie.roll{animation:utspin .35s linear infinite}
 @keyframes utspin{to{transform:rotate(360deg)}}
+.utwho .tki{width:1.25em;height:1.25em}
 .utwho{font:400 17px 'Lilita One','Fredoka',system-ui,sans-serif}
 #ut .utroll{width:100%;font:400 20px 'Lilita One','Fredoka',system-ui,sans-serif;padding:10px}
 #ut .utskill{width:100%;line-height:1.1;background:linear-gradient(#b57cff,#7a3de0 55%,#4b1fa8)}
@@ -91,4 +98,4 @@
 .utside{flex:1;min-width:300px;max-height:var(--w);overflow-y:auto}
 .utbw{margin-left:22px}
 }
-@media(prefers-reduced-motion:reduce){.utt.on,.utdie.roll,#ut .utskill.rd{animation:none}}
+@media(prefers-reduced-motion:reduce){.utsv .fx,.utt.on,.utdie.roll,#ut .utskill.rd{animation:none}}
