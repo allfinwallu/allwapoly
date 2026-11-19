@@ -103,4 +103,12 @@ body.lud-on #fw{z-index:67!important}
 .lud-mode i{font-style:normal;font-size:34px;line-height:1;flex:none}
 .lud-mode b{display:block;font:400 21px 'Lilita One','Fredoka',system-ui,sans-serif}
 .lud-mode small{display:block;margin-top:2px;font-size:12.5px;font-weight:600;line-height:1.25;opacity:.95;text-shadow:none}
+.lud-card{max-width:330px;padding:12px;border-width:4px;border-radius:22px}
+.lud-card h3{font-size:19px;padding:3px 16px;margin-bottom:8px}
+.lud-card p{font-size:13px;margin-bottom:8px}
+.lud-logo{max-height:96px;margin-bottom:6px}.lud-logo.sm{max-height:60px;margin-bottom:4px}
+.lud-modes{gap:8px;margin-bottom:8px}
+.lud-card button.lud-mode{padding:8px 11px;gap:10px;border-radius:15px}
+.lud-mode i{font-size:26px}.lud-mode b{font-size:18px}.lud-mode small{font-size:11px}
+.lud-card .lud-btn{margin-top:6px;padding:7px 14px;font-size:14px}
 @media(prefers-reduced-motion:reduce){.lp .bd,.dc .db,.gl,.lp .ring{animation:none!important;transition:none}.lp{transition:none}.gl{stroke-width:9}}

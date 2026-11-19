@@ -123,3 +123,19 @@
 .utfc{position:absolute;inset:0;background:linear-gradient(135deg,#fff,#d8d8d8);border-radius:16%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%;box-shadow:inset 0 0 6px #0004;border:2px solid #3b2314}
 .utfc i{border-radius:50%;margin:12%}.utfc i.pp{background:#222}
 .utsl{position:absolute;left:1%;top:109%;transform:translateY(-50%);font:400 12px 'Lilita One','Fredoka',system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #3b2314,0 0 6px #000;letter-spacing:.08em;pointer-events:none}
+
+/* v4: layar awal Offline / Online + logo, ukuran diperkecil */
+.utcard{width:min(100%,330px);padding:12px;border-width:4px;border-radius:22px}
+.utcard h3{font-size:19px;padding:3px 16px;margin-bottom:6px}
+.utcard p{font-size:13px;margin-bottom:8px}
+.utlogo{display:block;margin:0 auto 6px;max-width:100%;max-height:96px;object-fit:contain}
+.utlogo.sm{max-height:60px;margin-bottom:4px}
+.utmodes{display:flex;flex-direction:column;gap:8px;margin:0 0 8px}
+#ut button.utmode{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:8px 11px;text-align:left;border-radius:15px}
+#ut button.utmode.on{background:linear-gradient(#4fb3ff,#1f6feb 55%,#0b3d91)}
+.utmode i{font-style:normal;font-size:26px;line-height:1;flex:none}
+.utmode b{display:block;font:400 18px 'Lilita One','Fredoka',system-ui,sans-serif}
+.utmode small{display:block;margin-top:2px;font-size:11px;font-weight:600;line-height:1.25;opacity:.95;text-shadow:none}
+#ut .uts2{margin-top:6px;padding:7px 14px;font-size:14px}
+.uth span{display:flex;align-items:center;justify-content:center;min-width:0}
+.utlg{display:block;max-height:34px;max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #000a)}

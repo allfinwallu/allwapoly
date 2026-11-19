@@ -1199,6 +1199,23 @@ addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)})();
 .mpm b{display:block;font:400 21px 'Lilita One','Fredoka',system-ui,sans-serif}
 .mpm small{display:block;margin-top:2px;font-size:12.5px;font-weight:600;line-height:1.25;opacity:.95;text-shadow:none}
 #setup .mphc button.mpb{display:block;width:100%;margin:0;padding:10px;font-size:16px;background:linear-gradient(#b07a45,#7a5230)}
+/* ---- tampilan ringkas (v2): logo stiker tanpa kartu, layar awal diperkecil ---- */
+#mgrid{gap:0;align-items:center}
+#setup button.gcard{display:block;width:auto;max-width:78%;margin:2px auto;padding:0;background:none!important;border:0!important;box-shadow:none!important;text-shadow:none;border-radius:0;transition:transform .12s}
+#setup button.gcard:active{transform:scale(.95)!important;box-shadow:none!important}
+#setup button.gcard img{display:block;margin:0 auto;width:auto;max-width:100%;max-height:74px;object-fit:contain;filter:drop-shadow(0 3px 3px #000b)}
+.mplate{margin:0 auto 8px;padding:0;border:0;background:none;box-shadow:none}
+.mplate img{max-height:84px;filter:drop-shadow(0 3px 3px #000b)}
+#offp h2{font-size:22px;margin:2px 0 8px}
+.mphc{max-width:330px;padding:12px;border-width:4px;border-radius:22px}
+.mphl{max-height:96px;margin-bottom:8px}
+.mpms{gap:8px;margin-bottom:8px}
+#setup .mphc button.mpm{padding:8px 11px;gap:10px;border-radius:15px}
+.mpm i{font-size:26px}
+.mpm b{font-size:18px}
+.mpm small{font-size:11px}
+#setup .mphc button.mpb{padding:7px;font-size:14px;border-radius:13px}
+
 </style>
 <script>
 (function(){

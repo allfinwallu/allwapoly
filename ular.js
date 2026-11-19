@@ -128,6 +128,12 @@ for(let t=2.4;t<L-1;t+=3.3){const px=x1+ux*t,py=y1+uy*t;s+=`<line x1="${px-nx}" 
 return{cells:h,svg:s}}
 
 /* ================= MENU ================= */
+/* layar awal: pilih Offline atau Online */
+function showHub(){GEN++;U=null;clearTimeout(BT);call('celebrateStop');
+ROOT.innerHTML=`<div class="utmenu"><div class="utcard"><img class="utlogo" src="logo-ulartangga.webp" alt="Ular Tangga"><p>Naik tangga lewat isu yang menguntungkan, hindari tali tambang isu yang merugikan. Sampai petak 100 duluan!</p>
+<div class="utmodes"><button type="button" class="utmode" data-ut="hoff"><i>🏠</i><span><b>Offline</b><small>2-8 pemain, 1 perangkat · boleh lawan bot</small></span></button>
+<button type="button" class="utmode on" data-ut="hon"><i>🌐</i><span><b>Online</b><small>Main bareng teman beda perangkat · buat atau gabung ruang</small></span></button></div>
+<button class="uts2" data-ut="how">❔ Cara main</button><button class="uts2" data-ut="exit">⬅ Kembali ke menu utama</button></div></div>`}
 function showMenu(){GEN++;U=null;clearTimeout(BT);call('celebrateStop');
 const own=owned();
 CFG.pl.forEach((p,k)=>{if(p.av==null)p.av=tkA(k);if(!p.cls||(!p.bot&&!own.includes(p.cls)))p.cls=k===0?defCls():'warga'});
@@ -135,9 +141,9 @@ const rows=Array.from({length:CFG.n},(_,k)=>{const p=CFG.pl[k];
 return `<div class="utrow"><i data-ut="av" data-v="${k}" title="Ganti gambar token" style="background:${COL[k]}">${TKI(k)}</i><input maxlength="12" data-k="${k}" value="${E(p.name)}" placeholder="${p.bot?'Bot':'Pemain '+(k+1)}">`+
 (p.bot?'<span class="utrn">kelas acak</span>':`<select data-c="${k}">${own.map(id=>`<option value="${id}"${p.cls===id?' selected':''}>${E(gname(id))}</option>`).join('')}</select>`)+
 `<button class="utbt${p.bot?' on':''}" data-ut="bot" data-v="${k}" title="Jadikan bot">🤖</button></div>`}).join('');
-ROOT.innerHTML=`<div class="utmenu"><div class="utcard"><h3>🐍 Ular Tangga Nusantara</h3><p>Naik tangga lewat isu yang menguntungkan, hindari tali tambang isu yang merugikan. Sampai petak 100 duluan! Ketuk gambar token untuk menggantinya.</p>
+ROOT.innerHTML=`<div class="utmenu"><div class="utcard"><img class="utlogo sm" src="logo-ulartangga.webp" alt="Ular Tangga"><h3>🏠 Offline</h3><p>Atur pemain dan bot. Ketuk gambar token untuk menggantinya.</p>
 <div class="utn"><button data-ut="n" data-v="${Math.max(2,CFG.n-1)}"${CFG.n<=2?' disabled':''}>−</button><b>${CFG.n}</b> pemain<button data-ut="n" data-v="${Math.min(8,CFG.n+1)}"${CFG.n>=8?' disabled':''}>+</button></div>
-${rows}<button class="utgo" data-ut="go">▶ Mulai Main</button><button class="uts2" data-ut="online">🌐 Main Online (beda perangkat)</button><button class="uts2" data-ut="how">❔ Cara main</button><button class="uts2" data-ut="exit">⬅ Kembali ke menu utama</button></div></div>`}
+${rows}<button class="utgo" data-ut="go">▶ Mulai Main</button><button class="uts2" data-ut="how">❔ Cara main</button><button class="uts2" data-ut="hub">← Kembali</button></div></div>`}
 function how(){return modal('<h3>❔ Cara Main</h3><div class="utl"><p>🎲 Lempar dadu dan jalan. Harus pas di petak 100; kelebihan langkah memantul mundur.</p><p>🪜 <b>Tangga</b> = isu yang menguntungkan, naik ke atas.</p><p>🪢 <b>Tali tambang</b> = isu yang merugikan (karhutla, korupsi, banjir, dll.). Kamu ditarik turun ke ujung tali.</p><p>❓ <b>Kesempatan</b> dan 💰 <b>Dana Umum</b>: ambil kartu isu nasional (maju, mundur, lewati giliran, dll.). Ketuk kotak kartu atau tombol 🃏 Kartu untuk melihat isi semua kartu.</p><p>🅿️ <b>Parkir Bebas</b>: lemparan berikutnya kamu pilih angkanya.</p><p>🎲 Lempar 6 = giliran tambahan (maks. 3×).</p><p>✨ <b>Skill</b> mengikuti kelas gacha. Pasif jalan otomatis, aktif lewat tombol Gunakan Skill sebelum melempar dadu.</p></div>',['Tutup'],null)}
 
 /* ================= MULAI GAME ================= */
@@ -149,7 +155,7 @@ const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),dk={
 U={gid:'ut'+Math.random().toString(36).slice(2,8),pl,t:0,busy:0,over:0,d:1,rolling:0,extra:0,chain:0,botAct:0,dk,di:0,log:['Selamat bermain Ular Tangga Nusantara!']};
 mountU()}
 function mountU(){const pl=U.pl,B=boardHtml();
-ROOT.innerHTML=`<div class="uth"><button data-ut="back">🏠 Menu</button><span>ULAR TANGGA NUSANTARA</span><button data-ut="cards">🃏 Kartu</button><button data-ut="info">ℹ️ Skill</button></div>
+ROOT.innerHTML=`<div class="uth"><button data-ut="back">🏠 Menu</button><span><img class="utlg" src="logo-ulartangga.webp" alt="Ular Tangga"></span><button data-ut="cards">🃏 Kartu</button><button data-ut="info">ℹ️ Skill</button></div>
 <div class="utmain"><div class="utbw"><div class="utb" id="utb">${B.cells}</div><svg class="utsv" viewBox="0 0 100 100" preserveAspectRatio="none">${B.svg}</svg><div class="utsl">🏁 START</div><div id="utk">${pl.map((p,k)=>`<div class="utt" id="utk${k}" style="background:${COL[k]}">${TKI(k)}</div>`).join('')}</div></div>
 <div class="utside"><div id="utp"></div><div id="utx"></div><div class="utleg">🪜 tangga = isu untung · 🪢 tali tambang = isu rugi · ❓ Kesempatan · 💰 Dana Umum · 🅿️ pilih angka</div><div id="utlg"></div></div></div>`;
 call('mtStop');call('bgPlay');
@@ -292,7 +298,7 @@ if(h)modal(h,['Tutup'],null)}
 function exit(){OGE++;OGQ.length=0;OGB=0;GEN++;clearTimeout(BT);U=null;call('celebrateStop');call('cancelSay');call('bgStop');if(ROOT){ROOT.remove();ROOT=null}
 const s=$('setup');if(s)s.hidden=false;call('menuMus');try{scrollTo(0,0)}catch(e){}}
 function open(){if(ROOT)return;const s=$('setup');if(s)s.hidden=true;call('mtStop');
-ROOT=document.createElement('div');ROOT.id='ut';document.body.appendChild(ROOT);showMenu()}
+ROOT=document.createElement('div');ROOT.id='ut';document.body.appendChild(ROOT);showHub()}
 
 document.addEventListener('click',e=>{
 const c=e.target.closest&&e.target.closest('.ut1');if(c&&ROOT&&ROOT.contains(c)&&U){cellInfo(+c.dataset.n);return}
@@ -304,7 +310,9 @@ else if(a==='n'){CFG.n=v;showMenu()}
 else if(a==='bot'){CFG.pl[v].bot=!CFG.pl[v].bot;if(CFG.pl.slice(0,CFG.n).every(x=>x.bot))CFG.pl[0].bot=false;showMenu()}
 else if(a==='av'){if(U)return;const cu=CFG.pl[v].av;try{avPick(cu,[],x=>{const o=CFG.pl.findIndex((q,j)=>j!==v&&q.av===x);if(o>=0)CFG.pl[o].av=cu;CFG.pl[v].av=x;showMenu()})}catch(e){}}
 else if(a==='go')startGame();
-else if(a==='online'){if(window.OGAME)OGAME.open('ut');else modal('<h3>Main Online belum siap</h3><p>File online-game.js belum dipasang.</p>',['OK'],null)}
+else if(a==='hub')showHub();
+else if(a==='hoff')showMenu();
+else if(a==='hon'||a==='online'){if(window.OGAME)OGAME.open('ut');else modal('<h3>Main Online belum siap</h3><p>File online-game.js belum dipasang.</p>',['OK'],null)}
 else if(a==='how')how();
 else if(a==='exit')exit();
 else if(a==='back'){if(!U)return;if(ONX()){if(U.over)ONX().exit();else modal('<h3>🌐 Keluar dari ruang?</h3><p>Kamu meninggalkan permainan online. Pemain lain bisa melewati giliranmu.</p>',['Ya, Keluar','Lanjut Main'],null).then(x=>{if(x===0&&ONX())ONX().exit()});return}modal('<h3>🏠 Kembali ke menu?</h3><p>Permainan ini tidak disimpan.</p>',['Ya, ke Menu Ular Tangga','Lanjut Main'],null).then(x=>{if(x===0&&U)showMenu()})}
