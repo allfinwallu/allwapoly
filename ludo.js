@@ -97,15 +97,27 @@ function dlg(html,btns){
 function openSetup(){
  build();CFG=CFG||loadCfg();TK++;L=null;try{typeof celebrateStop==='function'&&celebrateStop()}catch(e){}
  root.hidden=false;$('lud-st').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('lud-on');setupUI()}
+/* ---------- layar awal Ludo: pilih Offline atau Online ---------- */
+function openHub(){
+ build();CFG=CFG||loadCfg();TK++;L=null;try{typeof celebrateStop==='function'&&celebrateStop()}catch(e){}
+ root.hidden=false;$('lud-st').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('lud-on');hubUI()}
+function hubUI(){
+ const sv=!!loadSave();
+ $('lud-st').innerHTML='<div class="lud-card"><div class="lud-hero">🎲</div><h3>Ludo</h3><p>Keluarkan 4 bidakmu dari markas dengan angka 6, lalu antar semuanya ke Home!</p>'+
+ '<div class="lud-modes">'+
+ '<button type="button" class="lud-mode" data-l="hoff"><i>🏠</i><span><b>Ludo Offline</b><small>'+(sv?'Ada permainan tersimpan · bisa dilanjutkan':'2-6 pemain, 1 perangkat · boleh lawan bot')+'</small></span></button>'+
+ '<button type="button" class="lud-mode on" data-l="hon"><i>🌐</i><span><b>Ludo Online</b><small>Main bareng teman beda perangkat · buat atau gabung ruang</small></span></button>'+
+ '</div>'+
+ '<button class="lud-btn sec" data-l="help">❔ Aturan Main</button><button class="lud-btn sec" data-l="exit">← Kembali ke Menu</button></div>'}
 function setupUI(){
  const n=CFG.n;
- $('lud-st').innerHTML='<div class="lud-card"><h3>🎲 Ludo</h3><p>Keluarkan 4 bidakmu dari markas dengan angka 6, lalu antar semuanya ke Home!</p>'+
+ $('lud-st').innerHTML='<div class="lud-card"><h3>🏠 Ludo Offline</h3><p>Atur jumlah pemain, warna, token, dan nama. Jadikan pemain sebagai bot dengan tombol 🤖.</p>'+
  '<div class="lud-cnt"><button class="lud-btn" data-l="n" data-v="'+Math.max(2,n-1)+'" '+(n<=2?'disabled':'')+'>−</button><div><b>'+n+'</b> pemain</div><button class="lud-btn" data-l="n" data-v="'+Math.min(6,n+1)+'" '+(n>=6?'disabled':'')+'>+</button></div>'+
  CFG.pl.slice(0,n).map((p,k)=>'<div class="lud-row"><button class="lud-sw" data-l="col" data-k="'+k+'" style="--c:'+COL[p.c].c+'" aria-label="Ganti warna ('+COL[p.c].n+')" title="'+COL[p.c].n+'">.</button>'+
   '<button class="lud-tk" data-l="tok" data-k="'+k+'" aria-label="Pilih token karakter" title="Token karakter">'+(p.tok>=0?'<img src="tk'+p.tok+'.webp" alt="">':'🙂')+'</button>'+
   '<input maxlength="12" data-k="'+k+'" value="'+esc(p.name)+'" placeholder="'+(p.bot?'Bot':'Pemain '+(k+1))+'">'+
   '<button class="lud-bt'+(p.bot?' on':'')+'" data-l="bot" data-k="'+k+'" title="Jadikan bot">🤖</button></div>').join('')+
- (loadSave()?'<button class="lud-btn lud-go" data-l="resume">⏯ Lanjutkan Permainan</button><button class="lud-btn sec" data-l="go">▶ Mulai Baru</button>':'<button class="lud-btn lud-go" data-l="go">▶ Mulai Main</button>')+'<button class="lud-btn sec" data-l="online">🌐 Main Online (beda perangkat)</button><button class="lud-btn sec" data-l="help">❔ Aturan Main</button><button class="lud-btn sec" data-l="exit">Kembali ke Menu</button></div>'}
+ (loadSave()?'<button class="lud-btn lud-go" data-l="resume">⏯ Lanjutkan Permainan</button><button class="lud-btn sec" data-l="go">▶ Mulai Baru</button>':'<button class="lud-btn lud-go" data-l="go">▶ Mulai Main</button>')+'<button class="lud-btn sec" data-l="help">❔ Aturan Main</button><button class="lud-btn sec" data-l="hub">← Kembali</button></div>'}
 
 /* ---------- pilih token karakter (gambar tk0..tk7.webp milik Monopoly) ---------- */
 function pickToken(k){
@@ -372,6 +384,9 @@ function onClick(e){
  else if(a==='resume')resumeGame();
  else if(a==='go'){if(loadSave())dlg('<h3>Mulai baru?</h3><p>Permainan yang tersimpan akan dihapus.</p>',['Batal','Ya, Mulai Baru']).then(x=>{if(x===1){clearSave();startGame()}});else startGame()}
  else if(a==='exit')closeLudo();
+ else if(a==='hub')openHub();
+ else if(a==='hoff')openSetup();
+ else if(a==='hon'){if(window.OGAME)OGAME.open('ludo');else dlg('<h3>Main Online belum siap</h3><p>File online-game.js belum dipasang.</p>',['OK'])}
  else if(a==='help')help();
  else if(a==='roll'){if(L&&!cur().bot&&mineL())doRoll()}
  else if(a==='mv'){if(L&&L.ph==='move'&&!L.busy&&!cur().bot&&mineL())pickPiece(+t.dataset.i)}
@@ -384,15 +399,8 @@ function onClick(e){
 function pickPiece(i){
  const p=cur(),from=p.pcs[i],m=L.moves&&L.moves.find(x=>x.from===from);if(m)doMove(m)}
 
-/* ---------- pasang tombol di menu utama (di samping Normal & Durasi) ---------- */
-function injectBtn(){
- const g=$('gm');if(!g||g.querySelector('[data-ludo]'))return;
- const b=document.createElement('button');b.type='button';b.dataset.ludo='open';
- b.innerHTML='🎲 Ludo<small>2-6 pemain · bidak &amp; jalur aman</small>';
- g.insertBefore(b,g.querySelector('.gdur')||null)}
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-ludo]')){try{typeof ac==='function'&&ac()}catch(x){}openSetup()}});
-if(typeof window.gmUI==='function'){const o=window.gmUI;window.gmUI=function(){const r=o.apply(this,arguments);injectBtn();return r};window.gmUI()}
-else{document.addEventListener('DOMContentLoaded',injectBtn);injectBtn()}
+/* ---------- tombol Ludo ada di menu utama (index.html, atribut data-ludo) ---------- */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-ludo]')){try{typeof ac==='function'&&ac()}catch(x){}openHub()}});
 
 /* ================= ONLINE ================= */
 function ogCss(){if($('lud-ogcss'))return;const s=document.createElement('style');s.id='lud-ogcss';s.textContent=".lud-tt{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-30px);z-index:99990;max-width:92vw;padding:8px 14px;border-radius:14px;background:#3b2314ee;color:#fff;font:600 14px/1.3 'Fredoka',system-ui,sans-serif;border:2px solid #f6b73c;box-shadow:0 5px 0 #1e0f07,0 10px 24px #0008;opacity:0;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .3s;pointer-events:none;text-align:center}.lud-tt.on{opacity:1;transform:translate(-50%,0)}";document.head.appendChild(s)}
@@ -466,5 +474,5 @@ function ogSkip(st){const s=JSON.parse(JSON.stringify(st));let g=0;
  s.ph='roll';s.sixes=0;s.d=0;s.log=(s.log||[]).concat('⏭ Giliran '+esc(st.pl[st.t].n)+' dilewati (tidak aktif)').slice(-5);return s}
 function ogStop(){OGQ.length=0;OGB=0;clearInterval(DI);closeLudo()}
 
-window.LUDO={open:openSetup,close:closeLudo,og:{init:ogInit,show:ogShow,apply:ogApply,skip:ogSkip,stop:ogStop}};
+window.LUDO={open:openHub,close:closeLudo,og:{init:ogInit,show:ogShow,apply:ogApply,skip:ogSkip,stop:ogStop}};
 })();

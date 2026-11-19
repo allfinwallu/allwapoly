@@ -548,6 +548,7 @@ html:has(#game:not([hidden])) body{background:transparent}
 <div id="mgrid">
 <button data-m="off" class="big offbtn">🏠 Monopoli Offline<small>1 perangkat · lawan bot</small></button>
 <button data-a="online" class="big onbtn">🌐 Monopoli Online<small>beda perangkat</small></button>
+<button data-ludo="open" class="big ludobtn">🎲 Ludo<small>offline &amp; online</small></button>
 <button data-ut="open" class="big utbtn">🐍 Ular Tangga Nusantara<small>offline &amp; online</small></button>
 </div>
 <div id="offp" hidden><div class="offin"><h2>🏠 Monopoli Offline</h2>
@@ -1213,15 +1214,6 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* saat game mulai (setup disembunyikan) panel ikut ditutup */
 const su=$('setup');if(su&&window.MutationObserver)new MutationObserver(()=>{if(su.hidden&&op())op().hidden=true}).observe(su,{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#offp [data-a="start"]'))setTimeout(()=>{if(op())op().hidden=true},0)});
-/* tombol Ludo (dibuat ludo.js) disamakan gayanya & diletakkan di antara Monopoli Online dan Ular Tangga */
-function arrange(){
- const g=$('mgrid'),ut=g&&g.querySelector('.utbtn');if(!g||!ut)return;
- const L=[...document.querySelectorAll('#setup button')].filter(b=>!g.contains(b)&&!(op()&&op().contains(b))&&/ludo/i.test(b.textContent)&&!b.classList.contains('tbtn')&&b.id!=='acct');
- const b=L[0];if(!b||b.dataset.arr)return;b.dataset.arr='1';
- b.classList.add('big','ludobtn');
- if(!b.querySelector('small'))b.insertAdjacentHTML('beforeend','<small>offline &amp; online</small>');
- g.insertBefore(b,ut)}
-[0,400,1500,4000].forEach(ms=>setTimeout(arrange,ms));
 })();
 </script>
 <script src="ludo.js"></script>
