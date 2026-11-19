@@ -540,17 +540,56 @@ html:has(#game:not([hidden])) body{background:transparent}
 <script src="art.js"></script>
 <link rel="stylesheet" href="ludo.css">
 <link rel="stylesheet" href="ular.css">
+<style id="mfx">
+/* ===== animasi logo menu (petunjuk "ketuk logo = mulai main"), dadu melayang, ikon tutorial ===== */
+#dcfx{position:fixed;left:0;top:0;z-index:-1;pointer-events:none}
+#mgrid .gcard{position:relative;isolation:isolate;overflow:visible}
+#mgrid .gcard img{transform-origin:50% 65%;animation:gcbob 2.8s ease-in-out infinite}
+#mgrid .gcard:nth-child(2) img{animation-delay:-.93s}
+#mgrid .gcard:nth-child(3) img{animation-delay:-1.86s}
+@keyframes gcbob{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 3px 3px #000b)}
+ 50%{transform:translateY(-4px) scale(1.05);filter:drop-shadow(0 7px 5px #000a) drop-shadow(0 0 12px #ffe66dcc) brightness(1.1)}}
+#mgrid .gcard::before{content:"";position:absolute;inset:-2px 4%;z-index:-1;border-radius:26px;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 50%,#ffe66d99,#ffb80040 52%,transparent 74%);opacity:0;animation:gcglow 2.8s ease-in-out infinite}
+#mgrid .gcard:nth-child(2)::before,#mgrid .gcard:nth-child(2) img{animation-delay:-.93s}
+#mgrid .gcard:nth-child(3)::before{animation-delay:-1.86s}
+@keyframes gcglow{0%,100%{opacity:.15;transform:scale(.96)}50%{opacity:.9;transform:scale(1.06)}}
+/* jari mengetuk logo satu per satu (hanya untuk pemain baru: #setup.gnew) */
+.gtap,#ghint{display:none}
+#setup.gnew .gtap{display:block;position:absolute;right:7%;bottom:-6px;z-index:3;font-size:30px;line-height:1;pointer-events:none;
+ filter:drop-shadow(2px 3px 0 #3b2314);opacity:0;animation:gtapc 3.6s ease-in-out infinite}
+#setup.gnew .gtap::after{content:"";position:absolute;left:-6px;top:-8px;width:30px;height:30px;border-radius:50%;border:4px solid #ffe600;opacity:0;animation:gtapr 3.6s ease-out infinite;animation-delay:inherit}
+#setup.gnew .gcard:nth-child(2) .gtap,#setup.gnew .gcard:nth-child(2) .gtap::after{animation-delay:1.2s}
+#setup.gnew .gcard:nth-child(3) .gtap,#setup.gnew .gcard:nth-child(3) .gtap::after{animation-delay:2.4s}
+@keyframes gtapc{0%{opacity:0;transform:translate(14px,16px) scale(1)}6%{opacity:1}16%{opacity:1;transform:translate(0,0) scale(1)}21%{transform:translate(-3px,-3px) scale(.8)}27%{transform:translate(0,0) scale(1)}32%{opacity:1}36%,100%{opacity:0;transform:translate(14px,16px) scale(1)}}
+@keyframes gtapr{0%,20%{opacity:0;transform:scale(.3)}21%{opacity:.95;transform:scale(.4)}34%,100%{opacity:0;transform:scale(1.9)}}
+#setup.gnew #ghint{display:block;width:max-content;max-width:94%;margin:0 auto 6px;padding:3px 14px;font:400 14px 'Lilita One','Fredoka',system-ui,sans-serif;letter-spacing:.02em;
+ color:#3b2314;background:#ffe600;border:3px solid #111;border-radius:99px;box-shadow:0 3px 0 #111;animation:ghb 1.1s ease-in-out infinite alternate}
+#ghint span{display:inline-block;animation:ghd .55s ease-in-out infinite alternate}
+@keyframes ghb{to{transform:translateY(-3px) rotate(-1.2deg)}}
+@keyframes ghd{to{transform:translateY(3px)}}
+/* ikon baru di slide tutorial */
+#pt .ptic{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 0}
+#pt .ptic span{width:36px;height:36px;display:grid;place-items:center;font-size:20px;line-height:1;background:#fff;border:3px solid #111;border-radius:11px;box-shadow:2px 2px 0 #111;
+ transform:rotate(-4deg);animation:ptic 1.5s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.37s)}
+#pt .ptic span:nth-child(even){transform:rotate(4deg);background:var(--c,#00c8ff)}
+@keyframes ptic{to{transform:translateY(-4px) rotate(0)}}
+@media(prefers-reduced-motion:reduce){#mgrid .gcard img,#mgrid .gcard::before,#setup.gnew .gtap,#setup.gnew .gtap::after,#setup.gnew #ghint,#ghint span,#pt .ptic span{animation:none!important}
+ #setup.gnew .gtap{opacity:1}#mgrid .gcard::before{opacity:.5}}
+</style>
 </head><body>
+<canvas id="dcfx" aria-hidden="true"></canvas>
 <div id="setup">
 <button id="mus" data-a="mmus" aria-label="Musik menu">🔊</button>
 <button id="dnb" type="button" aria-label="Donasi"><span>💝</span><b>Donasi</b></button>
 <div id="dnm" hidden><div class="dnc"><h3>💝 Dukung Allwapoly</h3><p class="dns">Game ini gratis. Donasi seikhlasnya membantu biaya server dan pengembangan fitur baru. Terima kasih!</p><div id="dnbody"></div><button class="dnx" type="button">Tutup</button></div></div>
 <div class="mlogos"><img id="mlogo" alt="ALLWAPOLY - Indonesia's Adventure Guide"></div>
 <div class="mrow"><button class="tbtn" data-t="open">❔ Cara Main</button><button class="tbtn" data-pt="open">🎨 Tutorial</button><button class="tbtn" data-cr="open">💛 Terima Kasih</button></div>
+<div id="ghint" aria-hidden="true"><span>👇</span> Ketuk logo untuk mulai bermain!</div>
 <div id="mgrid">
-<button data-m="mono" class="big gcard" aria-label="Monopoli"><img src="logo-monopoli.webp" alt="Allwapoly"></button>
-<button data-ludo="open" class="big gcard" aria-label="Ludo"><img src="logo-ludo.webp" alt="Ludo"></button>
-<button data-ut="open" class="big gcard" aria-label="Ular Tangga"><img src="logo-ulartangga.webp" alt="Ular Tangga"></button>
+<button data-m="mono" class="big gcard" aria-label="Monopoli"><img src="logo-monopoli.webp" alt="Allwapoly"><span class="gtap" aria-hidden="true">👆</span></button>
+<button data-ludo="open" class="big gcard" aria-label="Ludo"><img src="logo-ludo.webp" alt="Ludo"><span class="gtap" aria-hidden="true">👆</span></button>
+<button data-ut="open" class="big gcard" aria-label="Ular Tangga"><img src="logo-ulartangga.webp" alt="Ular Tangga"><span class="gtap" aria-hidden="true">👆</span></button>
 </div>
 <div id="mph" hidden><div class="mphc"><img class="mphl" src="logo-monopoli.webp" alt="Allwapoly">
 <div class="mpms">
@@ -586,18 +625,23 @@ st.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[
 (function(){
 /* Tutorial pop art. Tampil otomatis sekali saat pertama masuk menu (kunci aw_pt), bisa dibuka lagi dari tombol di menu. */
 const SL=[
-{c:'#00c8ff',tag:'OFFLINE · 1 PERANGKAT',em:'👫',wow:'POW!',h:'Main Bareng Kawan',s:['Di <b>Menu Pemain</b>, atur jumlah pemain pakai tombol <b>− / +</b> (2 sampai 8).','Isi <b>nama</b> tiap kawan, ketuk gambar token kalau mau ganti.','Tekan <b>Mulai Main</b>, lalu gantian lempar dadu di layar yang sama. Tanpa internet!']},
-{c:'#ff9f1c',tag:'LAWAN BOT',em:'🤖',wow:'ZAP!',h:'Lawan Bot',s:['Di Menu Pemain, ketuk ikon <b>🤖</b> di samping nama untuk menjadikan pemain itu bot.','Bot akan <b>beli, bangun, dan memutuskan sendiri</b>. Kamu bisa main sendirian.','Menang atau ikut main lawan bot = dapat <b>koin gacha 🪙</b> (masuk akun Google dulu).']},
-{c:'#a64dff',tag:'ONLINE · BEDA PERANGKAT',em:'🌐',wow:'WOW!',h:'Buat Room Online',s:['Tekan <b>🌐 Main Online</b>, lalu masuk dengan <b>akun Google</b>.','Tekan <b>➕ Buat Ruang Baru</b>. Kamu dapat <b>kode ruang</b>, ketuk 📋 untuk menyalin dan kirim ke kawan.','Kawan memilih <b>Gabung</b> dan memasukkan kode. Kalau sudah ≥ 2 pemain, host menekan <b>▶ Mulai Main</b>. Maksimal 8 pemain.']},
-{c:'#2fd05a',tag:'ATURAN DASAR',em:'🎲',wow:'BAM!',h:'Cara Main',s:['<b>Lempar dadu</b> saat giliranmu, bidak jalan sesuai angka. Dadu kembar = giliran tambahan.','Berhenti di kota kosong? <b>Beli</b>. Di kota lawan? <b>Bayar sewa</b> atau ambil alih.','<b>Bangun</b> di lahanmu dan kuasai satu set warna supaya sewa makin besar. Yang bertahan terakhir <b>menang</b>!']},
-{c:'#ff2e88',tag:'KELAS & SKILL',em:'🎰',wow:'JACKPOT!',h:'Cara Gacha',s:['Buka <b>🌐 Main Online → 🎰 Gacha Kelas</b> (perlu akun Google).','Tarik <b>1× (🪙100)</b> atau <b>10× (🪙900)</b>. Kelas dari Common sampai <b>Supreme</b>: makin tinggi, makin besar uang awal.','Tiap kelas punya <b>skill pasif &amp; aktif</b>. Pakai skill aktif lewat tombol <b>✨ Gunakan Skill</b>. Pilih kelas di <b>📖 Koleksi</b>.']},
-{c:'#ffb800',tag:'KOIN GACHA',em:'🪙',wow:'CUAN!',h:'Cara Dapat Koin',s:['Akun baru langsung dapat <b>🪙100 gratis</b>.','<b>Lawan bot</b>: menang dapat +40 koin (lebih banyak kalau botnya banyak), cuma ikut main tetap dapat +10.','<b>Online</b> (≥ 2 pemain manusia): menang +100 koin, ikut main +30. Hadiah cair sekali per permainan.','<b>Mode ⏱ Durasi</b> (offline, lawan bot &amp; online; lama main bebas kamu atur, 5–180 menit): saat waktu habis, aset terbanyak jadi juara. Koin: juara 1 🪙500, juara 2 🪙350, juara 3 🪙250, dst. menurun.']}
+{c:'#00c8ff',tag:'OFFLINE · 1 PERANGKAT',em:'👫',wow:'POW!',ic:['👫','🎮','🏠','📵'],h:'Main Bareng Kawan',s:['Di <b>Menu Pemain</b>, atur jumlah pemain pakai tombol <b>− / +</b> (2 sampai 8).','Isi <b>nama</b> tiap kawan, ketuk gambar token kalau mau ganti.','Tekan <b>Mulai Main</b>, lalu gantian lempar dadu di layar yang sama. Tanpa internet!']},
+{c:'#ff9f1c',tag:'LAWAN BOT',em:'🤖',wow:'ZAP!',ic:['🤖','🧠','🪙','🎯'],h:'Lawan Bot',s:['Di Menu Pemain, ketuk ikon <b>🤖</b> di samping nama untuk menjadikan pemain itu bot.','Bot akan <b>beli, bangun, dan memutuskan sendiri</b>. Kamu bisa main sendirian.','Menang atau ikut main lawan bot = dapat <b>koin gacha 🪙</b> (masuk akun Google dulu).']},
+{c:'#a64dff',tag:'ONLINE · BEDA PERANGKAT',em:'🌐',wow:'WOW!',ic:['🌐','🔑','📋','▶️'],h:'Buat Room Online',s:['Tekan <b>🌐 Main Online</b>, lalu masuk dengan <b>akun Google</b>.','Tekan <b>➕ Buat Ruang Baru</b>. Kamu dapat <b>kode ruang</b>, ketuk 📋 untuk menyalin dan kirim ke kawan.','Kawan memilih <b>Gabung</b> dan memasukkan kode. Kalau sudah ≥ 2 pemain, host menekan <b>▶ Mulai Main</b>. Maksimal 8 pemain.']},
+{c:'#2fd05a',tag:'ALLWAPOLY · ATURAN DASAR',em:'🎲',wow:'BAM!',ic:['🎲','🏘️','🏗️','🏆'],h:'Cara Main Allwapoly',s:['<b>Lempar dadu</b> saat giliranmu, bidak jalan sesuai angka. Dadu kembar = giliran tambahan.','Berhenti di kota kosong? <b>Beli</b>. Di kota lawan? <b>Bayar sewa</b> atau ambil alih.','<b>Bangun</b> di lahanmu dan kuasai satu set warna supaya sewa makin besar. Yang bertahan terakhir <b>menang</b>!']},
+{c:'#e63946',tag:'LUDO · DASAR',em:'🎯',wow:'GO!',ic:['🎲','🏠','🏁','👑'],h:'Cara Main Ludo',s:['Tiap pemain punya <b>4 bidak</b> di markas. Lempar angka <b>6</b> untuk mengeluarkan bidak ke petak start warnamu.','Saat giliranmu, <b>ketuk dadu</b> yang menyala, lalu <b>ketuk bidak yang melompat-lompat</b> untuk jalan. Cuma satu pilihan? Bidak jalan sendiri.','Bidak berputar <b>searah jarum jam</b> lalu masuk jalur <b>Home</b>. Masuk Home butuh angka <b>pas</b>. Yang memasukkan 4 bidak lebih dulu jadi <b>juara 1</b>.']},
+{c:'#ff7a00',tag:'LUDO · TRIK & BONUS',em:'⚔️',wow:'SKAK!',ic:['⚔️','⭐','🛡️','🎁'],h:'Makan Bidak & Bonus',s:['Mendarat di bidak lawan = bidak itu <b>dimakan</b> dan kembali ke markas. Petak <b>⭐ bintang</b> dan petak start berwarna itu <b>aman</b>.','<b>Lemparan bonus</b> didapat dari angka 6, memakan bidak, atau memasukkan bidak ke Home. Tiga kali 6 berturut-turut = giliran hangus.','Offline <b>2–6 pemain</b>, ketuk 🤖 untuk jadikan bot. Permainan lanjut sampai tinggal satu pemain, jadi semua dapat peringkat.']},
+{c:'#00b894',tag:'ULAR TANGGA · DASAR',em:'🐍',wow:'SSS!',ic:['🎲','🪜','🪢','💯'],h:'Cara Main Ular Tangga',s:['Lempar dadu dan jalan menuju <b>petak 100 (Jakarta)</b>. Harus pas; kelebihan langkah akan <b>memantul mundur</b>.','<b>🪜 Tangga</b> = isu nasional yang menguntungkan, kamu naik. <b>🪢 Tali tambang / ular</b> = isu yang merugikan (karhutla, korupsi, banjir), kamu ditarik turun.','Lempar <b>6</b> = giliran tambahan. Offline <b>2–8 pemain</b>, boleh lawan bot. Yang sampai petak 100 lebih dulu <b>juara 1</b>.']},
+{c:'#8e44ad',tag:'ULAR TANGGA · KARTU & SKILL',em:'🃏',wow:'KARTU!',ic:['❓','💰','🅿️','✨'],h:'Kartu, Parkir & Skill',s:['<b>❓ Kesempatan</b> dan <b>💰 Dana Umum</b>: ambil kartu isu nasional (maju, mundur, lewati giliran, tukar posisi). Ketuk <b>🃏 Kartu</b> untuk melihat semua isinya.','<b>🅿️ Parkir Bebas</b>: lemparan berikutnya kamu boleh <b>memilih angka dadu</b>.','<b>✨ Skill</b> mengikuti kelas gacha-mu. Pasif jalan otomatis, aktif lewat tombol <b>Gunakan Skill</b> sebelum melempar dadu.']},
+{c:'#1f6feb',tag:'ONLINE · LUDO & ULAR TANGGA',em:'🚀',wow:'ONLINE!',ic:['🌐','📋','🚀','👑'],h:'Main Online Ludo & Ular Tangga',s:['Di menu utama ketuk logo <b>Ludo</b> atau <b>Ular Tangga</b>, pilih <b>🌐 Online</b>, lalu masuk dengan <b>akun Google</b>.','<b>Buat ruang</b>, salin <b>kode ruang</b> 📋 dan kirim ke kawan. Kawan memilih <b>Gabung</b> dan memasukkan kode. Host menekan <b>Mulai</b> kalau semua sudah masuk.','Kawan terlalu lama jalan? Muncul tombol <b>⏭ Lewati Giliran</b>. Keluar di tengah permainan = <b>tanpa hadiah koin</b>, jadi tunggu sampai selesai ya.']},
+{c:'#ff2e88',tag:'KELAS & SKILL',em:'🎰',wow:'JACKPOT!',ic:['🎰','⭐','✨','📖'],h:'Cara Gacha',s:['Buka <b>🌐 Main Online → 🎰 Gacha Kelas</b> (perlu akun Google).','Tarik <b>1× (🪙100)</b> atau <b>10× (🪙900)</b>. Kelas dari Common sampai <b>Supreme</b>: makin tinggi, makin besar uang awal.','Tiap kelas punya <b>skill pasif &amp; aktif</b>. Pakai skill aktif lewat tombol <b>✨ Gunakan Skill</b>. Pilih kelas di <b>📖 Koleksi</b>.']},
+{c:'#ffb800',tag:'KOIN GACHA',em:'🪙',wow:'CUAN!',ic:['🪙','🥇','🥈','🥉'],h:'Cara Dapat Koin',s:['Akun baru langsung dapat <b>🪙100 gratis</b>.','<b>Ludo &amp; Ular Tangga</b> (lawan bot &amp; online): 🥇 juara 1 = <b>🪙500</b>, 🥈 juara 2 = 🪙350, 🥉 juara 3 = 🪙250, lalu 🪙175, 🪙120, dst. Lawan bot syaratnya minimal 1 bot. Hadiah cair sekali per permainan.','<b>Allwapoly lawan bot</b>: menang dapat +40 koin (lebih banyak kalau botnya banyak), cuma ikut main tetap dapat +10.','<b>Allwapoly online</b> (≥ 2 pemain manusia): menang +100 koin, ikut main +30.','<b>Mode ⏱ Durasi</b> (offline, lawan bot &amp; online; lama main bebas kamu atur, 5–180 menit): saat waktu habis, aset terbanyak jadi juara. Koin: juara 1 🪙500, juara 2 🪙350, juara 3 🪙250, dst. menurun.']}
 ];
 const pt=document.getElementById('pt'),tr=document.getElementById('ptt'),dt=document.getElementById('ptd'),nn=document.getElementById('ptn'),sw=pt.querySelector('.pts'),
 prev=pt.querySelector('[data-pt=prev]'),next=pt.querySelector('[data-pt=next]'),go_=pt.querySelector('.ptgo'),sk=pt.querySelector('.ptskip');
 let i=0,x0=null,built=0;
 function build(){if(built)return;built=1;
-tr.innerHTML=SL.map(q=>`<div class="ptp" style="--c:${q.c}"><span class="pg">${q.tag}</span><div class="pic"><span class="bur"></span><b class="em">${q.em}</b><i class="wow">${q.wow}</i></div><h2>${q.h}</h2><ol>${q.s.map(t=>`<li>${t}</li>`).join('')}</ol></div>`).join('');
+tr.innerHTML=SL.map(q=>`<div class="ptp" style="--c:${q.c}"><span class="pg">${q.tag}</span><div class="pic"><span class="bur"></span><b class="em">${q.em}</b><i class="wow">${q.wow}</i></div>${q.ic?`<div class="ptic">${q.ic.map((x,k)=>`<span style="--i:${k}">${x}</span>`).join('')}</div>`:''}<h2>${q.h}</h2><ol>${q.s.map(t=>`<li>${t}</li>`).join('')}</ol></div>`).join('');
 dt.innerHTML='<i></i>'.repeat(SL.length)}
 function show(k){i=Math.max(0,Math.min(SL.length-1,k));tr.style.transform='translateX(-'+i*100+'%)';
 [...dt.children].forEach((d,j)=>d.className=j===i?'on':'');nn.textContent=(i+1)+'/'+SL.length;
@@ -1320,5 +1364,73 @@ m.addEventListener('click',e=>{
 const su=document.getElementById('setup');
 if(su&&window.MutationObserver)new MutationObserver(()=>{if(su.hidden)m.hidden=true}).observe(su,{attributes:true,attributeFilter:['hidden']});
 })();
+</script>
+<script>
+/* Dadu melayang di menu utama: bergerak acak, dengan jejak cahaya & percikan yang mengikuti geraknya. Berhenti sendiri bila menu tidak terlihat. */
+(function(){
+const cv=document.getElementById('dcfx'),su=document.getElementById('setup');if(!cv||!su)return;
+const cx=cv.getContext('2d'),RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
+const COLS=[[255,208,64],[70,225,255],[255,95,170],[120,255,130],[255,145,50],[195,125,255]];
+const N=RM?3:6,TRL=.55,D=[],P=[],SPR=[];
+let W=0,H=0,DPR=1,raf=0,last=0,run=0;
+function sprite(c){const k=64,o=document.createElement('canvas');o.width=o.height=k;const g=o.getContext('2d'),r=g.createRadialGradient(k/2,k/2,0,k/2,k/2,k/2);
+ r.addColorStop(0,'rgba(255,255,255,.95)');r.addColorStop(.25,`rgba(${c[0]},${c[1]},${c[2]},.65)`);r.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);g.fillStyle=r;g.fillRect(0,0,k,k);return o}
+COLS.forEach(c=>SPR.push(sprite(c)));
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(DPR,0,0,DPR,0,0)}
+const R=(a,b)=>a+Math.random()*(b-a);
+function aim(d){d.tx=R(.06,.94)*W;d.ty=R(.08,.92)*H;d.tt=R(1.2,3.2)}
+function mk(i){const d={x:R(0,W),y:R(0,H),vx:R(-60,60),vy:R(-60,60),s:R(30,44),a:R(0,6.28),va:R(-4,4),f:1+(Math.random()*6|0),ft:0,ci:i%COLS.length,tr:[],ph:R(0,9),tt:0};aim(d);return d}
+function pips(f){return[[],[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]][f]}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function drawDie(d,t){const s=d.s,h=s/2,sq=1+.07*Math.sin(t*5+d.ph);
+ cx.save();cx.translate(d.x,d.y);cx.rotate(d.a);cx.scale(sq,2-sq);
+ cx.globalAlpha=.95;cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=8;cx.shadowOffsetY=3;
+ const g=cx.createLinearGradient(-h,-h,h,h);g.addColorStop(0,'#fffef6');g.addColorStop(1,'#ffe3a0');cx.fillStyle=g;rr(-h,-h,s,s,s*.22);cx.fill();
+ cx.shadowColor='transparent';cx.lineWidth=Math.max(2.5,s*.075);cx.strokeStyle='#3b2314';cx.stroke();
+ cx.fillStyle=d.f===1?'#d4163c':'#3b2314';const pr=s*.085,sp=s*.26;pips(d.f).forEach(p=>{cx.beginPath();cx.arc(p[0]*sp,p[1]*sp,d.f===1?pr*1.5:pr,0,6.283);cx.fill()});
+ cx.restore()}
+function glow(sp,x,y,r,a){cx.globalAlpha=a;cx.drawImage(sp,x-r,y-r,r*2,r*2)}
+function step(dt,t){
+ cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter';
+ D.forEach(d=>{
+  /* gerak acak: mengejar titik tujuan yang sering berganti + dorongan acak */
+  d.tt-=dt;const dx=d.tx-d.x,dy=d.ty-d.y,dist=Math.hypot(dx,dy)||1;
+  if(d.tt<=0||dist<50){aim(d);if(Math.random()<.35){d.vx+=R(-260,260);d.vy+=R(-260,260);d.va=R(-9,9)}}
+  const acc=RM?40:150;d.vx+=dx/dist*acc*dt+R(-90,90)*dt;d.vy+=dy/dist*acc*dt+R(-90,90)*dt;
+  const sp=Math.hypot(d.vx,d.vy),mx=RM?60:230;if(sp>mx){d.vx*=mx/sp;d.vy*=mx/sp}
+  d.vx*=1-.5*dt;d.vy*=1-.5*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;
+  if(d.x<-30)d.x=W+30;else if(d.x>W+30)d.x=-30;if(d.y<-30)d.y=H+30;else if(d.y>H+30)d.y=-30;   /* keluar layar, muncul dari sisi lain */
+  d.va+=R(-6,6)*dt;d.va=Math.max(-8,Math.min(8,d.va))*(1-.2*dt);d.a+=d.va*dt;
+  d.ft-=dt;if(d.ft<=0){d.f=1+(Math.random()*6|0);d.ft=Math.max(.07,.5-Math.min(.43,Math.abs(d.va)*.06))}   /* angka berganti seperti dadu berguling */
+  /* jejak cahaya */
+  const last=d.tr[d.tr.length-1];if(!last||Math.hypot(last.x-d.x,last.y-d.y)>3||t-last.t>.03){if(last&&Math.hypot(last.x-d.x,last.y-d.y)>W*.5)d.tr.length=0;d.tr.push({x:d.x,y:d.y,t:t})}
+  while(d.tr.length&&t-d.tr[0].t>TRL)d.tr.shift();
+  const sprt=SPR[d.ci],c=COLS[d.ci];
+  if(d.tr.length>1){cx.lineCap='round';cx.lineJoin='round';
+   for(let i=1;i<d.tr.length;i++){const a=d.tr[i-1],b=d.tr[i],k=1-(t-b.t)/TRL;if(k<=0)continue;
+    cx.globalAlpha=.5*k;cx.strokeStyle=`rgb(${c[0]},${c[1]},${c[2]})`;cx.lineWidth=d.s*.55*k+1;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}
+   for(let i=0;i<d.tr.length;i+=2){const b=d.tr[i],k=1-(t-b.t)/TRL;if(k>0)glow(sprt,b.x,b.y,d.s*(.45+.9*k),.55*k)}}
+  glow(sprt,d.x,d.y,d.s*(1.9+.25*Math.sin(t*4+d.ph)),.85);
+  /* percikan */
+  if(!RM&&P.length<150&&Math.random()<Math.min(1,sp/90)*.9){P.push({x:d.x+R(-d.s,d.s)*.4,y:d.y+R(-d.s,d.s)*.4,vx:-d.vx*.12+R(-25,25),vy:-d.vy*.12+R(-25,25),l:R(.4,.9),m:0,ci:d.ci,z:R(5,11)});P[P.length-1].m=P[P.length-1].l}
+ });
+ for(let i=P.length-1;i>=0;i--){const q=P[i];q.l-=dt;if(q.l<=0){P.splice(i,1);continue}q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-1.5*dt;q.vy*=1-1.5*dt;
+  const k=q.l/q.m;glow(SPR[q.ci],q.x,q.y,q.z*(.6+.6*k),k*(.6+.4*Math.sin(t*30+q.x)))}
+ cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
+ D.forEach(d=>drawDie(d,t));
+}
+function vis(){const ld=document.getElementById('ld'),pt=document.getElementById('pt');
+ return !document.hidden&&!su.hidden&&!(ld&&!ld.hidden)&&!(pt&&!pt.hidden)&&!document.body.classList.contains('lud-on')&&!document.getElementById('ut')}
+function loop(now){raf=0;if(!vis()){run=0;cx.clearRect(0,0,W,H);return}
+ const dt=Math.min(.05,(now-last)/1000||.016);last=now;step(dt,now/1000);raf=requestAnimationFrame(loop)}
+function kick(){if(raf||!vis())return;run=1;last=performance.now();raf=requestAnimationFrame(loop)}
+size();for(let i=0;i<N;i++)D.push(mk(i));
+addEventListener('resize',()=>{size()});document.addEventListener('visibilitychange',kick);
+setInterval(kick,500);kick();
+})();
+/* petunjuk "ketuk logo" untuk pemain baru: hilang setelah pertama kali mengetuk logo permainan */
+(function(){const su=document.getElementById('setup');if(!su)return;let seen=0;try{seen=localStorage.getItem('aw_gt')==='1'}catch(e){}
+if(!seen)su.classList.add('gnew');
+document.addEventListener('click',e=>{if(!e.target.closest('#mgrid .gcard'))return;su.classList.remove('gnew');try{localStorage.setItem('aw_gt','1')}catch(x){}},true)})();
 </script>
 </body></html>
