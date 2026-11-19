@@ -87,7 +87,7 @@ const cur=()=>U.pl[U.t];
 const ONX=()=>window.OGX&&window.OGX.on?window.OGX:null;
 let APPLY=0,HOLD=false,ENDED=0;
 const mineU=()=>{const o=ONX();return !o||(!!U&&o.mine(U.t))};
-const snapU=()=>({g:'ut',gid:U.gid,t:U.t,d:U.d,rolling:U.rolling?1:0,over:U.over?1:0,win:U.win==null?-1:U.win,chain:U.chain|0,dk:U.dk,log:U.log.slice(-14),pl:U.pl.map(p=>({n:p.n,cls:p.cls,av:p.av,pos:p.pos,skip:p.skip,sh:p.sh,cs:p.cs,free:p.free?1:0,sk:p.sk}))});
+const snapU=()=>({g:'ut',gid:U.gid,t:U.t,d:U.d,rolling:U.rolling?1:0,over:U.over?1:0,win:U.win==null?-1:U.win,chain:U.chain|0,dk:U.dk,log:U.log.slice(-14),pl:U.pl.map((p,k)=>({n:p.n,cls:p.cls,av:p.av,ph:(ONX()&&k===ONX().seat&&MYPH)||p.ph||'',pos:p.pos,skip:p.skip,sh:p.sh,cs:p.cs,free:p.free?1:0,sk:p.sk}))});
 /* hanya pemain yang memegang giliran (atau yang baru menyerahkannya) yang mengirim */
 function syncU(now){const o=ONX();if(!o||!U||APPLY)return;if(!HOLD&&!mineU())return;o.push(JSON.parse(JSON.stringify(snapU())),now);HOLD=mineU()}
 const gname=id=>{try{const c=GCH.get(id);return c?c.e+' '+c.n:id}catch(e){return id}};
@@ -100,7 +100,16 @@ const UPT=[0,[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]],UOR=['','','
 const ucube=(n,sp)=>{let f='';for(let v=1;v<=6;v++)f+=`<div class="utfc" style="transform:${UFT[v]} translateZ(calc(var(--cs)/2))">`+[1,2,3,4,5,6,7,8,9].map(j=>`<i${UPT[v].includes(j)?' class="pp"':''}></i>`).join('')+'</div>';return `<div class="utcube${sp?' spin':''}" style="transform:${sp?'rotateX(-24deg) rotateY(28deg)':''} ${UOR[n]}">${f}</div>`};
 /* gambar token = tk0..tk7.webp (sama dengan token Allwapoly); urutan awal mengikuti pilihan pemain di game utama (AVS) */
 const tkA=k=>{try{if(typeof AVS!=='undefined'&&Array.isArray(AVS)&&AVS[k]!=null)return AVS[k]}catch(e){}return k};
-const TKI=(k,c)=>{const p=(U&&U.pl&&U.pl[k])||CFG.pl[k],a=p&&p.av!=null?p.av:k;return `<img class="tki${c?' '+c:''}" src="tk${a}.webp" alt="" draggable="false">`};
+/* foto profil online: hanya URL http(s) atau gambar data kecil; selain itu pakai token */
+const okPh=u=>{u=String(u||'');return(/^https?:\/\//.test(u)&&u.length<=600)||(/^data:image\//.test(u)&&u.length<=3500)?u:''};
+const TKI=(k,c)=>{const p=(U&&U.pl&&U.pl[k])||CFG.pl[k],a=p&&p.av!=null?p.av:k,ph=okPh(p&&p.ph);
+return `<img class="tki${c?' '+c:''}" src="${ph?E(ph):'tk'+a+'.webp'}" alt="" draggable="false"${ph?` referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='tk${a}.webp'"`:''}>`};
+/* foto profil saya (dari kotak profil di menu utama). Dikirim bersama snapshot supaya pemain lain melihatnya */
+let MYPH='';
+function stampMe(){const o=ONX();if(!o||!U||!MYPH)return;const p=U.pl[o.seat];if(p)p.ph=MYPH}
+function initPh(){MYPH='';const im=document.querySelector('#acct>img');if(!im)return;const u=im.currentSrc||im.src||'';
+if(okPh(u)){MYPH=u;return}
+if(/^(data:image\/|blob:)/.test(u)){try{const g=new Image();g.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d'),m=Math.min(g.width,g.height);x.drawImage(g,(g.width-m)/2,(g.height-m)/2,m,m,0,0,40,40);const d=c.toDataURL('image/jpeg',.6);if(okPh(d)){MYPH=d;stampMe();if(U){render();syncU()}}}catch(e){}};g.src=u}catch(e){}}}
 
 /* ================= TAMPILAN DASAR ================= */
 function modal(h,btns,ai){return new Promise(res=>{const g=GEN,o=document.createElement('div');o.className='utmo';
@@ -156,21 +165,22 @@ U={gid:'ut'+Math.random().toString(36).slice(2,8),pl,t:0,busy:0,over:0,d:1,rolli
 mountU()}
 function mountU(){const pl=U.pl,B=boardHtml();
 ROOT.innerHTML=`<div class="uth"><button data-ut="back">🏠 Menu</button><span><img class="utlg" src="logo-ulartangga.webp" alt="Ular Tangga"></span><button data-ut="cards">🃏 Kartu</button><button data-ut="info">ℹ️ Skill</button></div>
-<div class="utmain"><div class="utbw"><div class="utb" id="utb">${B.cells}</div><svg class="utsv" viewBox="0 0 100 100" preserveAspectRatio="none">${B.svg}</svg><div class="utsl">🏁 START</div><div id="utk">${pl.map((p,k)=>`<div class="utt" id="utk${k}" style="background:${COL[k]}">${TKI(k)}</div>`).join('')}</div></div>
-<div class="utside"><div id="utp"></div><div id="utx"></div><div class="utleg">🪜 tangga = isu untung · 🪢 tali tambang = isu rugi · ❓ Kesempatan · 💰 Dana Umum · 🅿️ pilih angka</div><div id="utlg"></div></div></div>`;
+<div id="utp"></div>
+<div class="utmain"><div class="utcol"><div class="utbw"><div class="utb" id="utb">${B.cells}</div><svg class="utsv" viewBox="0 0 100 100" preserveAspectRatio="none">${B.svg}</svg><div class="utsl">🏁 START</div><div id="utk">${pl.map((p,k)=>`<div class="utt" id="utk${k}" style="background:${COL[k]}">${TKI(k)}</div>`).join('')}</div></div>
+<div id="utx"></div></div>
+<div class="utside"><div class="utleg">🪜 tangga = isu untung · 🪢 tali tambang = isu rugi · ❓ Kesempatan · 💰 Dana Umum · 🅿️ pilih angka</div><div id="utlg"></div></div></div>`;
 call('mtStop');call('bgPlay');
 place(0);render()}
 
 function place(ms){if(!U)return;U.pl.forEach((p,k)=>{const e=$('utk'+k);if(!e)return;const st=p.pos<1,[x,y]=st?[19+k*6.4,109]:ctr(p.pos);e.style.transitionDuration=ms+'ms';e.style.left=(x+(st?0:OX[k]))+'%';e.style.top=(y+(st?0:OY[k]))+'%'});syncU()}
-function panel(){$('utp').innerHTML=U.pl.map((p,k)=>{const c=SK[p.cls],s=p.sk,a=c.a;
-const st=[p.skip>0?'⛓️ lewati '+p.skip:'',p.sh>0?'🛡️×'+p.sh:'',p.free?'🅿️':'',s.b.bonus?'🎲+'+s.b.bonus:'',s.b.safe?'🎯':'',s.b.extra?'➕':''].filter(Boolean).join(' ');
+function panel(){const el=$('utp');el.style.setProperty('--cols',Math.min(U.pl.length,4));el.innerHTML=U.pl.map((p,k)=>{const c=SK[p.cls],s=p.sk,a=c.a;
+const st=[p.skip>0?'⛓️'+p.skip:'',p.sh>0?'🛡️×'+p.sh:'',p.free?'🅿️':'',s.b.bonus?'🎲+'+s.b.bonus:'',s.b.safe?'🎯':'',s.b.extra?'➕':''].filter(Boolean).join(' ');
 const ss=s.u>=a.max?'habis':s.cd>0?'⏳'+s.cd:'siap';
-return `<div class="utpl${k===U.t?' on':''}" style="border-left-color:${COL[k]}"><div class="utph"><span><i style="background:${COL[k]}">${TKI(k)}</i> ${p.bot?'🤖 ':''}<b>${E(p.n)}</b></span><b>📍 ${p.pos}</b></div><div class="utps">${E(gname(p.cls))} · ✨ ${E(a.an||c.an)} ${ss} ${st}</div></div>`}).join('')}
-function ctl(){const p=cur(),c=can(p),a=AS(p),s=p.sk,lock=U.busy||p.bot||U.over||!mineU();
-const lab=!mineU()?'⏳ Giliran '+E(p.n)+'…':p.bot?'🤖 Bot bermain…':U.busy?'⏳ …':(p.free||s.b.safe)?'🎯 Pilih angka dadu':'🎲 Lempar Dadu';
+return `<div class="utpl${k===U.t?' on':''}" style="border-bottom-color:${COL[k]}"><div class="utph"><i style="background:${COL[k]}">${TKI(k)}</i><b>${p.bot?'🤖':''}${E(p.n)}</b></div><div class="utps">📍${p.pos} · ✨${ss} ${st}</div></div>`}).join('')}
+function ctl(){const p=cur(),c=can(p),a=AS(p),s=p.sk,lock=U.busy||p.bot||U.over||!mineU(),mine=!p.bot&&mineU()&&!U.over,pick=mine&&(p.free||s.b.safe);
 let sb='';if(!p.bot&&mineU()){const left=a.max-s.u;const sub=left<=0?'habis':s.cd>0?'⏳ cooldown '+s.cd+' giliran':'siap · sisa '+left+'×';
 sb=`<button class="utskill${c.ok?' rd':''}" data-ut="skill" ${c.ok?'':'disabled'} title="${E(a.ad)}">✨ ${E(SK[p.cls].an)}<small>${E(c.ok?sub:(c.why||sub))}</small></button>`}
-$('utx').innerHTML=`<div class="utdice">${ucube(U.d,U.rolling)}</div><div class="utwho" style="color:${COL[U.t]}">${TKI(U.t)} ${E(p.n)}</div><button class="utroll" data-ut="roll" ${lock?'disabled':''}>${lab}</button>${sb}`}
+$('utx').innerHTML=`<button type="button" class="utdiebtn${mine?'':' off'}${mine&&!lock?' go':''}" data-ut="roll" ${lock?'disabled':''} aria-label="Lempar dadu" style="--pc:${COL[U.t]}"><span class="utdice">${ucube(U.d,U.rolling)}</span>${pick?'<span class="utpk">🎯</span>':''}</button><div class="utsk">${sb}</div>`}
 function render(){if(!U)return;panel();ctl();$('utlg').innerHTML=U.log.slice(-8).reverse().map(x=>'<div>'+x+'</div>').join('');
 U.pl.forEach((p,k)=>{const e=$('utk'+k);if(e)e.classList.toggle('on',k===U.t)});botKick();syncU()}
 
@@ -326,14 +336,14 @@ document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.datase
 /* state awal (host) dari daftar pemain di ruang */
 function ogInit(pls){
 const pl=pls.slice(0,8).map((c,k)=>{const cls=SK[c.cls]?c.cls:'warga',P=SK[cls].p;
-return{n:String(c.name||'Pemain '+(k+1)).slice(0,12),bot:false,cls,av:Number.isInteger(c.av)&&c.av>=0&&c.av<8?c.av:k,pos:0,skip:0,sh:P.t==='shield'?P.v:0,cs:P.t==='cardShield'?P.v:0,free:0,sk:{u:0,cd:0,pcd:0,fresh:0,b:{}}}});
+return{n:String(c.name||'Pemain '+(k+1)).slice(0,12),bot:false,cls,av:Number.isInteger(c.av)&&c.av>=0&&c.av<8?c.av:k,ph:okPh(c.photo||c.avatar||c.pic||c.picture||c.img||c.ph),pos:0,skip:0,sh:P.t==='shield'?P.v:0,cs:P.t==='cardShield'?P.v:0,free:0,sk:{u:0,cd:0,pcd:0,fresh:0,b:{}}}});
 const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),dk={};DECKS.forEach(D=>dk[D.id]={l:sh(D.cards),i:0});
 return{g:'ut',gid:'ut'+Math.random().toString(36).slice(2,8),t:0,d:1,rolling:0,over:0,win:-1,chain:0,dk,log:['Selamat bermain Ular Tangga Nusantara online!'],pl}}
 function fromU(st){return{gid:st.gid,pl:st.pl.map(p=>Object.assign({bot:false},p,{free:p.free?1:0,sk:Object.assign({u:0,cd:0,pcd:0,fresh:0},p.sk,{b:Object.assign({},p.sk&&p.sk.b)})})),t:st.t,busy:0,over:st.over?1:0,d:st.d||1,rolling:st.rolling?1:0,extra:0,chain:st.chain|0,botAct:0,dk:st.dk,di:0,win:st.win==null?-1:st.win,log:(st.log||[]).slice()}}
 function ogShow(st,seat){
 OGE++;OGQ.length=0;OGB=0;
 if(!ROOT){const s=$('setup');if(s)s.hidden=true;call('mtStop');ROOT=document.createElement('div');ROOT.id='ut';document.body.appendChild(ROOT)}
-GEN++;clearTimeout(BT);ENDED=0;APPLY=0;U=fromU(st);HOLD=U.t===seat;
+GEN++;clearTimeout(BT);ENDED=0;APPLY=0;initPh();U=fromU(st);stampMe();HOLD=U.t===seat;
 if(HOLD)U.rolling=0;                         /* masuk lagi di tengah giliranku: bersihkan sisa animasi */
 mountU();
 if(st.over){ogEnd();return}
@@ -363,7 +373,7 @@ if(!U)return;const o=ONX(),seat=o?o.seat:-1,wasMine=U.t===seat,oldPos=U.pl.map(p
 APPLY=1;
 try{
 if(wasMine&&st.t!==seat){GEN++;if(ROOT)ROOT.querySelectorAll('.utmo').forEach(e=>e.remove())}   /* giliranku dilewati: hentikan animasi & popup */
-U=fromU(st);HOLD=U.t===seat;
+U=fromU(st);stampMe();HOLD=U.t===seat;
 place(300);render();
 const moved=U.pl.some((p,k)=>oldPos[k]!==p.pos);
 if(!oldRoll&&U.rolling)S_('dice');else if(oldRoll&&!U.rolling)S_('land');else if(moved)S_('step');

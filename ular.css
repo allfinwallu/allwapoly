@@ -139,3 +139,30 @@
 #ut .uts2{margin-top:6px;padding:7px 14px;font-size:14px}
 .uth span{display:flex;align-items:center;justify-content:center;min-width:0}
 .utlg{display:block;max-height:34px;max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #000a)}
+
+/* v5: pemain di atas, dadu tepat di bawah papan (tap dadu = lempar), skill di samping dadu, toast tidak menutupi papan */
+#ut{--w:min(calc(100vw - 44px),max(240px,calc((100vh - 290px)/1.12)),760px)}
+@supports (height:100dvh){#ut{--w:min(calc(100vw - 44px),max(240px,calc((100dvh - 290px)/1.12)),760px)}}
+.utmain{--w:inherit;gap:4px;padding-bottom:14px}
+.utcol{display:flex;flex-direction:column;align-items:center;flex:none}
+#utp{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:5px;width:min(100%,calc(var(--w) + 24px));max-width:1100px;margin:0 auto 8px}
+#ut .utpl{min-width:0;overflow:hidden;padding:3px 6px 3px;border-width:3px;border-bottom-width:5px;border-radius:10px;font-size:11px}
+#ut .utph{justify-content:flex-start;align-items:center;gap:4px;font-size:12px}
+#ut .utph b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ut .utph i{flex:none;width:20px;height:20px;line-height:20px}
+#ut .utps{margin-top:1px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#utx{display:flex;align-items:center;justify-content:center;gap:10px;width:max-content;max-width:100%;margin:0;padding:0;background:none;border:0;box-shadow:none}
+#ut button.utdiebtn{position:relative;flex:none;padding:0;border:0;background:none;box-shadow:none;text-shadow:none;border-radius:20px;-webkit-tap-highlight-color:transparent}
+#ut button.utdiebtn:active{transform:scale(.94);box-shadow:none}
+#ut button.utdiebtn:disabled{opacity:1;filter:none}
+.utdiebtn .utdice{--cw:58px;border-color:var(--pc,#3b2314)}
+.utdiebtn.off .utdice{opacity:.55;filter:grayscale(.35)}
+.utdiebtn.go .utdice{animation:utdg 1.2s ease-in-out infinite}
+@keyframes utdg{50%{box-shadow:0 4px 0 #3b2314,0 0 16px 4px #ffd43b}}
+.utpk{position:absolute;right:-2px;top:-8px;font-size:20px;pointer-events:none}
+.utsk{flex:none;width:min(150px,38vw)}
+#ut .utsk .utskill{width:100%;padding:7px 8px;font-size:13px;border-radius:13px}
+.utto{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);padding:6px 12px;font-size:13px;border-width:2px;border-radius:12px;box-shadow:0 3px 0 #3b2314,0 6px 14px #0007}
+.utto.on{transform:translate(-50%,0)}
+.utto small{font-size:11.5px}
+@media(prefers-reduced-motion:reduce){.utdiebtn.go .utdice{animation:none}}
