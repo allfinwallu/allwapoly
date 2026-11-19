@@ -90,19 +90,19 @@ async function act(){
 const stepOrig=botStep;
 botStep=function(){const n=Date.now();if(stepping&&n-stepping<20000)return;stepping=n;act().catch(()=>{}).finally(()=>{if(stepping===n)stepping=0})};
 
+/* ---- keputusan bot di modal (beli / ambil alih / upgrade) ----
+   OFFLINE (lawan bot di perangkat sendiri): pakai logika asli index.html -> bot boleh beli, ambil alih (klaim), dan upgrade lahan.
+   ONLINE (bot pengganti pemain yang AFK/keluar): tidak membeli, tidak mengambil alih, tidak upgrade,
+   supaya uang pemain yang digantikan tidak habis. Hanya bayar kewajiban (sewa dll). */
 const _bp=botPick;
+const onlineGame=()=>{try{return !!(window.ONL&&ONL.on&&ONL.on())}catch(e){return false}};
+function pickOnline(h,b){
+  if(b[0]==='Beli')return b.length>1?1:0;            /* Beli / Lewati -> Lewati */
+  if(/Upgrade/.test(b[0]))return b.length>1?1:0;     /* Upgrade / Selesai -> Selesai */
+  return 0}                                          /* bayar sewa, bayar denda, OK, dst. */
 botPick=function(h,b){
-  // Jika bot, selalu tolak pembelian agar tidak menghabiskan uang AFK player
-  if(b[0]==='Beli' || b[0]==='Tingkatkan' || h.includes('Beli') || h.includes('Upgrade')){
-    return 1; // Pilihan indeks 1 biasanya Batal/Tolak di Allwapoly
-  }
-  // Jika ini modal bayar sewa/denda yang wajib dibayar
-  if(b[0]==='Bayar'){
-    return 0; // Pilihan 0 untuk bayar jika wajib
-  }
-  // Default fallback
-  return _bp(h,b)
-};
+  const k=onlineGame()?pickOnline(h,b):_bp(h,b);
+  return k<b.length?k:0};                            /* jangan pernah memilih tombol yang tidak ada (bot bisa macet) */
 
 /* ---- hadiah: pemain yang berakhir sebagai bot tidak dapat koin ---- */
 function wrapGCH(){const G_=window.GCH;if(!G_||G_.__bw||!G_.podium)return;G_.__bw=1;const _p=G_.podium;
