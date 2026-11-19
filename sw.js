@@ -1,5 +1,5 @@
 const CACHE = 'allwapoly-v51';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'center.jpg', 'art.js', 'loading.mp3', 'putar-dadumu.mp3', 'bg-malam.jpg', 'online.js', 'gacha.js', 'skills.js', 'gacha-art.js', 'gacha-fx.css', 'voice.js', 'bot-ai.js', 'supabase-config.js', 'admin.js', 'tk0.webp', 'tk1.webp', 'tk2.webp', 'tk3.webp', 'tk4.webp', 'tk5.webp', 'tk6.webp', 'tk7.webp', 'ular.js', 'ular.css', 'ludo.js', 'ludo.css', 'logo-monopoli.webp', 'logo-ludo.webp', 'logo-ulartangga.webp', 'online-game.js', 'ut-peta.webp'];
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'center.jpg', 'art.js', 'loading.mp3', 'putar-dadumu.mp3', 'bg-malam.jpg', 'online.js', 'gacha.js', 'skills.js', 'gacha-art.js', 'gacha-fx.css', 'voice.js', 'bot-ai.js', 'supabase-config.js', 'admin.js', 'tk0.webp', 'tk1.webp', 'tk2.webp', 'tk3.webp', 'tk4.webp', 'tk5.webp', 'tk6.webp', 'tk7.webp', 'ular.js', 'ular.css', 'ludo.js', 'ludo-skill.js', 'ludo.css', 'logo-monopoli.webp', 'logo-ludo.webp', 'logo-ulartangga.webp', 'online-game.js', 'ut-peta.webp'];
 const MUSIK = new URL('dadu-dan-tahta.mp3', self.registration.scope).pathname;
 
 self.addEventListener('install', e => {
