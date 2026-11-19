@@ -544,13 +544,16 @@ html:has(#game:not([hidden])) body{background:transparent}
 <div id="setup">
 <button id="mus" data-a="mmus" aria-label="Musik menu">🔊</button>
 <div class="mlogos"><img id="mlogo" alt="ALLWAPOLY - Indonesia's Adventure Guide"></div>
-<button class="tbtn" data-t="open">❔ Cara Main</button>
-<button class="tbtn" data-pt="open">🎨 Tutorial Bergambar</button>
-<button class="tbtn" data-cr="open">💛 Ungkapan Terima Kasih</button>
+<div class="mrow"><button class="tbtn" data-t="open">❔ Cara Main</button><button class="tbtn" data-pt="open">🎨 Tutorial</button><button class="tbtn" data-cr="open">💛 Terima Kasih</button></div>
+<div id="mgrid">
+<button data-m="off" class="big offbtn">🏠 Monopoli Offline<small>1 perangkat · lawan bot</small></button>
+<button data-a="online" class="big onbtn">🌐 Monopoli Online<small>beda perangkat</small></button>
+<button data-ut="open" class="big utbtn">🐍 Ular Tangga Nusantara<small>offline &amp; online</small></button>
+</div>
+<div id="offp" hidden><div class="offin"><h2>🏠 Monopoli Offline</h2>
 <div id="gm"></div><div id="np"></div><div id="bt"></div><div id="nm"></div><div id="rs"></div>
 <button data-a="start" class="big">Mulai Main</button>
-<button data-a="online" class="big onbtn">🌐 Main Online (beda perangkat)</button>
-<button data-ut="open" class="big" style="background:linear-gradient(#5fd068,#1f8f3a 55%,#0f5f26)">🐍 Ular Tangga Nusantara</button>
+<button class="big offx" data-m="offx">← Kembali ke Menu</button></div></div>
 <div id="ann" hidden></div>
 <div class="dev">Dikembangkan oleh <b>ALLFIN AWALLUDIN</b></div>
 </div>
@@ -1150,6 +1153,24 @@ addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)})();
 .crc>button{margin-top:12px;font:700 14px 'Fredoka',system-ui,sans-serif;padding:8px 18px;border:3px solid #3b2314;border-radius:14px;background:linear-gradient(#ffd75e,#f6b73c);cursor:pointer}
 .adcr .adr.col>div{display:flex;gap:6px;flex-wrap:wrap}
 .adcr button{font:700 12px 'Fredoka',system-ui,sans-serif;padding:4px 10px;border:2px solid #3b2314;border-radius:10px;background:#fff6dc;cursor:pointer}
+/* ---- menu utama rapi ---- */
+.mrow{display:flex;gap:6px;justify-content:center;margin:0 0 12px}
+.mrow .tbtn{margin:0;flex:1 1 0;min-width:0;padding:6px 6px;font-size:12.5px;white-space:nowrap}
+#mgrid{display:flex;flex-direction:column;gap:2px}
+#mgrid button.big{margin-top:8px}
+#setup button.big small{display:block;font-size:12px;font-weight:600;opacity:.92;text-shadow:none;margin-top:2px}
+#setup button.offbtn{background:linear-gradient(#ffa02e,#e8651a 55%,#c0392b)}
+#setup button.utbtn{background:linear-gradient(#5fd068,#1f8f3a 55%,#0f5f26)}
+#setup button.ludobtn{background:linear-gradient(#ff7b9c,#e0356b 55%,#a3154a)}
+#offp{position:fixed;inset:0;z-index:60;overflow:auto;padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px));background:linear-gradient(#0006,#000a),url(bg-malam.jpg) center bottom/cover no-repeat #1b1030;-webkit-overflow-scrolling:touch}
+#offp[hidden]{display:none}
+#offp .offin{max-width:420px;margin:0 auto;text-align:center}
+#offp h2{margin:4px 0 10px;font:400 26px 'Lilita One','Fredoka',system-ui,sans-serif;color:#fff;text-shadow:0 3px 0 #3b2314}
+#setup button.offx{background:linear-gradient(#8a6a4a,#5a3d22 55%,#3d2a14)}
+#acct{text-align:left}
+#acct>div{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+#acct small{font-size:11px;font-weight:600;color:#ffd75e}
+#acct small.gcoin{font-size:11px}
 </style>
 <script>
 (function(){
@@ -1180,6 +1201,27 @@ function listen(){
   if(on&&!document.getElementById('bcm'))ov('bcm','<h3>📢 Pesan dari Admin</h3><p>'+E(String(m).slice(0,200))+'</p>')
  }).subscribe()}
 setInterval(listen,3000);
+})();
+
+/* menu utama: panel Monopoli Offline + susunan tombol */
+(function(){
+const $=id=>document.getElementById(id);
+const op=()=>$('offp');
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m]');if(!t)return;
+ const a=t.dataset.m,p=op();if(!p)return;
+ if(a==='off'){p.hidden=false;p.scrollTop=0}else if(a==='offx')p.hidden=true});
+/* saat game mulai (setup disembunyikan) panel ikut ditutup */
+const su=$('setup');if(su&&window.MutationObserver)new MutationObserver(()=>{if(su.hidden&&op())op().hidden=true}).observe(su,{attributes:true,attributeFilter:['hidden']});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#offp [data-a="start"]'))setTimeout(()=>{if(op())op().hidden=true},0)});
+/* tombol Ludo (dibuat ludo.js) disamakan gayanya & diletakkan di antara Monopoli Online dan Ular Tangga */
+function arrange(){
+ const g=$('mgrid'),ut=g&&g.querySelector('.utbtn');if(!g||!ut)return;
+ const L=[...document.querySelectorAll('#setup button')].filter(b=>!g.contains(b)&&!(op()&&op().contains(b))&&/ludo/i.test(b.textContent)&&!b.classList.contains('tbtn')&&b.id!=='acct');
+ const b=L[0];if(!b||b.dataset.arr)return;b.dataset.arr='1';
+ b.classList.add('big','ludobtn');
+ if(!b.querySelector('small'))b.insertAdjacentHTML('beforeend','<small>offline &amp; online</small>');
+ g.insertBefore(b,ut)}
+[0,400,1500,4000].forEach(ms=>setTimeout(arrange,ms));
 })();
 </script>
 <script src="ludo.js"></script>

@@ -42,10 +42,14 @@ const phSeat=k=>{const p=((ON&&ON.players)||[])[k];return p?okPh(p.ph):''};
 const mkMe=(name,av)=>{const o={id:CID,name,av},p=myPh();if(p)o.ph=p;try{const c=window.GCH&&GCH.cur();if(c)o.cls=c.id}catch(e){}return o};
 function renderChip(){
   const host=$$('setup');if(!host)return;let b=$$('acct');
-  if(!USER){if(b)b.hidden=true;return}
-  if(!b){b=document.createElement('button');b.id='acct';b.dataset.o='profile';b.setAttribute('aria-label','Akun saya');host.insertBefore(b,host.firstChild)}
-  const ph=myPh();
-  b.innerHTML=(ph?`<img src="${E(ph)}" alt="" referrerpolicy="no-referrer">`:`<span>${tkv(myAv())}</span>`)+`<b>${E((nm()||gName()||'Akun').slice(0,12))}</b>`;
+  if(!b){b=document.createElement('button');b.id='acct';host.insertBefore(b,host.firstChild)}
+  if(!USER){
+    if(!configured()){b.hidden=true;return}
+    b.dataset.o='glogin';b.setAttribute('aria-label','Masuk dengan Google');
+    b.innerHTML='<span>👤</span><div><b>Masuk</b><small>dengan Google</small></div>';b.hidden=false;return}
+  b.dataset.o='hub';b.setAttribute('aria-label','Akun saya');
+  const ph=myPh();let co=0;try{co=window.GCH?GCH.coins():0}catch(e){}
+  b.innerHTML=(ph?`<img src="${E(ph)}" alt="" referrerpolicy="no-referrer">`:`<span>${tkv(myAv())}</span>`)+`<div><b>${E((nm()||gName()||'Akun').slice(0,12))}</b><small class="gcoin">🪙 ${co} koin</small></div>`;
   b.hidden=false}
 async function syncUser(){await client();try{const {data}=await sb.auth.getSession();applyUser(data&&data.session&&data.session.user||null)}catch(e){applyUser(null)}return USER}
 async function googleLogin(){
@@ -406,6 +410,7 @@ window.ONL={
   async gsave(g){if(!sb||!USER)return false;try{const {error}=await sb.auth.updateUser({data:{aw_g:g}});return !error}catch(e){return false}},
   async gfresh(){if(!sb||!USER)return;try{const {data}=await sb.auth.getUser();if(data&&data.user)applyUser(data.user)}catch(e){}},
   ph:k=>phSeat(k),
+  okPh:u=>okPh(u),
   mine:()=>!!(ON&&S&&S.pl&&S.t===ON.seat&&!(S.pl[ON.seat]&&S.pl[ON.seat].isBot)),
   raw:()=>ON,
   bcast(ev,pl){try{if(!ch||!ON||!ON.started)return;const r=ch.send({type:'broadcast',event:ev,payload:pl});if(r&&r.catch)r.catch(()=>{})}catch(e){}},
@@ -444,7 +449,30 @@ function profile(msg){
   ${inRoom?'':'<button data-o="goonline">🌐 Main Online</button>'}
   <button class="sec" data-o="pback">${inRoom?'Kembali ke Ruang':'Tutup'}</button>
   <button class="pfdel" data-o="logout">Keluar dari akun</button>`)}
-function pBack(){if(ON&&!ON.started){PFOPEN=0;lobby()}else if(PFROM==='menu')menu();else hide()}
+/* ---------- menu akun (hub): foto, username, koin, gacha, kelas, keluar ---------- */
+function hub(msg){
+  if(!USER)return loginScreen();
+  PFOPEN=0;PFROM='hub';
+  const cur=myPh();let co=0,c=null;try{if(window.GCH){co=GCH.coins();c=GCH.cur()}}catch(e){}
+  const big=cur?`<img class="pfbig" src="${E(cur)}" alt="" referrerpolicy="no-referrer">`:`<div class="pfbig tk">${tkv(myAv())}</div>`;
+  const ok=msg&&/^✅/.test(msg);
+  show(`<h3>👤 Akun Saya</h3>
+  <div class="pfhead">${big}<b>${E(gName()||'Akun Google')}</b><small>${E(USER.email||'')}</small></div>
+  <div><span class="gcoin">🪙 ${co} koin</span></div>
+  <div class="pfl">Username pemain</div>
+  <input id="hn" maxlength="12" placeholder="Username" value="${E(nm()||gName().slice(0,12))}">
+  <button data-o="hname">💾 Simpan Username</button>
+  <button data-o="profile">📷 Edit Foto Profil</button>
+  ${gachaBtn()}
+  ${c?`<button class="gachab" data-o="gcol">🎭 Pilih Kelas<small>Dipakai: ${c.e} ${E(c.n)}</small></button>`:''}
+  ${msg?`<div class="oerr"${ok?' style="color:#2d8a4e"':''}>${E(msg)}</div>`:''}
+  <button class="sec" data-o="close">Tutup</button>
+  <button class="pfdel" data-o="logout">Keluar dari akun</button>`)}
+function saveName(){
+  const v=(($$('hn')&&$$('hn').value)||'').trim().slice(0,12);
+  if(!v)return hub('Username tidak boleh kosong.');
+  LS('aw_oname',v);try{renderChip()}catch(e){}hub('✅ Username disimpan.')}
+function pBack(){if(ON&&!ON.started){PFOPEN=0;lobby()}else if(PFROM==='menu')menu();else if(PFROM==='hub')hub();else hide()}
 /* mengirim foto terbaru ke baris ruang (hanya saat masih di lobi) */
 async function syncPh(){
   if(!ON||ON.started||!sb||!USER)return;
@@ -679,6 +707,8 @@ document.addEventListener('click',async e=>{
   else if(k=='glogin')googleLogin();
   else if(k=='logout')logout();
   else if(k=='profile')profile();
+  else if(k=='hub')hub();
+  else if(k=='hname')saveName();
   else if(k=='pm')setMode(o.dataset.m);
   else if(k=='pup'){const f=$$('pfile');if(f){f.value='';f.click()}}
   else if(k=='pdel')delPhoto();
@@ -688,7 +718,7 @@ document.addEventListener('click',async e=>{
   else if(k=='gp1')gachaPull(1);
   else if(k=='gp10')gachaPull(10);
   else if(k=='gcol')gachaCol();
-  else if(k=='gback')menu();
+  else if(k=='gback'){if(PFROM==='hub')hub();else menu()}
   else if(k=='geq'){if(window.GCH)GCH.equip(o.dataset.id);if(o.dataset.f==='r')gachaScreen();else gachaCol()}
   else if(k=='csave')cropSave();
   else if(k=='ccancel'){cropClose();profile()}
