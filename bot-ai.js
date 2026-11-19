@@ -29,6 +29,34 @@ function restore(o,k){setB(o,k,0);send({seat:k,b:0});try{render()}catch(e){}}
 function recv(x){const o=O();if(!o||!x)return;if(x.req!=null){REQ[x.req]=1;return}
   if(x.seat==null)return;setB(o,x.seat,!!x.b,x.why);try{render()}catch(e){}}
 
+/* ---- bar bawah papan: tombol Bot manual + tombol Lewati Giliran (20 dtk) ---- */
+function barCss(){if($$('botbar-css'))return;const s=document.createElement('style');s.id='botbar-css';
+  s.textContent='#botbar{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font-family:inherit}'+
+  '#botbar[hidden]{display:none}.bw.hasbar{margin-bottom:var(--bbh,56px)!important}'+
+  '#botbtn{font:700 13px system-ui,sans-serif;padding:6px 12px;border:3px solid #3b2314;border-radius:14px;background:linear-gradient(#fff6dc,#f9e2b0);color:#3b2314;box-shadow:0 3px 0 #3b2314;cursor:pointer;white-space:nowrap;touch-action:manipulation}'+
+  '#botbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2314}#botbtn.on{background:linear-gradient(#7fd99a,#3fae66);color:#10331d}'+
+  '#botbar #sk{position:static;transform:none;top:auto;padding:3px 4px 3px 10px;font-size:12px;border-radius:12px;box-shadow:0 3px 0 #3b2314;border-color:#3b2314}'+
+  '#botbar #sk button{padding:6px 10px;font-size:12px}';document.head.appendChild(s)}
+function ensureBar(){const bw=document.querySelector('.bw');if(!bw)return null;let b=$$('botbar');
+  if(!b){barCss();b=document.createElement('div');b.id='botbar';b.hidden=true;
+    b.innerHTML='<button type="button" id="botbtn" data-bot="on">🤖 Serahkan ke Bot</button>';bw.appendChild(b)}
+  else if(b.parentNode!==bw)bw.appendChild(b);
+  const sk=$$('sk');if(sk&&sk.parentNode!==b)b.appendChild(sk);return b}
+let flashT=0;
+function flash(msg){const bt=$$('botbtn');if(!bt)return;bt.textContent=msg;clearTimeout(flashT);flashT=setTimeout(()=>{flashT=0;barUpdate()},2200)}
+function barUpdate(){const o=O(),bar=ensureBar();if(!bar)return;const bw=bar.parentNode;
+  if(!o||S.over){bar.hidden=true;bw.classList.remove('hasbar');return}
+  bar.hidden=false;bw.classList.add('hasbar');
+  const bt=$$('botbtn'),on=!!o.bots[o.seat];bt.classList.toggle('on',on);
+  bt.dataset.bot=on?'resume':'on';
+  if(!flashT)bt.textContent=on?(WANT?'⏳ Meminta…':'🙋 Ambil Kembali'):'🤖 Serahkan ke Bot';
+  bw.style.setProperty('--bbh',(bar.offsetHeight+14)+'px')}
+new MutationObserver(()=>{if($$('sk')&&$$('botbar')&&$$('sk').parentNode!==$$('botbar'))$$('botbar').appendChild($$('sk'))}).observe(document.body,{childList:true});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bot="on"]');if(!b)return;
+  const o=O();if(!o||S.over||o.bots[o.seat])return;
+  if(nextHuman(o,o.seat)<0){flash('Tidak ada pemain lain online');return}
+  mark(o,o.seat,'manual');barUpdate()});
+
 function banner(on){let e=$$('botban');if(!on){if(e)e.hidden=true;return}
   if(!e){e=document.createElement('div');e.id='botban';
     e.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:87;max-width:92vw;display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:14px;border:3px solid #3b2314;background:#fff6dc;color:#3b2314;font:700 13px system-ui;box-shadow:0 4px 0 #3b2314';
@@ -37,20 +65,19 @@ function banner(on){let e=$$('botban');if(!on){if(e)e.hidden=true;return}
 document.addEventListener('click',e=>{if(e.target.closest('[data-bot="resume"]')){const o=O();if(o){WANT=WANT||Date.now();send({req:o.seat})}}});
 
 /* ---- deteksi disconnect (Presence) / idle >20 dtk di gilirannya ---- */
-function watch(){const o=O();if(!o||S.over){banner(0);return}
+function watch(){const o=O();if(!o||S.over){banner(0);try{barUpdate()}catch(e){}return}
   const now=Date.now();if(!t0)t0=now;wrapGCH();
   S.pl.forEach((p,k)=>{if(k===o.seat)return;if(pres(o,k))delete GS[k];else if(!GS[k])GS[k]=now});
-  banner(!!o.bots[o.seat]);try{sync()}catch(e){}
+  banner(0);try{sync()}catch(e){}try{barUpdate()}catch(e){}
   /* minta ambil kembali berulang tiap detik (pesan sekali kirim bisa hilang); bila tak ada manusia lain online, ambil sendiri */
   if(o.bots[o.seat]){if(WANT){send({req:o.seat});if(acting(o)<0||Date.now()-WANT>4000){restore(o,o.seat);WANT=0}}}else WANT=0;
-  {const rb=document.querySelector('[data-bot="resume"]');if(rb)rb.textContent=WANT?'Meminta…':'Ambil Kembali'}
   const ah=acting(o);if(ah<0||now-t0<8000)return;
   const mk=S.t===ah?nextHuman(o,ah):ah;   /* penanda idle: host; bila host sendiri yg idle, manusia berikutnya */
   S.pl.forEach((p,k)=>{if(p.out||k===o.seat)return;
     if(!o.bots[k]){
       if(ah===o.seat&&!pres(o,k)&&GS[k]&&now-GS[k]>GRACE)mark(o,k,'gone');
       else if(mk===o.seat&&k===S.t&&now-(o.act||now)>IDLE)mark(o,k,'idle')}
-    else if(ah===o.seat&&((WHY[k]!=='idle'&&pres(o,k)&&!GS[k])||REQ[k])&&!(k===S.t&&(S.busy||!$$('m').hidden)))restore(o,k)})}
+    else if(ah===o.seat&&((WHY[k]!=='idle'&&WHY[k]!=='manual'&&pres(o,k)&&!GS[k])||REQ[k])&&!(k===S.t&&(S.busy||!$$('m').hidden)))restore(o,k)})}
 setInterval(watch,1000);
 
 /* ---- AI bot (online & offline) ---- */

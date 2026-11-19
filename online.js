@@ -336,7 +336,7 @@ function skipCheck(){
   let b=$$('sk');
   if(!ON||!ON.started||!ON.inited||!S||!S.pl||S.over||S.t===ON.seat||(S.pl[S.t]&&S.pl[S.t].isBot)){if(b)b.hidden=true;return}
   const h=(ON.players||[])[S.t],away=!!(h&&ON.pres&&!ON.pres.has(h.id));
-  const idle=Date.now()-(ON.act||Date.now()),need=away?20000:90000;
+  const idle=Date.now()-(ON.act||Date.now()),need=20000;
   if(idle<need){if(b)b.hidden=true;return}
   extraCss();
   if(!b){b=document.createElement('div');b.id='sk';b.innerHTML='<span id="skt"></span><button data-k="skip">⏭ Lewati Giliran</button>';document.body.appendChild(b)}
