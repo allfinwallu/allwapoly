@@ -546,12 +546,17 @@ html:has(#game:not([hidden])) body{background:transparent}
 <div class="mlogos"><img id="mlogo" alt="ALLWAPOLY - Indonesia's Adventure Guide"></div>
 <div class="mrow"><button class="tbtn" data-t="open">❔ Cara Main</button><button class="tbtn" data-pt="open">🎨 Tutorial</button><button class="tbtn" data-cr="open">💛 Terima Kasih</button></div>
 <div id="mgrid">
-<button data-m="off" class="big offbtn">🏠 Monopoli Offline<small>1 perangkat · lawan bot</small></button>
-<button data-a="online" class="big onbtn">🌐 Monopoli Online<small>beda perangkat</small></button>
-<button data-ludo="open" class="big ludobtn">🎲 Ludo<small>offline &amp; online</small></button>
-<button data-ut="open" class="big utbtn">🐍 Ular Tangga Nusantara<small>offline &amp; online</small></button>
+<button data-m="mono" class="big gcard" aria-label="Monopoli"><img src="logo-monopoli.webp" alt="Allwapoly"></button>
+<button data-ludo="open" class="big gcard" aria-label="Ludo"><img src="logo-ludo.webp" alt="Ludo"></button>
+<button data-ut="open" class="big gcard" aria-label="Ular Tangga"><img src="logo-ulartangga.webp" alt="Ular Tangga"></button>
 </div>
-<div id="offp" hidden><div class="offin"><h2>🏠 Monopoli Offline</h2>
+<div id="mph" hidden><div class="mphc"><img class="mphl" src="logo-monopoli.webp" alt="Allwapoly">
+<div class="mpms">
+<button type="button" class="mpm" data-m="off"><i>🏠</i><span><b>Offline</b><small>1 perangkat · boleh lawan bot · lanjutkan game tersimpan</small></span></button>
+<button type="button" class="mpm on" data-a="online"><i>🌐</i><span><b>Online</b><small>Main bareng teman beda perangkat · buat atau gabung ruang</small></span></button>
+</div>
+<button type="button" class="mpb" data-m="mpx">← Kembali ke Menu</button></div></div>
+<div id="offp" hidden><div class="offin"><div class="mplate"><img src="logo-monopoli.webp" alt="Allwapoly"></div><h2>🏠 Offline</h2>
 <div id="gm"></div><div id="np"></div><div id="bt"></div><div id="nm"></div><div id="rs"></div>
 <button data-a="start" class="big">Mulai Main</button>
 <button class="big offx" data-m="offx">← Kembali ke Menu</button></div></div>
@@ -1172,6 +1177,27 @@ addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)})();
 #acct>div{display:flex;flex-direction:column;line-height:1.1;min-width:0}
 #acct small{font-size:11px;font-weight:600;color:#ffd75e}
 #acct small.gcoin{font-size:11px}
+
+/* ---- kartu logo & layar awal Monopoli ---- */
+#setup button.gcard{background:linear-gradient(#fff6dc,#f9e2b0);color:#3b2314;padding:8px 12px;box-shadow:0 5px 0 #3b2314,inset 0 0 0 3px #f6b73c}
+#setup button.gcard:active{box-shadow:0 1px 0 #3b2314,inset 0 0 0 3px #f6b73c}
+#setup button.gcard img{display:block;margin:0 auto;max-width:100%;max-height:96px;object-fit:contain;pointer-events:none}
+.mplate{margin:0 auto 12px;padding:8px 14px;border:4px solid #3b2314;border-radius:22px;background:linear-gradient(#fff6dc,#f9e2b0);box-shadow:0 5px 0 #1e0f07,inset 0 0 0 3px #f6b73c}
+.mplate img{display:block;margin:0 auto;max-width:100%;max-height:110px;object-fit:contain}
+#offp{z-index:64}
+#mph{position:fixed;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;background:radial-gradient(ellipse at 50% 40%,#2a120acc,#000d)}
+#mph[hidden]{display:none}
+.mphc{width:100%;max-width:400px;max-height:96vh;overflow:auto;padding:16px;text-align:center;background:linear-gradient(#fff6dc,#f9e2b0);border:5px solid #3b2314;border-radius:26px;box-shadow:0 8px 0 #1e0f07,0 16px 30px #000a,inset 0 0 0 3px #f6b73c;font-family:'Fredoka','Baloo 2',Nunito,system-ui,sans-serif;font-weight:600;color:#3b2314}
+.mphl{display:block;margin:0 auto 10px;max-width:100%;max-height:150px;object-fit:contain}
+.mpms{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
+#setup .mphc button{font-family:inherit;font-weight:700;color:#fff;text-shadow:0 2px 0 #3b231488;border:3px solid #3b2314;border-radius:18px;background:linear-gradient(#ffa02e,#e8651a 55%,#c0392b);box-shadow:0 5px 0 #3b2314,inset 0 2px 0 #fff6;transition:transform .08s,box-shadow .08s}
+#setup .mphc button:active{transform:translateY(4px);box-shadow:0 1px 0 #3b2314,inset 0 2px 0 #fff6}
+#setup .mphc button.mpm{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:12px 14px;text-align:left}
+#setup .mphc button.mpm.on{background:linear-gradient(#4fb3ff,#1f6feb 55%,#0b3d91)}
+.mpm i{font-style:normal;font-size:34px;line-height:1;flex:none}
+.mpm b{display:block;font:400 21px 'Lilita One','Fredoka',system-ui,sans-serif}
+.mpm small{display:block;margin-top:2px;font-size:12.5px;font-weight:600;line-height:1.25;opacity:.95;text-shadow:none}
+#setup .mphc button.mpb{display:block;width:100%;margin:0;padding:10px;font-size:16px;background:linear-gradient(#b07a45,#7a5230)}
 </style>
 <script>
 (function(){
@@ -1210,9 +1236,11 @@ const $=id=>document.getElementById(id);
 const op=()=>$('offp');
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-m]');if(!t)return;
  const a=t.dataset.m,p=op();if(!p)return;
- if(a==='off'){p.hidden=false;p.scrollTop=0}else if(a==='offx')p.hidden=true});
+ const h=$('mph');
+ if(a==='mono'){if(h)h.hidden=false}else if(a==='mpx'){if(h)h.hidden=true}
+ else if(a==='off'){p.hidden=false;p.scrollTop=0}else if(a==='offx')p.hidden=true});
 /* saat game mulai (setup disembunyikan) panel ikut ditutup */
-const su=$('setup');if(su&&window.MutationObserver)new MutationObserver(()=>{if(su.hidden&&op())op().hidden=true}).observe(su,{attributes:true,attributeFilter:['hidden']});
+const su=$('setup');if(su&&window.MutationObserver)new MutationObserver(()=>{if(su.hidden){if(op())op().hidden=true;if($('mph'))$('mph').hidden=true}}).observe(su,{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#offp [data-a="start"]'))setTimeout(()=>{if(op())op().hidden=true},0)});
 })();
 </script>

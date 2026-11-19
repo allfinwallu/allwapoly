@@ -93,6 +93,8 @@ body.lud-on #fw{z-index:67!important}
 .lud-rk{display:flex;align-items:center;gap:8px;padding:6px 10px;margin:0 0 6px;border:3px solid #3b2314;border-left-width:10px;border-radius:12px;background:#fffdf5;text-align:left;font-size:16px}
 .lud-rk span{font-size:24px}
 
+.lud-logo{display:block;margin:0 auto 8px;max-width:100%;max-height:150px;object-fit:contain}
+.lud-logo.sm{max-height:84px;margin-bottom:6px}
 .lud-hero{font-size:56px;line-height:1;margin:0 0 2px;filter:drop-shadow(0 4px 0 #3b231455)}
 .lud-modes{display:flex;flex-direction:column;gap:10px;margin:2px 0 10px}
 .lud-card button.lud-mode{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:12px 14px;text-align:left;color:#fff;text-shadow:0 2px 0 #3b231488;border:3px solid #3b2314;border-radius:18px;background:linear-gradient(#ffa02e,#e8651a 55%,#c0392b);box-shadow:0 5px 0 #3b2314,inset 0 2px 0 #fff6;transition:transform .08s,box-shadow .08s}

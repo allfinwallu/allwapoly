@@ -103,15 +103,15 @@ function openHub(){
  root.hidden=false;$('lud-st').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('lud-on');hubUI()}
 function hubUI(){
  const sv=!!loadSave();
- $('lud-st').innerHTML='<div class="lud-card"><div class="lud-hero">🎲</div><h3>Ludo</h3><p>Keluarkan 4 bidakmu dari markas dengan angka 6, lalu antar semuanya ke Home!</p>'+
+ $('lud-st').innerHTML='<div class="lud-card"><img class="lud-logo" src="logo-ludo.webp" alt="Ludo"><p>Keluarkan 4 bidakmu dari markas dengan angka 6, lalu antar semuanya ke Home!</p>'+
  '<div class="lud-modes">'+
- '<button type="button" class="lud-mode" data-l="hoff"><i>🏠</i><span><b>Ludo Offline</b><small>'+(sv?'Ada permainan tersimpan · bisa dilanjutkan':'2-6 pemain, 1 perangkat · boleh lawan bot')+'</small></span></button>'+
- '<button type="button" class="lud-mode on" data-l="hon"><i>🌐</i><span><b>Ludo Online</b><small>Main bareng teman beda perangkat · buat atau gabung ruang</small></span></button>'+
+ '<button type="button" class="lud-mode" data-l="hoff"><i>🏠</i><span><b>Offline</b><small>'+(sv?'Ada permainan tersimpan · bisa dilanjutkan':'2-6 pemain, 1 perangkat · boleh lawan bot')+'</small></span></button>'+
+ '<button type="button" class="lud-mode on" data-l="hon"><i>🌐</i><span><b>Online</b><small>Main bareng teman beda perangkat · buat atau gabung ruang</small></span></button>'+
  '</div>'+
  '<button class="lud-btn sec" data-l="help">❔ Aturan Main</button><button class="lud-btn sec" data-l="exit">← Kembali ke Menu</button></div>'}
 function setupUI(){
  const n=CFG.n;
- $('lud-st').innerHTML='<div class="lud-card"><h3>🏠 Ludo Offline</h3><p>Atur jumlah pemain, warna, token, dan nama. Jadikan pemain sebagai bot dengan tombol 🤖.</p>'+
+ $('lud-st').innerHTML='<div class="lud-card"><img class="lud-logo sm" src="logo-ludo.webp" alt="Ludo"><h3>🏠 Offline</h3><p>Atur jumlah pemain, warna, token, dan nama. Jadikan pemain sebagai bot dengan tombol 🤖.</p>'+
  '<div class="lud-cnt"><button class="lud-btn" data-l="n" data-v="'+Math.max(2,n-1)+'" '+(n<=2?'disabled':'')+'>−</button><div><b>'+n+'</b> pemain</div><button class="lud-btn" data-l="n" data-v="'+Math.min(6,n+1)+'" '+(n>=6?'disabled':'')+'>+</button></div>'+
  CFG.pl.slice(0,n).map((p,k)=>'<div class="lud-row"><button class="lud-sw" data-l="col" data-k="'+k+'" style="--c:'+COL[p.c].c+'" aria-label="Ganti warna ('+COL[p.c].n+')" title="'+COL[p.c].n+'">.</button>'+
   '<button class="lud-tk" data-l="tok" data-k="'+k+'" aria-label="Pilih token karakter" title="Token karakter">'+(p.tok>=0?'<img src="tk'+p.tok+'.webp" alt="">':'🙂')+'</button>'+
