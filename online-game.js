@@ -1,0 +1,295 @@
+/* Allwapoly - Online Game: Ludo & Ular Tangga Nusantara (beda perangkat)
+   Memakai tabel `rooms` Supabase yang SAMA dengan Monopoli (tidak perlu SQL baru).
+   Jenis game disimpan di players[0].g ('ludo' | 'ut'), jadi Monopoli mengabaikan ruang ini.
+
+   Cara kerja: pemain yang sedang GILIRAN memegang permainan (menjalankan aturan + animasi),
+   lalu mengirim snapshot state:
+     - lewat Realtime broadcast  -> cepat, tiap langkah bidak (pemain lain melihat gerakannya)
+     - lewat tabel rooms         -> tersimpan, dipakai untuk masuk lagi / pemain yang tertinggal
+   Urutan snapshot ditentukan pasangan (ep, seq); snapshot lama otomatis diabaikan.
+   Pemain yang tidak aktif bisa dilewati gilirannya oleh pemain lain (ep naik 1).
+
+   Game (ludo.js / ular.js) cukup menyediakan: init(players) show(state,seat) apply(state) skip(state) stop()
+   dan memanggil OGX.push(snapshot) saat state berubah. */
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const GM={
+  ludo:{n:'Ludo',e:'🎲',max:6,mod:()=>window.LUDO&&window.LUDO.og},
+  ut:{n:'Ular Tangga Nusantara',e:'🐍',max:8,mod:()=>window.UT&&window.UT.og}};
+const IDLE_MS=30000;                     /* tombol "Lewati Giliran" muncul bila tak ada gerakan selama ini */
+const O=()=>window.ONL;
+const rc=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
+let ON=null,ch=null,poll=0,skT=0,GAME='ludo';
+const MOD=()=>ON&&GM[ON.game]&&GM[ON.game].mod();
+const SB=()=>O().sb();
+const CID=()=>O().cid();
+const key=st=>{const c=Object.assign({},st);delete c.ep;delete c.seq;return JSON.stringify(c)};
+const newer=s=>!!s&&ON&&((s.ep|0)>ON.ep||((s.ep|0)===ON.ep&&(s.seq|0)>ON.seq));
+
+/* ---------- tampilan overlay ---------- */
+function css(){if($('ogcss'))return;const s=document.createElement('style');s.id='ogcss';s.textContent=`
+#og{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(ellipse at 50% 40%,#2a120acc,#000d);overflow:auto;font-family:'Fredoka','Baloo 2',Nunito,system-ui,sans-serif;font-weight:600;color:#3b2314}
+#og[hidden]{display:none}
+#og *{box-sizing:border-box}
+#og .ogc{width:min(100%,380px);max-height:94vh;overflow:auto;background:linear-gradient(#fff6dc,#f9e2b0);border:5px solid #3b2314;border-radius:24px;box-shadow:0 8px 0 #1e0f07,0 16px 30px #000a,inset 0 0 0 3px #f6b73c;padding:16px;text-align:center}
+#og h3{display:inline-block;margin:2px 0 10px;padding:4px 16px;font:400 20px 'Lilita One','Fredoka',system-ui,sans-serif;color:#fff;background:linear-gradient(#5fd068,#1f8f3a 55%,#0f5f26);border:3px solid #3b2314;border-radius:14px;text-shadow:0 2px 0 #3b2314}
+#og p{margin:0 0 10px;font-size:14px;color:#5a3a1a}
+#og input{display:block;width:100%;margin:0 0 8px;font:600 15px 'Fredoka',system-ui,sans-serif;color:#3b2314;background:#fffdf5;border:3px solid #3b2314;border-radius:12px;padding:8px 10px;text-align:center}
+#og button{display:block;width:100%;margin:8px 0 0;font:inherit;font-weight:700;cursor:pointer;color:#fff;text-shadow:0 2px 0 #3b231488;border:3px solid #3b2314;border-radius:14px;background:linear-gradient(#ffa02e,#e8651a 55%,#c0392b);box-shadow:0 4px 0 #3b2314,inset 0 2px 0 #fff6;padding:10px 14px}
+#og button:active{transform:translateY(3px);box-shadow:0 1px 0 #3b2314,inset 0 2px 0 #fff6}
+#og button:disabled{opacity:.5;filter:grayscale(.5)}
+#og button.sec{background:linear-gradient(#b07a45,#7a5230)}
+#og .or{margin:10px 0 6px;font-size:13px;color:#7a5230}
+#og .code{font:400 34px 'Lilita One','Fredoka',system-ui,sans-serif;letter-spacing:.25em;color:#c0392b;background:#fffdf5;border:3px dashed #3b2314;border-radius:12px;padding:6px 0 6px .25em;margin:4px 0 6px}
+#og .oerr{margin:8px 0 0;padding:6px 8px;border-radius:10px;background:#ffe3e0;color:#b3261e;font-size:13px}
+#og .pls{margin:10px 0 2px;text-align:left}
+#og .pls>div{display:flex;align-items:center;gap:8px;padding:5px 8px;margin:4px 0;background:#fffdf5;border:2px solid #3b2314;border-radius:12px;font-size:14px}
+#og .pls .tkb{flex:none;width:32px;height:32px;border-radius:50%;overflow:hidden;border:2px solid #3b2314;background:#eee;display:flex;align-items:center;justify-content:center}
+#og .pls .tkb img{width:100%;height:100%;object-fit:cover;display:block}
+#og .pls .me{cursor:pointer;outline:3px solid #f6b73c}
+#ogsk{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:99998;display:flex;align-items:center;gap:8px;background:#fff6dc;color:#3b2314;border:3px solid #3b2314;border-radius:14px;padding:6px 8px 6px 12px;box-shadow:0 6px 20px #0006;font:600 13px 'Fredoka',system-ui,sans-serif;max-width:94vw}
+#ogsk[hidden]{display:none}
+#ogsk button{padding:7px 10px;font:700 13px 'Fredoka',system-ui,sans-serif;white-space:nowrap;background:#e8a317;color:#1d1d1f;border:2px solid #3b2314;border-radius:10px;cursor:pointer}`;
+  document.head.appendChild(s)}
+function show(h){css();let e=$('og');
+  if(!e){e=document.createElement('div');e.id='og';document.body.appendChild(e);e.addEventListener('click',onClick)}
+  e.innerHTML='<div class="ogc">'+h+'</div>';e.hidden=false}
+function hide(){const e=$('og');if(e)e.hidden=true}
+
+/* ---------- menu: masuk / buat / gabung ---------- */
+async function open(game){
+  if(!GM[game])return;GAME=game;
+  if(!O()||!O().configured||!O().configured())
+    return show('<h3>🌐 Main Online belum aktif</h3><p>Isi <b>supabase-config.js</b> dengan Project URL dan anon key Supabase, lalu jalankan <b>supabase-setup.sql</b>. Panduan ada di PETUNJUK-ONLINE.md.</p><button class="sec" data-g="close">OK</button>');
+  try{await O().syncUser()}catch(e){return loginScreen(e&&e.message)}
+  if(!O().user())return loginScreen();
+  menu(game)}
+function loginScreen(msg){
+  show(`<h3>🔐 Masuk untuk Main Online</h3><p>Login dengan akun Google dulu supaya temanmu bisa mengenali kamu di ruang.</p>
+  <button data-g="login">Masuk dengan Google</button>${msg?`<div class="oerr">${E(msg)}</div>`:''}<button class="sec" data-g="close">Batal</button>`)}
+function menu(game,msg){
+  GAME=game;const g=GM[game],me=O().me(),sv=LS('aw_og');
+  show(`<h3>${g.e} ${E(g.n)} Online</h3><p>Main bareng teman di perangkat berbeda. Maksimal ${g.max} pemain.</p>
+  <input id="ogn" maxlength="12" placeholder="Namamu" value="${E(me.name||'')}">
+  <button data-g="create">➕ Buat Ruang Baru</button>
+  <div class="or">atau gabung dengan kode ruang</div>
+  <input id="ogc" maxlength="5" placeholder="KODE" value="${sv&&sv.game===game?E(sv.code):''}" style="text-transform:uppercase;letter-spacing:.2em">
+  <button data-g="join">🚪 Gabung / Masuk Lagi</button>
+  ${msg?`<div class="oerr">${E(msg)}</div>`:''}<button class="sec" data-g="close">Batal</button>`)}
+function mk(){const me=O().me(),v=(($('ogn')&&$('ogn').value)||'').trim();if(v)LS('aw_oname',v);
+  const o={id:me.id,name:v||me.name||'Pemain',av:me.av};if(me.ph)o.ph=me.ph;if(me.cls)o.cls=me.cls;return o}
+const getCode=()=>(($('ogc')&&$('ogc').value)||'').trim().toUpperCase();
+const kindOf=r=>{const g=r&&r.players&&r.players[0]&&r.players[0].g;return g||''};
+
+async function create(){
+  try{await O().client();const me=mk();me.g=GAME;let code,err=null;
+    for(let i=0;i<6;i++){code=rc();const {error}=await SB().from('rooms').insert({code,status:'lobby',players:[me],ver:0});err=error;if(!error)break;if(error.code!=='23505')break}
+    if(err)return menu(GAME,'Gagal membuat ruang: '+err.message+' (sudah menjalankan supabase-setup.sql?)');
+    enter(code,0,true,{ver:0,status:'lobby',players:[me]})}
+  catch(e){menu(GAME,e&&e.message)}}
+async function join(){
+  const code=getCode();if(code.length<4)return menu(GAME,'Masukkan kode ruang.');
+  try{await O().client();const me=mk(),g=GM[GAME];
+    for(let i=0;i<5;i++){
+      const {data,error}=await SB().from('rooms').select('*').eq('code',code).maybeSingle();
+      if(error)return menu(GAME,'Gagal: '+error.message);
+      if(!data)return menu(GAME,'Ruang '+code+' tidak ditemukan.');
+      const kd=kindOf(data);
+      if(kd!==GAME)return menu(GAME,kd&&GM[kd]?'Kode ini ruang '+GM[kd].n+', bukan '+g.n+'.':'Kode ini ruang Monopoli. Gabung lewat tombol Main Online di menu utama.');
+      let pl=data.players||[];const seat=pl.findIndex(p=>p.id===me.id);
+      if(seat>=0)return enter(code,seat,seat===0,data);
+      if(data.status!=='lobby')return menu(GAME,'Permainan di ruang ini sudah dimulai.');
+      if(pl.length>=g.max)return menu(GAME,'Ruang penuh (maks. '+g.max+' pemain).');
+      const used=new Set(pl.map(p=>p.av));let a=Number.isInteger(me.av)?me.av:0;if(used.has(a)){a=0;while(used.has(a))a++}me.av=a;
+      pl=[...pl,me];
+      const {data:u,error:e2}=await SB().from('rooms').update({players:pl,ver:data.ver+1}).eq('code',code).eq('ver',data.ver).select();
+      if(e2)return menu(GAME,'Gagal: '+e2.message);
+      if(u&&u.length)return enter(code,pl.length-1,false,u[0])}
+    menu(GAME,'Ruang sedang ramai, coba lagi.')}
+  catch(e){menu(GAME,e&&e.message)}}
+
+/* ---------- koneksi ---------- */
+function leaveNet(){
+  try{if(ch&&SB())SB().removeChannel(ch)}catch(e){}ch=null;
+  clearInterval(poll);poll=0;clearInterval(skT);skT=0;
+  if(ON){clearTimeout(ON.tmD)}ON=null;
+  const b=$('ogsk');if(b)b.hidden=true}
+function enter(code,seat,host,row){
+  leaveNet();
+  ON={code,game:GAME,seat,host,ver:row.ver|0,players:row.players||[],started:0,ep:0,seq:0,lastJs:'',lastT:-1,act:Date.now(),pres:null,rt:0,cur:null,over:0,busyD:0,dirty:0,tmD:0};
+  LS('aw_og',{code,game:GAME});
+  const sbx=SB();
+  ch=sbx.channel('og-'+code,{config:{presence:{key:CID()}}})
+    .on('postgres_changes',{event:'*',schema:'public',table:'rooms',filter:'code=eq.'+code},p=>{
+      if(p.eventType==='DELETE'){if(ON&&!ON.started){leaveNet();LS('aw_og',null);menu(GAME,'Host menutup ruang.')}return}
+      onRow(p.new)})
+    .on('presence',{event:'sync'},()=>{if(ON&&ON.code===code&&ch){try{ON.pres=new Set(Object.keys(ch.presenceState()))}catch(e){}}})
+    .on('broadcast',{event:'gs'},m=>{const p=m&&m.payload;if(ON&&p&&p.s!==ON.seat)recv(p.st)})
+    .subscribe(st=>{if(ON&&ON.code===code){ON.rt=(st==='SUBSCRIBED');if(ON.rt){try{ch.track({t:Date.now()})}catch(e){}}}});
+  skT=setInterval(skipCheck,1000);
+  let tick=0;
+  poll=setInterval(async()=>{if(document.hidden||!ON)return;tick++;
+    try{
+      if(!ON.rt){const {data}=await SB().from('rooms').select('*').eq('code',ON.code).maybeSingle();if(data)onRow(data);return}
+      if(tick%7)return;                       /* realtime aktif: cek ringan tiap ~21 dtk */
+      const {data:v}=await SB().from('rooms').select('ver').eq('code',ON.code).maybeSingle();
+      if(v&&v.ver>ON.ver){const {data}=await SB().from('rooms').select('*').eq('code',ON.code).maybeSingle();if(data)onRow(data)}}
+    catch(e){}},3000);
+  if(row.status==='playing'&&row.state)begin(row);else lobby()}
+function onRow(r){
+  if(!ON||!r)return;
+  if(Array.isArray(r.players)){ON.players=r.players;const i=r.players.findIndex(p=>p.id===CID());if(i>=0)ON.seat=i}
+  if(r.ver>ON.ver)ON.ver=r.ver;
+  if(!ON.started){if(r.status==='playing'&&r.state)begin(r);else lobby();return}
+  if(r.state&&r.by!==ON.seat)recv(r.state)}
+
+/* ---------- lobi ---------- */
+const tk=(p,k)=>{const a=p.av!=null?p.av:k;
+  if(typeof tkv==='function'){try{return tkv(a)}catch(e){}}
+  return `<img src="tk${(a|0)%8}.webp" alt="">`};
+function lobby(){
+  if(!ON||ON.started)return;
+  const g=GM[ON.game],pl=ON.players||[],me=CID();
+  show(`<h3>${g.e} Ruang ${E(g.n)}</h3><p>Bagikan kode ini ke temanmu:</p><div class="code">${E(ON.code)}</div>
+  <button class="sec" data-g="copy" style="width:auto;display:inline-block;padding:6px 12px">📋 Salin kode</button>
+  <div class="pls">${pl.map((p,k)=>`<div><span class="tkb${p.id===me?' me':''}"${p.id===me?' data-g="av" title="Ganti gambar token"':''}>${tk(p,k)}</span><span>${E(p.name)}${k===0?' (host)':''}${p.id===me?' — kamu':''}</span></div>`).join('')}</div>
+  <p style="font-size:12px;margin:6px 0 0">${pl.length}/${g.max} pemain · ketuk gambar tokenmu untuk menggantinya</p>
+  ${ON.host?`<button data-g="start" ${pl.length<2?'disabled':''}>▶ Mulai Main (${pl.length} pemain)</button>`:'<p style="margin-top:10px">Menunggu host memulai permainan…</p>'}
+  <button class="sec" data-g="out">Keluar Ruang</button>`)}
+async function changeAv(a){
+  if(!ON||ON.started)return;
+  try{for(let i=0;i<4;i++){
+    const {data}=await SB().from('rooms').select('*').eq('code',ON.code).maybeSingle();
+    if(!data||data.status!=='lobby')return;
+    const pl=(data.players||[]).slice(),ix=pl.findIndex(p=>p.id===CID());if(ix<0)return;
+    if(pl.some((p,k)=>k!==ix&&p.av===a)){lobby();return}
+    pl[ix]=Object.assign({},pl[ix],{av:a});
+    const {data:u}=await SB().from('rooms').update({players:pl,ver:data.ver+1}).eq('code',ON.code).eq('ver',data.ver).select();
+    if(u&&u.length){ON.players=u[0].players;ON.ver=u[0].ver;try{localStorage.setItem('aw_oav',JSON.stringify(a))}catch(e){}lobby();return}}}
+  catch(e){}}
+async function startRoom(){
+  if(!ON||!ON.host)return;const m=MOD();
+  if(!m)return show('<h3>Game belum dimuat</h3><p>File game belum termuat. Muat ulang halaman lalu coba lagi.</p><button class="sec" data-g="out">Keluar Ruang</button>');
+  try{for(let i=0;i<5;i++){
+    const {data}=await SB().from('rooms').select('*').eq('code',ON.code).maybeSingle();if(!data)return;
+    const pl=data.players||[];if(pl.length<2)return;
+    const st=m.init(pl);st.ep=0;st.seq=0;
+    const {data:u}=await SB().from('rooms').update({status:'playing',state:st,ver:data.ver+1,by:ON.seat}).eq('code',ON.code).eq('ver',data.ver).select();
+    if(u&&u.length){ON.players=u[0].players;ON.ver=u[0].ver;return begin(u[0])}}}
+  catch(e){show('<h3>Gagal memulai</h3><p>'+E(e&&e.message||e)+'</p><button class="sec" data-g="out">Keluar Ruang</button>')}}
+async function leaveLobby(){
+  try{if(ON){const {data}=await SB().from('rooms').select('*').eq('code',ON.code).maybeSingle();
+    if(data&&data.status==='lobby'){
+      if(ON.host)await SB().from('rooms').delete().eq('code',ON.code);
+      else await SB().from('rooms').update({players:(data.players||[]).filter(p=>p.id!==CID()),ver:data.ver+1}).eq('code',ON.code)}}}catch(e){}
+  LS('aw_og',null);leaveNet();hide()}
+
+/* ---------- mulai & jalan ---------- */
+function begin(r){
+  if(!ON||ON.started)return;const m=MOD();
+  if(!m||!r.state)return;
+  ON.started=1;const st=r.state;ON.ep=st.ep|0;ON.seq=st.seq|0;ON.lastT=st.t;ON.lastJs=key(st);ON.act=Date.now();
+  if(st.over)ON.over=1;
+  hide();OGX.on=true;OGX.seat=ON.seat;LS('aw_og',{code:ON.code,game:ON.game,playing:1});
+  m.show(st,ON.seat)}
+
+/* terima snapshot dari pemain lain (broadcast atau tabel) */
+function recv(st){
+  if(!ON||!ON.started||!newer(st))return;const m=MOD();if(!m)return;
+  ON.ep=st.ep|0;ON.seq=st.seq|0;ON.act=Date.now();ON.lastT=st.t;ON.lastJs=key(st);
+  if(st.over)ON.over=1;
+  try{m.apply(st)}catch(e){try{console.warn('OG apply',e)}catch(x){}}
+  skipCheck()}
+
+/* kirim snapshot (dipanggil game oleh pemain yang sedang giliran) */
+function push(st,now){
+  if(!ON||!ON.started||!st)return;
+  const js=key(st);if(js===ON.lastJs)return;
+  ON.lastJs=js;st.ep=ON.ep;st.seq=++ON.seq;ON.cur=st;ON.act=Date.now();
+  const imp=!!now||st.t!==ON.lastT||!!st.over;ON.lastT=st.t;if(st.over)ON.over=1;
+  try{if(ch&&ON.rt){const r=ch.send({type:'broadcast',event:'gs',payload:{s:ON.seat,st}});if(r&&r.catch)r.catch(()=>{})}}catch(e){}
+  clearTimeout(ON.tmD);ON.tmD=setTimeout(dbw,imp?0:300)}
+async function dbw(){
+  if(!ON)return;if(ON.busyD){ON.dirty=1;return}
+  ON.busyD=1;const code=ON.code;let n=0;
+  try{do{ON.dirty=0;if(!ON||ON.code!==code||!ON.cur)break;n++;
+      const st=ON.cur,v=ON.ver+1;
+      const {data,error}=await SB().from('rooms').update({state:st,ver:v,by:ON.seat,status:'playing'}).eq('code',code).lt('ver',v).select('ver');
+      if(error){try{console.warn('OG db',error)}catch(e){}break}
+      if(data&&data.length){ON.ver=v}
+      else{ /* tabel sudah lebih baru (mis. giliranku dilewati, atau ver kami tertinggal) */
+        const {data:r}=await SB().from('rooms').select('*').eq('code',code).maybeSingle();if(!r)break;
+        if(r.ver>ON.ver)ON.ver=r.ver;
+        if(r.state&&newer(r.state)){recv(r.state);break}
+        ON.dirty=1}}
+    while(ON&&ON.dirty&&n<5)}
+  catch(e){}
+  finally{if(ON)ON.busyD=0}}
+
+/* ---------- lewati giliran pemain yang tidak aktif ---------- */
+function skipCheck(){
+  let b=$('ogsk');
+  const st=!!(ON&&ON.started&&!ON.over);
+  const t=ON?ON.lastT:-1;
+  if(!st||t<0||t===ON.seat){if(b)b.hidden=true;return}
+  const idle=Date.now()-ON.act;if(idle<IDLE_MS){if(b)b.hidden=true;return}
+  css();
+  if(!b){b=document.createElement('div');b.id='ogsk';b.innerHTML='<span id="ogskt"></span><button data-k="skip">⏭ Lewati Giliran</button>';document.body.appendChild(b);b.addEventListener('click',e=>{if(e.target.closest('[data-k="skip"]'))skipTurn()})}
+  const h=(ON.players||[])[t],away=!!(h&&ON.pres&&!ON.pres.has(h.id)),sec=Math.floor(idle/1000);
+  $('ogskt').innerHTML=(away?'📴 <b>':'😴 <b>')+E(h?h.name:'Pemain')+'</b> '+(away?'terputus':'belum jalan')+' · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  b.dataset.seat=t;b.hidden=false}
+async function skipTurn(){
+  if(!ON||ON.skipping)return;const b=$('ogsk'),stuck=b?+b.dataset.seat:-1;if(stuck<0)return;
+  const m=MOD();if(!m)return;ON.skipping=1;
+  try{
+    const {data}=await SB().from('rooms').select('*').eq('code',ON.code).maybeSingle();
+    if(!data||!data.state)return;
+    if(data.state.t!==stuck){onRow(data);return}         /* sudah dilewati / giliran sudah pindah */
+    const ns=m.skip(data.state);ns.ep=(data.state.ep|0)+1;ns.seq=0;
+    const {data:u,error}=await SB().from('rooms').update({state:ns,ver:data.ver+1,by:ON.seat,status:'playing'}).eq('code',ON.code).eq('ver',data.ver).select();
+    if(error){try{console.warn('OG skip',error)}catch(e){}return}
+    if(u&&u.length){ON.ver=u[0].ver;ON.act=Date.now();ON.cur=ns;recv(ns)}
+    else{const {data:r}=await SB().from('rooms').select('*').eq('code',ON.code).maybeSingle();if(r)onRow(r)}}
+  catch(e){}
+  finally{if(ON)ON.skipping=0;skipCheck()}}
+
+/* ---------- keluar & masuk lagi ---------- */
+function exitGame(){
+  const m=MOD();LS('aw_og',null);OGX.on=false;OGX.seat=-1;
+  leaveNet();
+  try{m&&m.stop()}catch(e){}
+  hide()}
+async function autoRejoin(){
+  const sv=LS('aw_og');if(!sv||!sv.playing||!O()||!O().configured||!O().configured())return;
+  try{await O().syncUser();if(!O().user())return;
+    const {data}=await SB().from('rooms').select('*').eq('code',sv.code).maybeSingle();
+    if(!data||data.status!=='playing'||!data.state||data.state.over||kindOf(data)!==sv.game){LS('aw_og',null);return}
+    const seat=(data.players||[]).findIndex(p=>p.id===CID());if(seat<0){LS('aw_og',null);return}
+    GAME=sv.game;enter(sv.code,seat,seat===0,data)}
+  catch(e){}}
+
+/* ---------- event ---------- */
+async function onClick(e){
+  const o=e.target.closest('[data-g]');if(!o)return;const k=o.dataset.g;
+  if(k==='close')hide();
+  else if(k==='login'){try{await O().google()}catch(x){loginScreen(x&&x.message)}}
+  else if(k==='create')create();
+  else if(k==='join')join();
+  else if(k==='start')startRoom();
+  else if(k==='out')leaveLobby();
+  else if(k==='copy'){try{await navigator.clipboard.writeText(ON.code);o.textContent='✅ Tersalin'}catch(x){o.textContent='Kode: '+ON.code}}
+  else if(k==='av'){
+    if(!ON||typeof avPick!=='function')return;
+    const ix=ON.players.findIndex(p=>p.id===CID()),taken=ON.players.filter((p,i)=>i!==ix&&p.av!=null).map(p=>p.av);
+    try{avPick(ix>=0&&ON.players[ix].av!=null?ON.players[ix].av:ix,taken,changeAv)}catch(x){}}}
+addEventListener('beforeunload',e=>{if(ON&&ON.started&&!ON.over){e.preventDefault();e.returnValue=''}});
+
+const OGX=window.OGX={on:false,seat:-1,
+  mine:k=>!!(ON&&ON.started&&k===ON.seat),
+  push,exit:exitGame};
+window.OGAME={open,exit:exitGame};
+setTimeout(autoRejoin,1200);
+})();

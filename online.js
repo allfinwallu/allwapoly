@@ -378,6 +378,7 @@ async function autoRejoin(){
   try{await syncUser();if(!USER)return;
     const {data}=await sb.from('rooms').select('*').eq('code',sv.code).maybeSingle();
     if(!data||data.status!=='playing'){LS('aw_room',{code:sv.code});return}
+    if(data.players&&data.players[0]&&data.players[0].g){LS('aw_room',null);return}
     const seat=(data.players||[]).findIndex(p=>p.id===CID);
     if(seat<0){LS('aw_room',null);return}
     await enter(sv.code,seat,seat===0,data)}catch(e){}}
@@ -397,6 +398,9 @@ window.ONL={
   on:()=>!!ON&&!!ON.started,
   info:()=>(ON&&ON.started)?{code:ON.code,seat:ON.seat,cid:CID,name:((ON.players||[])[ON.seat]||{}).name}:null,
   sb:()=>sb,
+  /* dipakai online-game.js (Ludo & Ular Tangga) */
+  client:()=>client(),syncUser:()=>syncUser(),user:()=>USER,cid:()=>CID,configured:()=>configured(),google:()=>googleLogin(),
+  me:()=>({id:CID,name:(nm()||gName()||'Pemain').slice(0,12),av:myAv(),ph:myPh(),cls:(()=>{try{const c=window.GCH&&GCH.cur();return c?c.id:undefined}catch(e){return undefined}})()}),
   uid:()=>USER?USER.id:null,
   gmeta:()=>meta().aw_g||null,
   async gsave(g){if(!sb||!USER)return false;try{const {error}=await sb.auth.updateUser({data:{aw_g:g}});return !error}catch(e){return false}},
@@ -630,6 +634,7 @@ async function joinRoom(){
       const {data,error}=await sb.from('rooms').select('*').eq('code',code).maybeSingle();
       if(error)return menu('Gagal: '+error.message);
       if(!data)return menu('Ruang '+code+' tidak ditemukan.');
+      if(data.players&&data.players[0]&&data.players[0].g)return menu('Kode ini ruang '+(data.players[0].g==='ludo'?'Ludo':'Ular Tangga')+'. Gabung lewat menu game itu (tombol 🌐 Main Online).');
       let pl=data.players||[];let seat=pl.findIndex(p=>p.id===CID);
       if(seat>=0)return enter(code,seat,seat===0,data);
       if(data.status!=='lobby')return menu('Permainan di ruang ini sudah dimulai.');
