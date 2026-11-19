@@ -311,7 +311,25 @@ function rewardOG(o){
   g.coins=Math.min(1e7,g.coins+n);g.done.push(o.id);if(g.done.length>30)g.done.shift();
   save();coinsEvt(g);return{st:'ok',n,won:!!o.won}}
 
-window.GCH={rewardOG,CL,T:TIERS,get,pf,fx,skillHtml,ld,pull,equip,finish,apply,sync:push,podium,rankMatch,mrCalc,
+/* ===== HADIAH JUARA (Ludo & Ular Tangga, offline lawan bot + online) =====
+   Juara 1 = 500 koin, juara 2 = 350, juara 3 = 250, dst. (tabel TM di atas, sama dengan mode durasi Allwapoly).
+   o:{id:id unik pertandingan (maks 24 huruf), rank:peringkat mulai 1}
+   Anti ganda lewat g.done. Mengembalikan {st:'ok',n,rank} | {st:'dup'} | {st:'nologin'} */
+function rewardRank(o){
+  const g=ld();if(!g||!o||!o.id)return{st:'nologin'};
+  if(g.done.indexOf(o.id)>=0)return{st:'dup'};
+  const rank=Math.min(Math.max(1,o.rank|0),TM.length),n=TM[rank-1];
+  g.coins=Math.min(1e7,g.coins+n);g.done.push(o.id);if(g.done.length>30)g.done.shift();
+  save();coinsEvt(g);return{st:'ok',n,rank}}
+const medalTxt=r=>r===1?'🥇':r===2?'🥈':r===3?'🥉':r+'.';
+/* HTML ringkas hadiah untuk dialog akhir permainan (offline) */
+function rankHtml(o){
+  const r=rewardRank(o);
+  if(r.st==='ok')return `<p class="gwin">🪙 +${r.n} koin · ${medalTxt(r.rank)} juara ${r.rank}${r.rank===1?' · hadiah utama!':''}</p>`;
+  if(r.st==='nologin')return '<p class="gwin">⚠️ Masuk dengan akun Google dulu agar koin hadiah tersimpan.</p>';
+  return ''}
+
+window.GCH={rewardOG,rewardRank,rankHtml,rewardTable:TM.slice(),CL,T:TIERS,get,pf,fx,skillHtml,ld,pull,equip,finish,apply,sync:push,podium,rankMatch,mrCalc,
   skillCd:SKILL_CD,cost:{one:PULL_COST,ten:PULL10_COST},pity:{rare:PITY_RARE,legend:PITY_LEGEND},base:BASE_CASH,
   cfg:o=>{try{if(o.priceK!=null)PRICE_K=+o.priceK;RW.bot.win=+o.botWin;RW.bot.extra=+o.botExtra;RW.bot.cap=+o.botCap;RW.bot.lose=+o.botLose;RW.on.win=+o.onWin;RW.on.extra=+o.onExtra;RW.on.cap=+o.onCap;RW.on.lose=+o.onLose}catch(e){}},
   cur:()=>{const g=ld();return g?get(g.cls):null},

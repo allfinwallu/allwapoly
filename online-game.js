@@ -242,19 +242,32 @@ function winSeat(st){
   const L=st.rank||st.ranks||st.order||st.fin||st.finish;
   if(Array.isArray(L)&&L.length){const f=L[0];if(typeof f==='number')return f;if(f&&typeof f.seat==='number')return f.seat;if(f&&typeof f.k==='number')return f.k}
   return -1}
+/* peringkat kursi k dari snapshot akhir: Ludo -> pl[k].rank (urutan finis); Ular Tangga -> pemenang juara 1, sisanya urut posisi petak */
+function seatRank(st,k){
+  try{
+    const pl=st.pl||[];
+    if(st.g==='ludo'){const r=pl[k]&&pl[k].rank|0;if(r>0)return r;
+      const done=pl.filter(p=>(p.rank|0)>0).length;return Math.min(pl.length||1,done+1)}
+    if(st.g==='ut'){const w=typeof st.win==='number'?st.win:winSeat(st);
+      if(k===w)return 1;
+      const me=pl[k]?pl[k].pos|0:0;
+      return 1+pl.filter((p,i)=>i!==k&&(i===w||(p.pos|0)>me||((p.pos|0)===me&&i<k))).length}
+    return winSeat(st)===k?1:2}catch(e){return 2}}
 function payout(st){
   try{
     if(!ON||!ON.started||ON.paid||!st||!st.over)return;
-    if(!window.GCH||!GCH.rewardOG)return;
+    if(!window.GCH||!GCH.rewardRank)return;
+    /* keluar sengaja di tengah game: tidak dapat hadiah */
+    try{if(st.gid&&JSON.parse(localStorage.getItem('aw_left')||'null')===st.gid){ON.paid=1;return}}catch(e){}
     ON.paid=1;
-    const ws=winSeat(st),humans=(ON.players||[]).length||2;
-    const r=GCH.rewardOG({id:'og'+ON.code,won:ws===ON.seat,humans});
-    if(r.st==='ok')coinToast(r.n,r.won);
+    const rank=seatRank(st,ON.seat);
+    const r=GCH.rewardRank({id:('og'+ON.code+(st.gid||'')).slice(0,24),rank});
+    if(r.st==='ok')coinToast(r.n,rank===1,false,rank);
     else if(r.st==='nologin')coinToast(0,false,true)}catch(e){}}
-function coinToast(n,won,nologin){
+function coinToast(n,won,nologin,rank){
   css();let b=$('ogcn');if(!b){b=document.createElement('div');b.id='ogcn';document.body.appendChild(b);
     b.style.cssText="position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100003;max-width:92vw;padding:10px 18px;border-radius:16px;background:linear-gradient(#ffd75e,#f6b73c);color:#3b2314;border:3px solid #3b2314;box-shadow:0 5px 0 #1e0f07;font:700 15px 'Fredoka',system-ui,sans-serif;text-align:center"}
-  b.textContent=nologin?'⚠️ Masuk dengan akun Google dulu agar koin hadiah tersimpan.':'🪙 +'+n+' koin · '+(won?'hadiah kemenangan!':'hadiah ikut bermain');
+  b.textContent=nologin?'⚠️ Masuk dengan akun Google dulu agar koin hadiah tersimpan.':'🪙 +'+n+' koin · '+(rank?(rank===1?'🥇 juara 1 · hadiah utama!':(rank===2?'🥈 ':rank===3?'🥉 ':'')+'juara '+rank):(won?'hadiah kemenangan!':'hadiah ikut bermain'));
   b.hidden=false;clearTimeout(b._t);b._t=setTimeout(()=>{b.hidden=true},7000)}
 
 /* ---------- lewati giliran pemain yang tidak aktif ---------- */

@@ -245,7 +245,11 @@ await endTurn()
 async function endTurn(){const p=cur(),s=p.sk;if(s.fresh)s.fresh=0;else if(s.cd>0)s.cd--;if(s.pcd>0)s.pcd--;
 U.t=(U.t+1)%U.pl.length;U.chain=0;U.extra=0;U.busy=0;render()}
 async function win(p){U.over=1;U.win=U.pl.indexOf(p);S_('win');call('bgStop');call('celebrate');V(p.n+' menang!');
-let rw='';if(UT_COIN){try{rw=GCH.finish({pl:U.pl,gid:U.gid},p)||''}catch(e){}}
+let rw='';
+/* hadiah koin offline: pemain manusia pertama (akun login), wajib ada lawan bot. Juara 1 = pemenang (500 koin), sisanya urut posisi petak. Online dibayar oleh online-game.js */
+if(!ONX()&&U.pl.some(q=>q.bot)){const mi=U.pl.findIndex(q=>!q.bot);
+ if(mi>=0){const w=U.pl.indexOf(p),rank=w===mi?1:1+U.pl.filter((q,k)=>k!==mi&&(k===w||q.pos>U.pl[mi].pos)).length;
+  try{rw=window.GCH&&GCH.rankHtml?GCH.rankHtml({id:U.gid,rank}):''}catch(e){}}}
 U.busy=0;render();
 const x=await modal(`<h3>🎉🏆 ${E(p.n)} menang!</h3><p>Dia sampai di petak 100, Jakarta!</p>${rw}`,ONX()?['🌐 Keluar Ruang']:['🔁 Main Lagi','🏠 Menu Utama'],null);
 call('celebrateStop');if(ONX()){ONX().exit();return}if(x===0)showMenu();else exit()}

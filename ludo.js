@@ -261,7 +261,7 @@ function startGame(){
  if(!cf.some(p=>!p.bot)){dlg('<h3>Minimal 1 manusia</h3><p>Matikan ikon 🤖 pada setidaknya satu pemain.</p>',['OK']);return}
  saveCfg();TK++;setGeo(CFG.n);
  L={pl:cf.map((p,k)=>{return{a:ARM[CFG.n][k],n:p.name.trim()||(p.bot?'Bot '+(cf.slice(0,k+1).filter(x=>x.bot).length):'Pemain '+(k+1)),c:p.c,bot:p.bot,tok:p.tok,tp:p.tp,pcs:[-1,-1,-1,-1],done:0,rank:0}}),
-    n:CFG.n,t:0,d:0,sixes:0,ph:'roll',busy:0,moves:null,order:[],log:[],over:0};
+    n:CFG.n,t:0,d:0,sixes:0,ph:'roll',busy:0,moves:null,order:[],log:[],over:0,gid:'ld'+Math.random().toString(36).slice(2,8)};
  mountBoard();
  say('Selamat bermain Ludo!');
  turn(false)}
@@ -286,7 +286,7 @@ function loadSave(){
 function resumeGame(){
  const sv=loadSave();if(!sv)return;TK++;setGeo(sv.n);
  L={n:sv.n,pl:sv.pl.map(p=>({a:p.a,n:String(p.n||'Pemain').slice(0,12),c:p.c,bot:!!p.bot,tok:Number.isInteger(p.tok)?p.tok:-1,tp:['p','n','b'].includes(p.tp)?p.tp:'b',pcs:p.pcs.slice(),done:p.done?1:0,rank:p.rank|0})),
-  t:sv.t,d:0,sixes:0,ph:'roll',busy:0,moves:null,order:[],log:[],over:0};
+  t:sv.t,d:0,sixes:0,ph:'roll',busy:0,moves:null,order:[],log:[],over:0,gid:'ld'+Math.random().toString(36).slice(2,8)};
  L.order=(sv.order||[]).map(i=>L.pl[i]).filter(Boolean);
  mountBoard();say('Permainan dilanjutkan.');turn(false)}
 
@@ -348,7 +348,11 @@ async function doMove(m){
 async function endGame(rm){
  L.over=1;L.ph='over';clearSave();if(!rm)sync(1);mark(null);ui();S_('win');try{typeof celebrate==='function'&&celebrate()}catch(e){}
  const med=['🥇','🥈','🥉'];
- const a=await dlg('<h3>🏆 Permainan Selesai!</h3>'+L.order.map((q,i)=>'<div class="lud-rk" style="border-left-color:'+COL[q.c].c+'"><span>'+(med[i]||(i+1)+'.')+'</span><b>'+esc(q.n)+'</b></div>').join(''),OX()?['🌐 Keluar Ruang']:['🔁 Main Lagi','Menu Utama']);
+ /* hadiah koin offline: pemain manusia pertama (akun login), wajib ada lawan bot; online dibayar oleh online-game.js */
+ let rw='';
+ if(!OX()&&L.gid&&L.pl.some(q=>q.bot)){const me=L.pl.find(q=>!q.bot);
+  if(me&&me.rank>0){try{rw=window.GCH&&GCH.rankHtml?GCH.rankHtml({id:L.gid,rank:me.rank}):''}catch(e){}}}
+ const a=await dlg('<h3>🏆 Permainan Selesai!</h3>'+L.order.map((q,i)=>'<div class="lud-rk" style="border-left-color:'+COL[q.c].c+'"><span>'+(med[i]||(i+1)+'.')+'</span><b>'+esc(q.n)+'</b></div>').join('')+rw,OX()?['🌐 Keluar Ruang']:['🔁 Main Lagi','Menu Utama']);
  try{typeof celebrateStop==='function'&&celebrateStop()}catch(e){}
  if(OX()){OX().exit();return}
  if(a===0)openSetup();else closeLudo()}
