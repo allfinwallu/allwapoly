@@ -19,8 +19,8 @@ body.lud-on #fw{z-index:67!important}
 .lud-menu{position:absolute;z-index:3;top:calc(8px + env(safe-area-inset-top,0px));left:8px;width:44px;height:44px;padding:0!important;border-radius:14px;font-size:22px;line-height:1}
 
 /* papan memenuhi layar */
-.lud-bw{position:absolute;inset:0;padding:calc(4px + env(safe-area-inset-top,0px)) 4px calc(4px + env(safe-area-inset-bottom,0px))}
-.lud-bw svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 0 #1e0f07)}
+.lud-bw{position:absolute;inset:0;padding:calc(2px + env(safe-area-inset-top,0px)) 2px calc(2px + env(safe-area-inset-bottom,0px))}
+.lud-bw svg{display:block;width:100%;height:100%;overflow:visible}
 
 /* markas & dadu menyala saat gilirannya */
 .gl{display:none;fill:none;stroke:#fff04d;stroke-width:9;stroke-linejoin:round;pointer-events:none;animation:ludGl .7s ease-in-out infinite alternate}
@@ -30,7 +30,7 @@ body.lud-on #fw{z-index:67!important}
 /* dadu tiap pemain */
 .dc{pointer-events:none;transition:opacity .25s}
 .dc.dn{opacity:.5}
-.dc .db{transform-box:fill-box;transform-origin:center}
+.dc .db{transform-origin:0 0}
 .dc.can,.dc.can *{pointer-events:all;cursor:pointer}
 .dc.can .db{animation:ludDcBob .55s ease-in-out infinite alternate}
 .dc.spin .db{animation:ludDcSpin .3s linear infinite}
@@ -44,7 +44,7 @@ body.lud-on #fw{z-index:67!important}
 .lp{pointer-events:none;transition:transform .22s ease-in-out}
 .lp.nt{transition:none}
 .lp .tx{font:700 17px 'Fredoka',sans-serif;fill:#fff;stroke:#3b2314;stroke-width:3;paint-order:stroke;text-anchor:middle;dominant-baseline:central}
-.lp .bd{transform-box:fill-box;transform-origin:50% 100%}
+.lp .bd{transform-origin:0 0}
 .lp.hop .bd{animation:ludHop .22s ease-out}
 @keyframes ludHop{0%{transform:translateY(0) scale(1.14,.86)}35%{transform:translateY(calc(var(--hp,38px)*-1)) scale(.92,1.12)}72%{transform:translateY(calc(var(--hp,38px)*-.12)) scale(1.05,.95)}100%{transform:translateY(0) scale(1,1)}}
 .lp.hit .bd{animation:ludHit .5s ease-out}
@@ -56,6 +56,20 @@ body.lud-on #fw{z-index:67!important}
 @keyframes ludBob{to{transform:translateY(-7px) scale(1.12)}}
 @keyframes ludRing{to{stroke-width:2;opacity:.5}}
 
+/* token karakter */
+.lud-tk{width:46px;height:46px;flex:none;padding:0!important;border-radius:50%!important;border:4px solid #3b2314!important;background:#fffdf5!important;box-shadow:0 4px 0 #3b2314!important;overflow:hidden;font-size:22px;line-height:1}
+.lud-tk img{display:block;width:100%;height:100%;object-fit:cover}
+.lud-dl .lud-tg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0 10px}
+.lud-dl .lud-tg button{aspect-ratio:1;width:100%;padding:0;overflow:hidden;border:3px solid #3b2314;border-radius:50%;background:#fffdf5;box-shadow:0 3px 0 #3b2314;font-size:22px;line-height:1;text-shadow:none}
+.lud-dl .lud-tg button.sel{border-color:#ff7a00;box-shadow:0 0 0 3px #ffd43b,0 3px 0 3px #3b2314}
+.lud-dl .lud-tg button:disabled{opacity:.3;cursor:default}
+.lud-dl .lud-tg img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.lud-dl .lud-tp{display:flex;gap:6px;margin:0 0 4px}
+.lud-dl .lud-tp button{flex:1;padding:8px 4px;font-size:12.5px;line-height:1.15;border-radius:12px;background:linear-gradient(#b07a45,#7a5230)}
+.lud-dl .lud-tp button.sel{background:linear-gradient(#ffa02e,#e8651a 55%,#c0392b)}
+.ni .rg{transition:stroke .2s}.ni.on .rg{stroke:#fff04d!important}
+.ni{pointer-events:none}
+
 /* setup & dialog */
 .lud-st,.lud-dl{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto;background:radial-gradient(ellipse at 50% 40%,#2a120acc,#000d)}
 .lud-dl{z-index:68;font-family:'Fredoka','Baloo 2',Nunito,system-ui,sans-serif;font-weight:600;color:#3b2314;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -66,7 +80,7 @@ body.lud-on #fw{z-index:67!important}
 .lud-card p{margin:0 0 10px;font-size:14px;color:#5a3a1a}
 .lud-cnt{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 12px;font-size:18px}
 .lud-cnt b{font-size:30px}
-.lud-cnt button{width:48px;height:48px;padding:0;border-radius:50%;font-size:26px;line-height:1}
+.lud-card .lud-cnt button{width:48px;height:48px;min-width:48px;margin:0;padding:0;border-radius:50%;font-size:26px;line-height:1;flex:none}
 .lud-row{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .lud-row input{flex:1;min-width:0;font:600 16px 'Fredoka',system-ui,sans-serif;padding:9px 10px;border:3px solid #3b2314;border-radius:14px;background:#fffdf5;color:#3b2314;box-shadow:inset 0 3px 0 #0001}
 .lud-sw{width:46px;height:46px;flex:none;padding:0!important;border-radius:50%!important;border:4px solid #3b2314!important;background:var(--c)!important;box-shadow:0 4px 0 #3b2314!important;font-size:0}
