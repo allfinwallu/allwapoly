@@ -66,11 +66,29 @@ function san(o){if(!o||typeof o!=='object')return null;const n=x=>Math.max(0,Mat
  return{u:n(o.u),cd:n(o.cd),pcd:n(o.pcd),fresh:o.fresh?1:0,miss:n(o.miss),arm:n(o.arm),frz:o.frz?1:0,b}}
 const P_=p=>{const d=def(p);return d?d.P:null};
 
+/* ---------- POP UP SKILL (tampil di semua pemain; online lewat L.fx di snapshot) ---------- */
+let PQ=[],PB=0;
+function popNext(){const fx=PQ.shift();if(!fx){PB=0;return}PB=1;
+ let e=document.getElementById('lud-pop');if(!e){e=document.createElement('div');e.id='lud-pop';e.className='lud-pop';document.body.appendChild(e)}
+ const k=K(),pl=k&&k.L&&k.L.pl[fx.i],col=pl&&k.COL[pl.c]?k.COL[pl.c].c:'#f6b73c',pas=fx.k==='p';
+ e.className='lud-pop'+(pas?' p':'');e.style.setProperty('--pc',col);
+ e.innerHTML='<div class="pe">'+hx(fx.e)+'</div><div class="pn">'+hx(fx.pn)+(pas?' · skill pasif':' memakai skill')+'</div><div class="pt">'+hx(fx.n)+'</div><div class="px">'+hx(fx.t)+'</div>';
+ void e.offsetWidth;e.classList.add('on');
+ setTimeout(()=>{e.classList.remove('on');setTimeout(popNext,120)},2000)}
+function pop(fx){try{if(!fx||typeof document==='undefined')return;
+ const c={id:String(fx.id||'').slice(0,8),i:fx.i|0,k:fx.k==='p'?'p':'a',n:String(fx.n||'').slice(0,30),t:String(fx.t||'').slice(0,90),e:String(fx.e||'✨').slice(0,8),pn:String(fx.pn||'').slice(0,14)};
+ PQ.push(c);if(PQ.length>3)PQ.shift();if(!PB)popNext()}catch(e){}}
+/* umumkan skill: log, pop up lokal, dan simpan di L.fx agar ikut terkirim ke pemain lain */
+function announce(p,kind,name,txt){const k=K(),L=k.L,g=ginfo(p);
+ const fx={id:Math.random().toString(36).slice(2,8),i:L.pl.indexOf(p),k:kind,n:name,t:txt,e:g?g.e:'✨',pn:p.n};
+ if(L.log)L.log.push(hx((kind==='p'?'🛡️ ':'✨ ')+p.n+' · '+name+': '+txt));
+ L.fx=fx;L.fxSeen=fx.id;pop(fx)}
+
 /* ---------- SKILL PASIF (hook dari ludo.js) ---------- */
 /* angka dadu yang dipaksa: skill 'Trending' atau 'Semangat Warga' (pity). 0 = tidak ada */
 function forced(p){const d=def(p);if(!d)return 0;const st=ST(p),b=st.b;
  if(b.dice>0){const v=b.dice;delete b.dice;return v}
- if(d.P.t==='pity'&&st.miss>=d.P.v){st.miss=0;K().say('🍀 '+p.n+' · '+d.P.name+': dadu pasti 6!');return 6}
+ if(d.P.t==='pity'&&st.miss>=d.P.v){st.miss=0;announce(p,'p',d.P.name,'Dadu pasti angka 6!');return 6}
  return 0}
 const out=(p,d)=>{const P=P_(p);return !!P&&P.t==='exitOn5'&&d===5};
 function after(p,d){const P=P_(p);if(!P||P.t!=='pity')return;const st=ST(p);
@@ -86,13 +104,13 @@ function protNow(q,x){const d=def(q);if(!d)return false;const st=ST(q);
  return d.P.t==='homeStretch'&&x>=K().RL-d.P.v}
 /* dipanggil saat bidak q[j] akan dimakan; true = serangan dibatalkan */
 function guard(q,j){const d=def(q);if(!d)return false;const st=ST(q),k=K(),x=q.pcs[j],P=d.P;
- if(st.b.sh>0){k.say('🛡️ Bidak '+q.n+' kebal dimakan!');return true}
- if(P.t==='homeStretch'&&x>=k.RL-P.v){k.say('🛡️ '+q.n+' · '+P.name+': bidak aman!');return true}
- if(P.t==='armor'&&st.arm<P.v){st.arm++;k.say('🛡️ '+q.n+' · '+P.name+': bidak selamat dari serangan!');return true}
- if(P.t==='armorCd'&&st.pcd<=0){st.pcd=P.cd;k.say('🇮🇩 '+q.n+' · '+P.name+': bidak selamat dari serangan!');return true}
+ if(st.b.sh>0){announce(q,'p',d.A.name,'Bidak kebal dimakan!');return true}
+ if(P.t==='homeStretch'&&x>=k.RL-P.v){announce(q,'p',P.name,'Bidak aman dari serangan!');return true}
+ if(P.t==='armor'&&st.arm<P.v){st.arm++;announce(q,'p',P.name,'Bidak selamat dari serangan!');return true}
+ if(P.t==='armorCd'&&st.pcd<=0){st.pcd=P.cd;announce(q,'p',P.name,'Bidak selamat dari serangan!');return true}
  return false}
 function onCap(p,n){const P=P_(p);if(!P||P.t!=='capCd'||!n)return;const st=ST(p);
- if(st.cd>0){const was=st.cd;st.cd=Math.max(0,st.cd-P.v);K().say('💰 '+p.n+' · '+P.name+': cooldown skill -'+(was-st.cd))}}
+ if(st.cd>0){const was=st.cd;st.cd=Math.max(0,st.cd-P.v);announce(p,'p',P.name,'Cooldown skill -'+(was-st.cd)+' giliran')}}
 /* akhir giliran p: cooldown berkurang */
 function tick(p){if(!p||!p.sk)return;const s=p.sk,b=s.b||(s.b={});
  if(s.fresh)s.fresh=0;
@@ -143,8 +161,7 @@ function can(p){const k=K(),L=k&&k.L,d=def(p);
 
 /* catat pemakaian */
 function spend(p,A,txt){const st=ST(p),k=K();st.u++;st.cd=A.cd;st.fresh=1;
- k.say('✨ '+p.n+' memakai '+A.name+': '+txt);k.sfx('upgrade');
- k.toast('✨ '+hx(A.name)+'<small>'+hx(txt)+'</small>');return true}
+ k.sfx('upgrade');announce(p,'a',A.name,txt);return true}
 
 /* pilih bidak sendiri (ketuk bidak yang berkedip) */
 function choose(list,msg){const k=K(),L=k.L;if(list.length===1)return Promise.resolve(list[0]);
@@ -261,5 +278,5 @@ const emo=p=>{const g=ginfo(p);return g&&def(p)?g.e+' ':''};
 const brief=id=>{const d=DEF[id];return d?'🛡️ '+d.P.name+' · ✨ '+d.A.name:''};
 const has=id=>!!DEF[id];
 
-window.LSK={DEF,san,forced,after,out,outSteps,rr,six3,xt,guard,onCap,tick,thaw,can,use,bot,offer,hold,picked,ui,info,emo,brief,has};
+window.LSK={DEF,pop,san,forced,after,out,outSteps,rr,six3,xt,guard,onCap,tick,thaw,can,use,bot,offer,hold,picked,ui,info,emo,brief,has};
 })();

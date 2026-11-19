@@ -60,7 +60,7 @@ let L=null,TK=0,CFG=null,root=null;
 /* ---------- ONLINE (online-game.js memasang window.OGX saat main online) ---------- */
 const OX=()=>window.OGX&&window.OGX.on?window.OGX:null;
 const mineL=()=>{const o=OX();return !o||(!!L&&o.mine(L.t))};
-const snapL=()=>({g:'ludo',gid:L.gid||'',n:L.n,t:L.t,d:L.d|0,sixes:L.sixes|0,ph:L.ph,over:L.over?1:0,order:L.order.map(q=>L.pl.indexOf(q)),log:L.log.slice(-5),pl:L.pl.map(p=>({a:p.a,n:p.n,c:p.c,tok:p.tok,tp:p.tp,pcs:p.pcs.slice(),done:p.done?1:0,rank:p.rank|0,cls:p.cls||'',sk:p.sk||null}))});
+const snapL=()=>({g:'ludo',gid:L.gid||'',n:L.n,t:L.t,d:L.d|0,sixes:L.sixes|0,ph:L.ph,over:L.over?1:0,order:L.order.map(q=>L.pl.indexOf(q)),log:L.log.slice(-5),pl:L.pl.map(p=>({a:p.a,n:p.n,c:p.c,tok:p.tok,tp:p.tp,pcs:p.pcs.slice(),done:p.done?1:0,rank:p.rank|0,cls:p.cls||'',sk:p.sk||null})),fx:L.fx||null});
 const sync=now=>{const o=OX();if(o&&L)o.push(snapL(),now)};
 const sl=ms=>{const t=TK;return new Promise(r=>setTimeout(()=>r(t===TK),ms))};
 
@@ -172,14 +172,35 @@ function boardSvg(pl){
   (fill==='#fff'?'':'<rect x="'+(-U/2+4)+'" y="'+(-U/2+4)+'" width="'+(U-8)+'" height="'+((U-8)*.4).toFixed(1)+'" rx="4" transform="'+tr+'" fill="#fff" opacity=".3" pointer-events="none"/>')};
  const star=(x,y,R)=>{const p=[];for(let i=0;i<10;i++){const r=i%2?R*.45:R,a=rad(-90+i*36);p.push([x+r*Math.cos(a),y+r*Math.sin(a)])}
   return '<polygon points="'+P(p)+'" fill="#ffe27a" stroke="'+BROWN+'" stroke-width="2" stroke-linejoin="round"/>'};
- let s='';
+ let s='',lst='';
  const ext=[];const dice=[];
  /* alas papan: bayangan kartun + papan krem berbingkai coklat & emas */
- {const o=[];for(let a=0;a<NA;a++)o.push(armPt(a,D+6*U,-1.5*U),armPt(a,D+6*U,1.5*U));
-  o.forEach(q=>ext.push([q[0]-9,q[1]-9],[q[0]+9,q[1]+9+10]));
-  s+='<polygon points="'+P(o.map(q=>[q[0],q[1]+11]))+'" fill="#120904" opacity=".5" stroke="#120904" stroke-width="16" stroke-linejoin="round"/>'+
-   '<polygon points="'+P(o)+'" fill="#fff6dc" stroke="'+BROWN+'" stroke-width="16" stroke-linejoin="round"/>'+
-   '<polygon points="'+P(o)+'" fill="none" stroke="#f6b73c" stroke-width="6" stroke-linejoin="round"/>'}
+ {const ol=[],bt=.5*U;
+  /* garis luar papan: ujung lengan + pelat markas, supaya bingkai kayu membungkus semuanya */
+  for(let a=0;a<NA;a++){const T=yardTri(a),f=rad(th(a)+180/NA),dx=Math.cos(f),dy=Math.sin(f),mx=(T[1][0]+T[2][0])/2,my=(T[1][1]+T[2][1])/2;
+   ol.push(T[1],[T[1][0]+dx*bt+(mx-T[1][0])*.07,T[1][1]+dy*bt+(my-T[1][1])*.07],[T[2][0]+dx*bt+(mx-T[2][0])*.07,T[2][1]+dy*bt+(my-T[2][1])*.07],T[2])}
+  ol.forEach(q=>ext.push([q[0]-42,q[1]-42],[q[0]+42,q[1]+42+12]));
+  const op=P(ol),sh=P(ol.map(q=>[q[0],q[1]+12]));
+  /* paku emas di sepanjang bingkai */
+  let nails='';
+  for(let i=0;i<ol.length;i++){const p=ol[i],q=ol[(i+1)%ol.length],ex=q[0]-p[0],ey=q[1]-p[1],len=Math.hypot(ex,ey);if(len<60)continue;
+   let nx=ey/len,ny=-ex/len;const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;if(nx*(mx-CX)+ny*(my-CY)<0){nx=-nx;ny=-ny}
+   const n=Math.max(1,Math.round(len/110));
+   for(let k=0;k<n;k++){const t=(k+.5)/n,x=p[0]+ex*t+nx*14,y=p[1]+ey*t+ny*14;
+    nails+='<circle cx="'+x.toFixed(1)+'" cy="'+(y+1.5).toFixed(1)+'" r="7.5" fill="#3b2314" opacity=".45"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="7" fill="#ffd54a" stroke="'+BROWN+'" stroke-width="2.6"/><circle cx="'+(x-2).toFixed(1)+'" cy="'+(y-2.2).toFixed(1)+'" r="2.2" fill="#fff" opacity=".85"/>'}}
+  s+='<defs><pattern id="lwd" width="120" height="52" patternUnits="userSpaceOnUse" patternTransform="rotate(-7)">'+
+   '<rect width="120" height="52" fill="#d9964f"/><rect width="120" height="13" fill="#e6ab63"/><rect y="26" width="120" height="13" fill="#cf8844"/>'+
+   '<path d="M0 13H120M0 26H120M0 39H120" stroke="#8a4f22" stroke-width="2.6"/>'+
+   '<path d="M6 6Q30 2 54 6T102 6M0 20Q26 16 52 20T112 20M10 33Q40 29 70 33T120 33M0 46Q30 42 60 46T120 46" stroke="#a8652d" stroke-width="1.7" fill="none" opacity=".7"/>'+
+   '<ellipse cx="84" cy="19" rx="7" ry="3.4" fill="none" stroke="#8a4f22" stroke-width="1.6" opacity=".8"/></pattern></defs>'+
+   '<polygon points="'+sh+'" fill="#120904" opacity=".5" stroke="#120904" stroke-width="62" stroke-linejoin="round"/>'+
+   '<polygon points="'+op+'" fill="none" stroke="'+BROWN+'" stroke-width="62" stroke-linejoin="round"/>'+
+   '<polygon points="'+op+'" fill="none" stroke="url(#lwd)" stroke-width="54" stroke-linejoin="round"/>'+
+   nails+
+   '<polygon points="'+op+'" fill="#fff6dc" stroke="none"/>';
+  /* list putih bergaris coklat, digambar paling akhir supaya rapi di atas petak & pelat */
+  lst='<polygon points="'+op+'" fill="none" stroke="'+BROWN+'" stroke-width="17" stroke-linejoin="round" pointer-events="none"/>'+
+   '<polygon points="'+op+'" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" pointer-events="none"/>'}
  /* markas: segitiga berwarna + lantai putih, pelat warna di sisi luar */
  for(let a=0;a<NA;a++){
   const f=th(a)+180/NA,pi=pl.findIndex(p=>p.a===a),T=yardTri(a),ce=[(T[0][0]+T[1][0]+T[2][0])/3,(T[0][1]+T[1][1]+T[2][1])/3];
@@ -208,7 +229,7 @@ function boardSvg(pl){
   s+='<g transform="translate('+t[0].toFixed(1)+' '+t[1].toFixed(1)+') rotate('+(rot+180)+')"><path d="M'+(-.3*k)+' 0H'+.3*k+'M0 '+(-.24*k)+'L'+.3*k+' 0L0 '+.24*k+'" fill="none" stroke="'+(on(a)?by[a].c2:'#a89c80')+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>'}
  /* pusat: segitiga Home tiap warna */
  for(let a=0;a<NA;a++)s+='<polygon points="'+P([[CX,CY],armPt(a,D,-1.5*U),armPt(a,D,1.5*U)])+'" fill="'+cc(a)+'" stroke="'+BROWN+'" stroke-width="2.4" stroke-linejoin="round"/>';
- s+='<circle cx="500" cy="500" r="'+(.5*U).toFixed(1)+'" fill="#fff6dc" stroke="'+BROWN+'" stroke-width="3"/><text x="500" y="502" font-size="'+(.6*U).toFixed(0)+'" text-anchor="middle" dominant-baseline="central">🏠</text>';
+ s+='<circle cx="500" cy="500" r="'+(.5*U).toFixed(1)+'" fill="#fff6dc" stroke="'+BROWN+'" stroke-width="3"/><text x="500" y="502" font-size="'+(.6*U).toFixed(0)+'" text-anchor="middle" dominant-baseline="central">🏠</text>'+lst;
  /* dadu tiap pemain, di samping markasnya */
  const ds=DSZ(),h=ds/2;
  dice.forEach(([pi,x,y])=>{const col=COL[pl[pi].c];ext.push([x-h-12,y-h-12],[x+h+12,y+h+12]);
@@ -500,7 +521,7 @@ function ogInit(pls){
 function ogShow(st,seat){OGQ.length=0;OGB=0;
  build();TK++;CFG=CFG||loadCfg();setGeo(st.n);
  L={n:st.n,pl:st.pl.map(p=>({a:p.a,n:p.n,c:p.c,bot:false,tok:p.tok,tp:p.tp,cls:window.LSK&&LSK.has(p.cls)?p.cls:'',sk:window.LSK?LSK.san(p.sk):null,pcs:p.pcs.slice(),done:p.done?1:0,rank:p.rank|0})),t:st.t,d:st.d|0,sixes:st.sixes|0,ph:st.ph,busy:0,moves:null,order:[],log:(st.log||[]).slice(),over:0,gid:st.gid||''};
- L.order=(st.order||[]).map(i=>L.pl[i]).filter(Boolean);L.lastLog=L.log[L.log.length-1]||'';
+ L.order=(st.order||[]).map(i=>L.pl[i]).filter(Boolean);L.lastLog=L.log[L.log.length-1]||'';L.fx=st.fx||null;L.fxSeen=st.fx&&st.fx.id||'';
  root.hidden=false;$('lud-st').hidden=true;document.body.style.overflow='hidden';document.body.classList.add('lud-on');
  mountBoard();
  if(st.over){L.over=1;L.ph='over';ui();endGame(true);return}
@@ -549,8 +570,10 @@ function ogApplyNow(st){
  if(hit)S_('takeover');else if(home)S_('coin');else if(stp)S_('step');
  if(oph!=='rolling'&&L.ph==='rolling')S_('dice');else if(oph==='rolling'&&L.ph!=='rolling')S_('land');
  mark(null);ogDie();ui();
+ const nfx=!!(st.fx&&st.fx.id&&st.fx.id!==L.fxSeen);if(st.fx)L.fx=st.fx;
+ if(nfx){L.fxSeen=st.fx.id;if(window.LSK)LSK.pop(st.fx)}
  if(!st.over&&wasT!==L.t&&mineL()){ogToast('🎲 Giliranmu! Ketuk dadumu.');S_('buy')}
- else if(fresh)ogToast(last);
+ else if(fresh&&!nfx)ogToast(last);
  if(st.over&&!L.over){L.over=1;L.ph='over';ui();endGame(true)}}
 /* giliran pemain yang macet dilewati */
 function ogSkip(st){const s=JSON.parse(JSON.stringify(st));let g=0;
