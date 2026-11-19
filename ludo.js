@@ -1,4 +1,4 @@
-/* ===== ALLWAPOLY LUDO v2 (layar penuh, dadu per pemain) =====
+/* ===== ALLWAPOLY LUDO v3 (papan bintang kartun: jumlah lengan = jumlah pemain, markas segitiga) =====
    Mode mandiri (overlay) untuk 2-6 pemain, offline / lawan bot, di satu perangkat.
    Tidak memakai state Monopoly (S), hanya meminjam efek suara (sfx), celebrate() bila ada.
    Pasang: <link rel="stylesheet" href="ludo.css"> dan <script src="ludo.js"></script> di index.html. */
@@ -19,7 +19,7 @@ const SEAT={2:[0,3],3:[0,1,3],4:[0,1,2,3],5:[0,1,2,3,4],6:[0,1,2,3,4,5]};
 /* lengan papan yang dipakai tiap pemain (searah jarum jam dari kiri) */
 const ARM={2:[0,2],3:[0,1,2],4:[0,1,2,3],5:[0,1,2,3,4],6:[0,1,2,3,4,5]};
 const CX=500,CY=500,AP=13,BROWN='#3b2314';
-/* diatur ulang oleh setGeo(): papan salib 4 lengan (2-4 pemain) atau 6 lengan (5-6 pemain) */
+/* diatur ulang oleh setGeo(): papan dengan lengan sebanyak pemain (3,4,5,6); 2 pemain memakai papan 4 lengan, duduk berhadapan */
 let RING=52,RL=51,HOME=56,NA=4,U=62,D=93;
 /* posisi relatif bidak: -1 markas | 0..RL-1 lintasan | RL..RL+4 jalur Home | HOME = masuk Home */
 const PT=[0,[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -30,8 +30,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const S_=n=>{try{if(typeof sfx==='function')sfx(n)}catch(e){}};
 const rad=a=>a*Math.PI/180;
 const polar=(r,a)=>[CX+r*Math.cos(rad(a)),CY+r*Math.sin(rad(a))];
-function setGeo(n){NA=n>4?6:4;RING=NA*AP;RL=RING-1;HOME=RL+5;U=NA===6?53:62;D=(NA===6?2.6:1.5)*U}
-const th=a=>180+a*360/NA;
+function setGeo(n){NA=n<3?4:n;RING=NA*AP;RL=RING-1;HOME=RL+5;U=56;D=1.5/Math.tan(Math.PI/NA)*U}
+/* lengan 0 di kanan-bawah markas pemain 1, markas pemain 1 tepat di bawah, lalu searah jarum jam */
+const th=a=>90-180/NA+a*360/NA;
 /* titik di lengan a: ax = jarak ke arah luar dari pusat, lat = geser samping */
 function armPt(a,ax,lat){const t=rad(th(a));return[CX+ax*Math.cos(t)-lat*Math.sin(t),CY+ax*Math.sin(t)+lat*Math.cos(t)]}
 const cellPos=(a,j,l)=>armPt(a,D+(j+.5)*U,l*U);
@@ -39,9 +40,12 @@ const cellPos=(a,j,l)=>armPt(a,D+(j+.5)*U,l*U);
 function ringXY(k){const a=Math.floor(k/AP),o=k%AP;return o<=5?cellPos(a,o,-1):o===6?cellPos(a,5,0):cellPos(a,12-o,1)}
 const hcXY=(a,s)=>cellPos(a,5-s,0);
 const hubXY=a=>armPt(a,.62*D,0);
-function yardXY(a,i){const f=th(a)+180/NA;
- if(NA===4){const y=polar(4.5*U*Math.SQRT2,f),d=[[-1,-1],[1,-1],[-1,1],[1,1]][i];return[y[0]+d[0]*1.15*U,y[1]+d[1]*1.15*U]}
- const q=[[5.2,0],[6.9,-1.35],[6.9,0],[6.9,1.35]][i],p=polar(q[0]*U,f),r=rad(f);return[p[0]-q[1]*U*Math.sin(r),p[1]+q[1]*U*Math.cos(r)]}
+/* segitiga markas pemain di lengan a: ujung dalam, dua sudut luar */
+const yardTri=a=>[armPt(a,D,1.5*U),armPt(a,D+6*U,1.5*U),armPt(a+1,D+6*U,-1.5*U)];
+/* 4 bidak markas: 1 di depan, 3 berjajar di dekat sisi luar (dihitung dari bentuk segitiga) */
+function yardXY(a,i){const T=yardTri(a),M=[(T[1][0]+T[2][0])/2,(T[1][1]+T[2][1])/2],hw=[(T[2][0]-T[1][0])/2,(T[2][1]-T[1][1])/2];
+ const H=Math.hypot(M[0]-T[0][0],M[1]-T[0][1]),q=(H<3.8*U?[[.62,-.66],[.62,-.22],[.62,.22],[.62,.66]]:[[.46,0],[.76,-.6],[.76,0],[.76,.6]])[i],t=q[0];
+ return[T[0][0]+(M[0]-T[0][0])*t+hw[0]*q[1]*t,T[0][1]+(M[1]-T[0][1])*t+hw[1]*q[1]*t]}
 const cellOf=(p,r)=>(AP*p.a+8+r)%RING;
 const isSafe=k=>k%AP===8||k%AP===3;
 const DSZ=()=>1.5*U;
@@ -140,30 +144,33 @@ function boardSvg(pl){
  const by={};pl.forEach(p=>by[p.a]=COL[p.c]);
  const on=a=>!!by[a],cc=a=>on(a)?by[a].c:'#d9cfb4',cl=a=>on(a)?by[a].l:'#f1ead8',gcol=a=>on(a)&&by[a]===COL[2]?'#ff5a00':'#fff04d';
  const P=arr=>arr.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
- const sq=(q,rot,fill)=>'<rect x="'+(-U/2)+'" y="'+(-U/2)+'" width="'+U+'" height="'+U+'" rx="3" transform="translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+') rotate('+rot+')" fill="'+fill+'" stroke="'+BROWN+'" stroke-width="2.4"/>';
+ const sq=(q,rot,fill)=>{const tr='translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+') rotate('+rot+')';
+  return '<rect x="'+(-U/2)+'" y="'+(-U/2)+'" width="'+U+'" height="'+U+'" rx="6" transform="'+tr+'" fill="'+fill+'" stroke="'+BROWN+'" stroke-width="2.4"/>'+
+  (fill==='#fff'?'':'<rect x="'+(-U/2+4)+'" y="'+(-U/2+4)+'" width="'+(U-8)+'" height="'+((U-8)*.4).toFixed(1)+'" rx="4" transform="'+tr+'" fill="#fff" opacity=".3" pointer-events="none"/>')};
  const star=(x,y,R)=>{const p=[];for(let i=0;i<10;i++){const r=i%2?R*.45:R,a=rad(-90+i*36);p.push([x+r*Math.cos(a),y+r*Math.sin(a)])}
   return '<polygon points="'+P(p)+'" fill="#ffe27a" stroke="'+BROWN+'" stroke-width="2" stroke-linejoin="round"/>'};
  let s='';
  const ext=[];const dice=[];
- /* alas papan */
- if(NA===4){const w=15*U,x=CX-w/2;ext.push([x-7,x-7],[x+w+7,x+w+7]);s+='<rect x="'+x+'" y="'+x+'" width="'+w+'" height="'+w+'" rx="14" fill="#fff6dc" stroke="'+BROWN+'" stroke-width="14"/>'}
- else{const o=[];for(let a=0;a<NA;a++)o.push(armPt(a,D+6*U,-1.5*U),armPt(a,D+6*U,1.5*U));
-  o.forEach(q=>ext.push([q[0]-7,q[1]-7],[q[0]+7,q[1]+7]));
-  s+='<polygon points="'+P(o)+'" fill="#fff6dc" stroke="'+BROWN+'" stroke-width="14" stroke-linejoin="round"/>'}
- /* markas */
+ /* alas papan: bayangan kartun + papan krem berbingkai coklat & emas */
+ {const o=[];for(let a=0;a<NA;a++)o.push(armPt(a,D+6*U,-1.5*U),armPt(a,D+6*U,1.5*U));
+  o.forEach(q=>ext.push([q[0]-9,q[1]-9],[q[0]+9,q[1]+9+10]));
+  s+='<polygon points="'+P(o.map(q=>[q[0],q[1]+11]))+'" fill="#120904" opacity=".5" stroke="#120904" stroke-width="16" stroke-linejoin="round"/>'+
+   '<polygon points="'+P(o)+'" fill="#fff6dc" stroke="'+BROWN+'" stroke-width="16" stroke-linejoin="round"/>'+
+   '<polygon points="'+P(o)+'" fill="none" stroke="#f6b73c" stroke-width="6" stroke-linejoin="round"/>'}
+ /* markas: segitiga berwarna + lantai putih, pelat warna di sisi luar */
  for(let a=0;a<NA;a++){
-  const f=th(a)+180/NA,pi=pl.findIndex(p=>p.a===a);
+  const f=th(a)+180/NA,pi=pl.findIndex(p=>p.a===a),T=yardTri(a),ce=[(T[0][0]+T[1][0]+T[2][0])/3,(T[0][1]+T[1][1]+T[2][1])/3];
   let g='<g class="yd" '+(pi>=0?'id="yd'+pi+'"':'')+'>';
-  if(NA===4){const y=polar(4.5*U*Math.SQRT2,f);
-   g+='<rect x="'+(y[0]-3*U)+'" y="'+(y[1]-3*U)+'" width="'+6*U+'" height="'+6*U+'" rx="6" fill="'+cc(a)+'" stroke="'+BROWN+'" stroke-width="3"/>'+
-   '<rect x="'+(y[0]-2*U)+'" y="'+(y[1]-2*U)+'" width="'+4*U+'" height="'+4*U+'" rx="12" fill="#fff" stroke="'+BROWN+'" stroke-width="2.4"/>'+
-   '<rect class="gl" style="stroke:'+gcol(a)+'" x="'+(y[0]-3*U)+'" y="'+(y[1]-3*U)+'" width="'+6*U+'" height="'+6*U+'" rx="6"/>';
-   if(pi>=0){const sy=Math.sin(rad(f))<0?-1:1;dice.push([pi,y[0],y[1]+sy*(3*U+DSZ()/2+12)])}}
-  else{const T=[armPt(a,D,1.5*U),armPt(a,D+6*U,1.5*U),armPt(a+1,D+6*U,-1.5*U)],ce=[(T[0][0]+T[1][0]+T[2][0])/3,(T[0][1]+T[1][1]+T[2][1])/3];
-   g+='<polygon points="'+P(T)+'" fill="'+cc(a)+'" stroke="'+BROWN+'" stroke-width="3" stroke-linejoin="round"/>'+
+  g+='<polygon points="'+P(T)+'" fill="'+cc(a)+'" stroke="'+BROWN+'" stroke-width="3" stroke-linejoin="round"/>'+
    '<polygon points="'+P(T.map(q=>[ce[0]+(q[0]-ce[0])*.8,ce[1]+(q[1]-ce[1])*.8]))+'" fill="#fff" stroke="'+BROWN+'" stroke-width="2.4" stroke-linejoin="round"/>'+
    '<polygon class="gl" style="stroke:'+gcol(a)+'" points="'+P(T)+'" stroke-linejoin="round"/>';
-   if(pi>=0){const mx=(T[1][0]+T[2][0])/2,my=(T[1][1]+T[2][1])/2,dx=Math.cos(rad(f)),dy=Math.sin(rad(f)),r=DSZ()/2+14;dice.push([pi,mx+dx*r,my+dy*r])}}
+  const mx=(T[1][0]+T[2][0])/2,my=(T[1][1]+T[2][1])/2,dx=Math.cos(rad(f)),dy=Math.sin(rad(f)),bt=.5*U;
+  /* pelat nama di sisi luar markas (seperti papan referensi) */
+  const Q1=[T[1][0]+dx*bt+(mx-T[1][0])*.07,T[1][1]+dy*bt+(my-T[1][1])*.07],Q2=[T[2][0]+dx*bt+(mx-T[2][0])*.07,T[2][1]+dy*bt+(my-T[2][1])*.07];
+  g+='<polygon points="'+P([T[1],T[2],Q2,Q1])+'" fill="'+cc(a)+'" stroke="'+BROWN+'" stroke-width="3.5" stroke-linejoin="round"/>'+
+   '<line x1="'+(T[1][0]+dx*bt*.3).toFixed(1)+'" y1="'+(T[1][1]+dy*bt*.3).toFixed(1)+'" x2="'+(T[2][0]+dx*bt*.3).toFixed(1)+'" y2="'+(T[2][1]+dy*bt*.3).toFixed(1)+'" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>';
+  ext.push([Q1[0]-6,Q1[1]-6],[Q1[0]+6,Q1[1]+6],[Q2[0]-6,Q2[1]-6],[Q2[0]+6,Q2[1]+6]);
+  if(pi>=0){const r=DSZ()/2+bt+16;dice.push([pi,mx+dx*r,my+dy*r])}
   if(on(a))for(let i=0;i<4;i++){const q=yardXY(a,i);g+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+(.44*U).toFixed(1)+'" fill="'+cl(a)+'" stroke="'+by[a].c+'" stroke-width="3" stroke-dasharray="7 5"/>'}
   s+=g+'</g>'}
  /* lengan: 3 lajur x 6 petak */
@@ -206,20 +213,24 @@ function boardSvg(pl){
 /* bidak berbentuk pin (seperti Ludo klasik): alas warna + pin putih + bola warna bernomor */
 function pieceSvg(pi,i,col,tk){
  const f=n=>(n*U).toFixed(1);
+ const body='M0 '+f(.02)+'C'+f(-.14)+' '+f(-.18)+' '+f(-.42)+' '+f(-.38)+' '+f(-.42)+' '+f(-.72)+'A'+f(.42)+' '+f(.42)+' 0 0 1 '+f(.42)+' '+f(-.72)+'C'+f(.42)+' '+f(-.38)+' '+f(.14)+' '+f(-.18)+' 0 '+f(.02)+'Z';
+ const head=tk>=0?
+  '<circle cy="'+f(-.72)+'" r="'+(.34*U+2.5).toFixed(1)+'" fill="'+BROWN+'"/>'+
+  '<clipPath id="tc'+pi+'_'+i+'"><circle cy="'+f(-.72)+'" r="'+f(.34)+'"/></clipPath>'+
+  '<image href="tk'+tk+'.webp" x="'+f(-.34)+'" y="'+f(-1.06)+'" width="'+f(.68)+'" height="'+f(.68)+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#tc'+pi+'_'+i+')"/>'+
+  '<circle cy="'+f(-.72)+'" r="'+f(.34)+'" fill="none" stroke="#fff" stroke-width="3"/>':
+  '<circle cy="'+f(-.72)+'" r="'+f(.28)+'" fill="#fffdf5" stroke="'+BROWN+'" stroke-width="2.6"/>'+
+  '<text class="tx" y="'+f(-.7)+'" style="font-size:'+f(.34)+'px;fill:'+col.c2+';stroke:#fffdf5;stroke-width:2.5">'+(i+1)+'</text>';
  return '<g class="lp nt" id="lp'+pi+'_'+i+'" data-p="'+pi+'" data-i="'+i+'">'+
- '<ellipse class="ring" cy="'+f(.05)+'" rx="'+f(.62)+'" ry="'+f(.4)+'"/>'+
+ '<ellipse class="ring" cy="'+f(.05)+'" rx="'+f(.66)+'" ry="'+f(.42)+'"/>'+
  '<g class="bd">'+
- '<ellipse cy="'+f(.1)+'" rx="'+f(.42)+'" ry="'+f(.26)+'" fill="'+col.c+'" stroke="'+BROWN+'" stroke-width="2.5"/>'+
- '<ellipse cy="'+f(.1)+'" rx="'+f(.26)+'" ry="'+f(.15)+'" fill="none" stroke="'+BROWN+'" stroke-opacity=".55" stroke-width="3"/>'+
- '<path d="M0 0C'+f(-.1)+' '+f(-.2)+' '+f(-.36)+' '+f(-.4)+' '+f(-.36)+' '+f(-.7)+'A'+f(.36)+' '+f(.36)+' 0 0 1 '+f(.36)+' '+f(-.7)+'C'+f(.36)+' '+f(-.4)+' '+f(.1)+' '+f(-.2)+' 0 0Z" fill="#f3f3f3" stroke="'+BROWN+'" stroke-width="2.5" stroke-linejoin="round"/>'+
- (tk>=0?
- '<circle cy="'+f(-.7)+'" r="'+(.33*U+2).toFixed(1)+'" fill="'+BROWN+'"/>'+
- '<clipPath id="tc'+pi+'_'+i+'"><circle cy="'+f(-.7)+'" r="'+f(.33)+'"/></clipPath>'+
- '<image href="tk'+tk+'.webp" x="'+f(-.33)+'" y="'+f(-1.03)+'" width="'+f(.66)+'" height="'+f(.66)+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#tc'+pi+'_'+i+')"/>'+
- '<circle cy="'+f(-.7)+'" r="'+f(.33)+'" fill="none" stroke="'+col.c+'" stroke-width="3.5"/></g>':
- '<circle cy="'+f(-.7)+'" r="'+f(.25)+'" fill="'+col.c+'" stroke="'+BROWN+'" stroke-width="2"/>'+
- '<circle cx="'+f(-.08)+'" cy="'+f(-.78)+'" r="'+f(.07)+'" fill="#fff" opacity=".7"/>'+
- '<text class="tx" y="'+f(-.68)+'" style="font-size:'+f(.28)+'px">'+(i+1)+'</text></g>')+
+ '<ellipse cy="'+f(.17)+'" rx="'+f(.46)+'" ry="'+f(.22)+'" fill="#120904" opacity=".35"/>'+
+ '<ellipse cy="'+f(.1)+'" rx="'+f(.46)+'" ry="'+f(.26)+'" fill="'+col.c2+'" stroke="'+BROWN+'" stroke-width="3.2"/>'+
+ '<ellipse cy="'+f(.05)+'" rx="'+f(.46)+'" ry="'+f(.22)+'" fill="'+col.c+'" stroke="'+BROWN+'" stroke-width="3.2"/>'+
+ '<path d="'+body+'" fill="'+col.c+'" stroke="'+BROWN+'" stroke-width="3.6" stroke-linejoin="round"/>'+
+ '<path d="M'+f(-.3)+' '+f(-.82)+'C'+f(-.34)+' '+f(-.55)+' '+f(-.2)+' '+f(-.34)+' '+f(-.1)+' '+f(-.2)+'" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="'+(.07*U).toFixed(1)+'" stroke-linecap="round"/>'+
+ head+
+ '<ellipse cx="'+f(-.14)+'" cy="'+f(-.93)+'" rx="'+f(.09)+'" ry="'+f(.05)+'" transform="rotate(-30 '+f(-.14)+' '+f(-.93)+')" fill="#fff" opacity=".85"/></g>'+
  '<circle cy="'+f(-.4)+'" r="'+f(.8)+'" fill="transparent"/></g>'}
 
 function baseXY(p,r,i){
@@ -326,19 +337,30 @@ async function doRoll(){
  L.ph='move';L.busy=0;mark(p.bot?null:mv);ui();sync(1);
  if(p.bot){L.busy=1;if(!await sl(850))return;doMove(botPick(p,mv))}}
 
+/* bidak termakan: berjalan mundur petak demi petak sampai start, lalu masuk ke kandang (markas) */
+async function walkBack(q,pi,j,x){
+ const el=$('lp'+pi+'_'+j);if(el){el.parentNode.appendChild(el);el.classList.remove('hit');void el.getBoundingClientRect();el.classList.add('hit')}
+ if(!await sl(320))return false;
+ const gap=Math.max(45,Math.min(90,1800/Math.max(1,x)));
+ for(let s=x-1;s>=0;s--){q.pcs[j]=s;place();if(el)hop(el);S_('step');if(!await sl(gap))return false}
+ q.pcs[j]=-1;place();if(el)hop(el);S_('land');
+ return true}
 async function doMove(m){
  if(!L||L.over)return;const p=cur(),pi=L.t;L.busy=1;L.ph='anim';L.moves=null;mark(null);ui();
  const el=$('lp'+pi+'_'+m.i);if(el)el.parentNode.appendChild(el);
- let cap=0,home=0;
+ let cap=0,home=0;const caps=[];
  if(m.from===-1){p.pcs[m.i]=0;place();sync();hop(el);S_('land');if(!await sl(380))return;say(p.n+' mengeluarkan bidak '+(m.i+1))}
  else{for(let s=0;s<L.d;s++){p.pcs[m.i]++;place();sync();hop(el);S_('step');if(!await sl(230))return}}
  const r=p.pcs[m.i];
  if(r===HOME){home=1;hop(el);S_('coin');say('🏠 '+p.n+' memasukkan bidak '+(m.i+1)+' ke Home!')}
  else if(r<RL){const k=cellOf(p,r);
-  if(!isSafe(k))L.pl.forEach((q,qi)=>{if(q===p)return;q.pcs.forEach((x,j)=>{if(x>=0&&x<RL&&cellOf(q,x)===k){q.pcs[j]=-1;cap++;const ce=$('lp'+qi+'_'+j);if(ce){ce.classList.remove('hit');void ce.getBoundingClientRect();ce.classList.add('hit')}}})});
+  if(!isSafe(k))L.pl.forEach((q,qi)=>{if(q===p)return;q.pcs.forEach((x,j)=>{if(x>=0&&x<RL&&cellOf(q,x)===k){caps.push([q,qi,j,x]);q.pcs[j]=-1;cap++}})});
   if(cap){S_('takeover');say('⚔️ '+p.n+' memakan '+cap+' bidak lawan! Kembali ke markas.')}}
- place();sync(1);
- if(cap&&!await sl(450))return;
+ if(!cap)place();
+ sync(1);
+ if(cap){caps.forEach(c=>{c[0].pcs[c[2]]=c[3]});place();
+  const rs=await Promise.all(caps.map(c=>walkBack(c[0],c[1],c[2],c[3])));if(rs.some(v=>v===false))return;
+  if(!await sl(200))return}
  if(!p.done&&p.pcs.every(x=>x===HOME)){p.done=1;L.order.push(p);p.rank=L.order.length;S_('upgrade');say('🏆 '+p.n+' finis di peringkat #'+p.rank+'!')}
  const left=L.pl.filter(q=>!q.done);
  if(left.length<=1){if(left[0]){left[0].done=1;L.order.push(left[0]);left[0].rank=L.order.length}ui();return endGame()}
@@ -442,12 +464,18 @@ function ogShow(st,seat){OGQ.length=0;OGB=0;
 const OGQ=[];let OGB=0;
 function ogApply(st){OGQ.push(st);if(OGQ.length>6)OGQ.splice(0,OGQ.length-6);ogDrain()}
 async function ogWalk(st){
- if(!L)return true;const mv=[];
- st.pl.forEach((p,pi)=>{const q=L.pl[pi];if(!q)return;p.pcs.forEach((r,i)=>{const o=q.pcs[i];if(o>=0&&r>o+1&&r<=HOME)mv.push([pi,i,o,r])})});
- if(mv.length!==1)return true;
- const [pi,i,o,r]=mv[0],q=L.pl[pi],el=$('lp'+pi+'_'+i),gap=OGQ.length>1?90:230;
- if(el)el.parentNode.appendChild(el);
- for(let s=o+1;s<r;s++){q.pcs[i]=s;place();hop(el);S_('step');if(!await sl(gap))return false}
+ if(!L)return true;const mv=[],cp=[];
+ st.pl.forEach((p,pi)=>{const q=L.pl[pi];if(!q)return;p.pcs.forEach((r,i)=>{const o=q.pcs[i];if(o>=0&&r>o+1&&r<=HOME)mv.push([pi,i,o,r]);else if(o>=0&&o<RL&&r<0)cp.push([pi,i,o])})});
+ if(mv.length>1||(!mv.length&&!cp.length))return true;
+ if(mv.length===1){
+  const [pi,i,o,r]=mv[0],q=L.pl[pi],el=$('lp'+pi+'_'+i),gap=OGQ.length>1?90:230;
+  if(el)el.parentNode.appendChild(el);
+  for(let s=o+1;s<r;s++){q.pcs[i]=s;place();hop(el);S_('step');if(!await sl(gap))return false}}
+ if(cp.length&&cp.length<=3){
+  /* bidak yang dimakan: kembali petak demi petak (hanya bila tidak ada antrean menumpuk) */
+  if(OGQ.length>1)return true;
+  S_('takeover');
+  const rs=await Promise.all(cp.map(c=>walkBack(L.pl[c[0]],c[0],c[1],c[2])));if(rs.some(v=>v===false))return false}
  return true}
 async function ogDrain(){
  if(OGB)return;OGB=1;

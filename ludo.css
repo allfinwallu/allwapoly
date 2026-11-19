@@ -112,3 +112,22 @@ body.lud-on #fw{z-index:67!important}
 .lud-mode i{font-size:26px}.lud-mode b{font-size:18px}.lud-mode small{font-size:11px}
 .lud-card .lud-btn{margin-top:6px;padding:7px 14px;font-size:14px}
 @media(prefers-reduced-motion:reduce){.lp .bd,.dc .db,.gl,.lp .ring{animation:none!important;transition:none}.lp{transition:none}.gl{stroke-width:9}}
+
+/* ===== SKILL KELAS (tombol ✨ & info) ===== */
+.lud-sk{position:absolute;z-index:3;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:flex-end;max-width:calc(100% - 70px)}
+.lud-sk[hidden]{display:none!important}
+.lud-skb{position:relative;min-height:44px;padding:7px 14px;line-height:1.1;text-align:center;color:#fff;text-shadow:0 2px 0 #3b231488;border:3px solid #3b2314;border-radius:16px;
+ background:linear-gradient(#a77bff,#6a3be0 55%,#4a22b5);box-shadow:0 5px 0 #3b2314,inset 0 2px 0 #fff6;font:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.lud-skb small{display:block;margin-top:2px;font-size:11px;font-weight:600;opacity:.95;text-shadow:none}
+.lud-skb:active{transform:translateY(4px);box-shadow:0 1px 0 #3b2314,inset 0 2px 0 #fff6}
+.lud-skb:disabled{background:linear-gradient(#b9a9d6,#7d6f98);opacity:.85;cursor:default}
+.lud-skb.rd{animation:ludSkp 1.5s ease-in-out infinite}
+.lud-skb.ski{min-width:44px;padding:7px 10px;font-size:20px;background:linear-gradient(#b07a45,#7a5230)}
+@keyframes ludSkp{50%{box-shadow:0 5px 0 #3b2314,0 0 16px 4px #b08cff}}
+.lud-skl{text-align:left;font-size:13.5px;line-height:1.35;color:#5a3a1a}
+.lud-skr{margin:0 0 8px;padding:7px 9px;border-radius:10px;background:#0001;border-left:6px solid #888}
+.lud-skr b{display:block;color:#3b2314}
+.lud-skr span{display:block;margin-top:2px}
+.lud-skr span b{display:inline}
+.lud-skr em{display:block;margin-top:2px;font-style:normal;font-size:12px;opacity:.8}
+@media(prefers-reduced-motion:reduce){.lud-skb.rd{animation:none}}
