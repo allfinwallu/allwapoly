@@ -164,11 +164,11 @@ const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),dk={
 U={gid:'ut'+Math.random().toString(36).slice(2,8),pl,t:0,busy:0,over:0,d:1,rolling:0,extra:0,chain:0,botAct:0,dk,di:0,log:['Selamat bermain Ular Tangga Nusantara!']};
 mountU()}
 function mountU(){const pl=U.pl,B=boardHtml();
-ROOT.innerHTML=`<div class="uth"><button data-ut="back">🏠 Menu</button><span><img class="utlg" src="logo-ulartangga.webp" alt="Ular Tangga"></span><button data-ut="cards">🃏 Kartu</button><button data-ut="info">ℹ️ Skill</button></div>
+ROOT.innerHTML=`<div class="utg"><div class="uth"><button data-ut="back">🏠 Menu</button><span><img class="utlg" src="logo-ulartangga.webp" alt="Ular Tangga"></span><button data-ut="cards">🃏 Kartu</button><button data-ut="info">ℹ️ Skill</button></div>
 <div id="utp"></div>
 <div class="utmain"><div class="utcol"><div class="utbw"><div class="utb" id="utb">${B.cells}</div><svg class="utsv" viewBox="0 0 100 100" preserveAspectRatio="none">${B.svg}</svg><div class="utsl">🏁 START</div><div id="utk">${pl.map((p,k)=>`<div class="utt" id="utk${k}" style="background:${COL[k]}">${TKI(k)}</div>`).join('')}</div></div>
 <div id="utx"></div></div>
-<div class="utside"><div class="utleg">🪜 tangga = isu untung · 🪢 tali tambang = isu rugi · ❓ Kesempatan · 💰 Dana Umum · 🅿️ pilih angka</div><div id="utlg"></div></div></div>`;
+<div class="utside"><div class="utleg">🪜 tangga = isu untung · 🪢 tali tambang = isu rugi · ❓ Kesempatan · 💰 Dana Umum · 🅿️ pilih angka</div><div id="utlg"></div></div></div></div>`;
 call('mtStop');call('bgPlay');
 place(0);render()}
 

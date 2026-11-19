@@ -93,11 +93,6 @@
 .utto{position:fixed;left:50%;top:14px;transform:translate(-50%,-30px);z-index:9;max-width:92vw;padding:9px 16px;border-radius:14px;background:linear-gradient(#6a3be0,#4a22b5);color:#fff;font:600 15px/1.3 'Fredoka',system-ui,sans-serif;border:3px solid #3b2314;box-shadow:0 5px 0 #3b2314,0 10px 24px #0008;opacity:0;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .3s;pointer-events:none;text-align:center}
 .utto.on{opacity:1;transform:translate(-50%,0)}
 .utto small{display:block;font-weight:500;opacity:.9;font-size:12.5px}
-@media(min-width:900px){
-.utmain{flex-direction:row;align-items:flex-start;justify-content:center}
-.utside{flex:1;min-width:300px;max-height:var(--w);overflow-y:auto}
-.utbw{margin:0 0 calc(var(--w)*.12)}
-}
 @media(prefers-reduced-motion:reduce){.utsv .fx,.utt.on,.utdie.roll,#ut .utskill.rd{animation:none}}
 
 /* v3: papan memakai peta Allwapoly; kotak transparan supaya gambar terlihat */
@@ -166,3 +161,46 @@
 .utto.on{transform:translate(-50%,0)}
 .utto small{font-size:11.5px}
 @media(prefers-reduced-motion:reduce){.utdiebtn.go .utdice{animation:none}}
+
+/* v6: layout responsif. Papan memakai ruang layar semaksimal mungkin di HP, iPad, dan desktop.
+   Portrait: pemain > papan > dadu > log (satu kolom).
+   Landscape: papan di kiri setinggi layar, pemain + dadu + log di kolom kanan. */
+html:has(#ut),html:has(#ut) body{background:#0d1424!important}
+#ut{padding:env(safe-area-inset-top,0px) max(8px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(8px,env(safe-area-inset-left,0px));overscroll-behavior:contain}
+@supports (height:100dvh){#ut{height:100dvh;bottom:auto}}
+.utg{--vh:100vh;--sa:calc(env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px));
+--w:min(calc(100vw - 40px),max(240px,calc((var(--vh) - var(--sa) - 285px)/1.12)),900px);
+display:flex;flex-direction:column;align-items:center;min-height:100%}
+@supports (height:100dvh){.utg{--vh:100dvh}}
+.utg .uth{width:100%;max-width:min(1100px,100%)}
+.utg .utmain{width:100%;--w:inherit;gap:6px}
+.utg #utp{width:min(100%,calc(var(--w) + 24px))}
+.utg .utside{width:min(100%,calc(var(--w) + 24px))}
+.utg #utlg{max-height:min(170px,25vh)}
+.utg .utsl{font-size:clamp(9px,calc(var(--w)*.03),14px)}
+.utg .utdiebtn .utdice{--cw:clamp(54px,calc(var(--w)*.11),84px)}
+
+@media (min-width:560px) and (min-aspect-ratio:6/5){
+.utg{--w:min(calc(100vw - 350px),max(220px,calc((var(--vh) - var(--sa) - 84px)/1.12)),900px);
+display:grid;height:100%;min-height:0;align-items:stretch;align-content:start;justify-content:center;column-gap:18px;
+grid-template-columns:var(--w) minmax(250px,400px);grid-template-rows:auto auto auto minmax(0,1fr);
+grid-template-areas:"h h" "b p" "b d" "b s"}
+.utg .utmain,.utg .utcol{display:contents}
+.utg .uth{grid-area:h;width:auto;max-width:none;margin:6px 0}
+.utg #utp{grid-area:p;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 8px}
+.utg .utbw{grid-area:b;align-self:start;margin:12px 0 calc(var(--w)*.12)}
+.utg #utx{grid-area:d;width:100%;max-width:none;justify-content:flex-start;margin:0 0 8px}
+.utg .utside{grid-area:s;width:100%;min-width:0;max-height:none;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.utg #utlg{flex:1;min-height:60px;max-height:none}
+}
+/* landscape pendek (HP): tombol menu pindah ke kolom kanan supaya papan setinggi layar */
+@media (min-width:560px) and (min-aspect-ratio:6/5) and (max-height:520px){
+.utg{--w:min(calc(100vw - 340px),max(170px,calc((var(--vh) - var(--sa) - 36px)/1.12)),900px);
+grid-template-areas:"b h" "b p" "b d" "b s"}
+.utg .uth{margin:12px 0 0}
+.utg .uth span{display:none}
+.utg .uth button{flex:1}
+.utg #utp{margin:6px 0}
+.utg .utbw{margin-top:12px}
+.utg .utleg{display:none}
+}
