@@ -1,4 +1,4 @@
-/* Allwapoly - Ular Tangga Nusantara (v2, offline + bot, token gambar, ular bertema isu)
+/* Allwapoly - Ular Tangga Nusantara (v3, offline + bot, token gambar, peta Allwapoly, tali tambang isu, dek Kesempatan & Dana Umum)
    Papan 100 petak: tangga = isu nasional yang menguntungkan, ular = isu nasional yang merugikan.
    Skill pasif + aktif diambil dari kelas gacha (GCH) milik pemain. Semua angka bisa diubah di bagian DATA.
    Dibuka dari tombol "Ular Tangga Nusantara" di menu utama (data-ut="open"). */
@@ -22,22 +22,33 @@ const ISL=['Aceh','Sumatra','Banten','Jawa Barat','Jawa Tengah','Jawa Timur','Ba
 const LAD=[[4,25,'Bansos Tersalur','🎁'],[13,46,'Proyek Strategis Nasional','🏗️'],[27,53,'Insentif Program MBG','🍱'],[33,49,'Stimulus UMKM','🛍️'],[42,63,'Subsidi Energi','⚡'],[50,69,'Beasiswa KIP Kuliah','🎓'],[62,81,'Tol Trans-Jawa','🛣️'],[74,92,'Hilirisasi Nikel','🏭']];
 /* ular: [kepala, ekor, nama isu, ikon, 1 = isu pajak/anggaran (kebal bagi DPR), gaya gambar (lihat SST)] */
 const SNK=[[98,79,'Tarik Tambang Wapres','🪢',0,'tali'],[95,75,'Efisiensi Anggaran','📉',1,'grafik'],[91,71,'PPN Naik','🧾',1,'nota'],[87,24,'Karhutla','🔥',0,'api'],[83,52,'Korupsi Merajalela','💸',0,'uang'],[64,38,'Banjir Bandang','🌊',0,'air'],[56,37,'Studi Banding DPR','🤑',1,'uang'],[48,26,'Harga Beras Naik','🍚',0,'beras'],[16,6,'Macet Jakarta','🚗',0,'macet']];
-const CARDT=[8,19,30,44,58,72,85],PARKT=[36,77];
-const CARDS=[
+const PARKT=[36,77];
+/* dua tumpukan kartu seperti Allwapoly: Kesempatan dan Dana Umum. k: mv=maju/mundur, skip, cd, helpLast, swapLead; tax=1 isu pajak/anggaran */
+const DECKS=[
+{id:'ks',n:'Kesempatan',i:'❓',cells:[8,30,58,85],cards:[
 {i:'🍱',t:'Program MBG berjalan lancar di daerahmu! Maju 3 petak.',k:'mv',v:3},
-{i:'🎁',t:'Bansos tunai cair! Maju 4 petak.',k:'mv',v:4},
-{i:'🎓',t:'Beasiswa KIP cair! Maju 5 petak.',k:'mv',v:5},
 {i:'🚆',t:'Naik kereta cepat Whoosh! Maju 6 petak.',k:'mv',v:6},
-{i:'🛍️',t:'Bantuan UMKM cair! Maju 2 petak dan lempar dadu lagi.',k:'mv',v:2,x:1},
-{i:'⚡',t:'Subsidi energi cair! Cooldown skill berkurang 2 giliran.',k:'cd',v:2},
-{i:'🤝',t:'Gotong royong! Pemain paling belakang maju 5 petak.',k:'helpLast',v:5},
+{i:'🛣️',t:'Tol baru dibuka, perjalanan lancar! Maju 5 petak.',k:'mv',v:5},
 {i:'🗳️',t:'Pemilu daerah! Tukar posisi dengan pemain terdepan.',k:'swapLead'},
 {i:'🔥',t:'Karhutla! Asap pekat, mundur 3 petak.',k:'mv',v:-3},
 {i:'🌊',t:'Banjir bandang! Mundur 3 petak.',k:'mv',v:-3},
 {i:'📉',t:'Efisiensi anggaran! Mundur 2 petak.',k:'mv',v:-2,tax:1},
+{i:'🎰',t:'Judi online merajalela, dompet jebol! Mundur 4 petak.',k:'mv',v:-4},
+{i:'🏛️',t:'Isu pergantian wapres bikin pasar bergejolak. Lewati 1 giliran.',k:'skip',v:1}]},
+{id:'du',n:'Dana Umum',i:'💰',cells:[19,44,72],cards:[
+{i:'🎁',t:'Bansos tunai cair! Maju 4 petak.',k:'mv',v:4},
+{i:'🎓',t:'Beasiswa KIP cair! Maju 5 petak.',k:'mv',v:5},
+{i:'🏘️',t:'Dana desa cair untuk kampungmu! Maju 3 petak.',k:'mv',v:3},
+{i:'🛍️',t:'Bantuan UMKM cair! Maju 2 petak dan lempar dadu lagi.',k:'mv',v:2,x:1},
+{i:'⚡',t:'Subsidi energi cair! Cooldown skill berkurang 2 giliran.',k:'cd',v:2},
+{i:'🤝',t:'Gotong royong! Pemain paling belakang maju 5 petak.',k:'helpLast',v:5},
 {i:'🧾',t:'PPN naik, belanja makin mahal! Mundur 4 petak.',k:'mv',v:-4,tax:1},
-{i:'🏛️',t:'Isu pergantian wapres bikin pasar bergejolak. Lewati 1 giliran.',k:'skip',v:1},
-{i:'🚧',t:'Jalan rusak, perjalanan tertunda. Lewati 1 giliran.',k:'skip',v:1}];
+{i:'🕵️',t:'Pungli oknum di jalan! Mundur 2 petak.',k:'mv',v:-2},
+{i:'🚧',t:'Jalan rusak, perjalanan tertunda. Lewati 1 giliran.',k:'skip',v:1}]}];
+const CARDT=[].concat(...DECKS.map(d=>d.cells));
+const deckOf=n=>DECKS.find(d=>d.cells.includes(n));
+const isBad=k=>(k.k==='mv'&&k.v<0)||k.k==='skip';
+const deckList=D=>`<h3>${D.i} Kartu ${D.n}</h3><div class="utl"><p>Ada di petak ${D.cells.join(', ')}. Kartu diambil acak dari tumpukan ini (${D.cards.length} kartu).</p>`+D.cards.map(k=>`<div class="utsr" style="border-left-color:${isBad(k)?'#e03131':'#2f9e44'}"><b>${k.i} ${isBad(k)?'Rugi':'Untung'}</b><span>${E(k.t)}</span>${k.tax?'<em>Isu pajak/anggaran</em>':''}</div>`).join('')+'</div>';
 /* skill per kelas gacha. p = pasif, a = aktif (cd = cooldown giliran, max = batas pakai per game) */
 const SK={
 warga:{pn:'Hemat Rakyat',pd:'Kebal gigitan ular 1× per game.',p:{t:'shield',v:1},an:'Dorongan Rakyat',ad:'Lemparan berikutnya +2 langkah.',a:{t:'bonus',v:2,cd:4,max:3}},
@@ -54,18 +65,6 @@ mbg:{pn:'Pesanan Tak Sepi',pd:'Setelah naik tangga, maju 3 petak lagi.',p:{t:'la
 presiden:{pn:'Imunitas Negara',pd:'Ular pertama tiap 3 giliran dibatalkan.',p:{t:'cycle',v:3},an:'Nasionalisasi',ad:'Tukar posisi dengan pemain terdepan.',a:{t:'swapLeader',v:1,cd:10,max:2}}
 };
 
-/* gambar tiap kotak: 5 ikon khas per pulau (baris), dipilih dari nomor petak */
-const ISA=[
-[['🕌','Masjid Raya Baiturrahman'],['☕','Kopi Gayo'],['🌴','Pantai Sabang'],['⛵','Pelabuhan Sabang'],['🌶️','Mie Aceh']],
-[['🐘','Gajah Sumatra'],['🐯','Harimau Sumatra'],['🍲','Rendang Padang'],['⛰️','Danau Toba'],['🛢️','Ladang Minyak']],
-[['🏭','Kawasan Industri Cilegon'],['🏖️','Pantai Anyer'],['🌉','Jembatan Merak'],['⚓','Pelabuhan Merak'],['🦏','Badak Ujung Kulon']],
-[['🍵','Teh Puncak'],['🌄','Kawah Putih'],['🎋','Angklung'],['🍜','Batagor'],['🏔️','Tangkuban Perahu']],
-[['🛕','Candi Borobudur'],['🎭','Wayang Kulit'],['🌾','Sawah Klaten'],['🏯','Keraton Solo'],['🥘','Soto Kudus']],
-[['🌋','Gunung Bromo'],['🐂','Karapan Sapi'],['🍲','Rawon Surabaya'],['🦐','Kerupuk Udang'],['🏙️','Kota Pahlawan']],
-[['🛕','Pura Besakih'],['🌺','Bunga Kamboja'],['🏄','Selancar Kuta'],['🥥','Kelapa Muda'],['💃','Tari Kecak']],
-[['🌳','Hutan Kalimantan'],['🦧','Orangutan'],['🐊','Buaya Mahakam'],['🛶','Sungai Barito'],['⛏️','Tambang Batu Bara']],
-[['🏠','Rumah Tongkonan'],['🐠','Taman Laut Bunaken'],['🚤','Pelabuhan Makassar'],['🏝️','Pulau Wakatobi'],['🥥','Kopra Minahasa']],
-[['🦜','Cendrawasih'],['🪶','Hiasan Kepala Adat'],['🏔️','Puncak Jaya'],['🐢','Penyu Raja Ampat'],['🍠','Papeda dan Ubi']]];
 /* gaya tubuh ular per isu: o = garis tepi, c = warna badan, c2 = corak, w = tebal, da = pola corak, pw = tebal corak, e = ikon di sepanjang badan, hc = warna kepala, fx = animasi */
 const SST={
 api:{o:'#5c1500',c:'#e8590c',c2:'#ffd43b',w:3.6,da:'2.6 1.4',pw:.55,e:['🔥','🔥','🌋'],hc:'#d9480f',fx:1,d:'Api karhutla menjalar dan menurunkanmu.'},
@@ -104,25 +103,15 @@ e.innerHTML=h+(sub?'<small>'+sub+'</small>':'');void e.offsetWidth;e.classList.a
 const ctr=n=>{const i=n-1,r=Math.floor(i/10);let c=i%10;if(r%2)c=9-c;return[(c+.5)*10,(9-r+.5)*10]};
 function boardHtml(){let h='';
 for(let n=1;n<=100;n++){const i=n-1,r=Math.floor(i/10);let c=i%10;if(r%2)c=9-c;
-let ic='',art='';if(LM[n])ic=LM[n].i;else if(SM[n])ic='';else if(CARDT.includes(n))ic='❓';else if(PARKT.includes(n))ic='🅿️';else if(n===100)ic='🏁';else{ic=ISA[r][n%5][0];art=' art'}
-const cls=(LM[n]?' lad':SM[n]?' snk':'')+art;
-h+=`<div class="ut1${cls}" data-n="${n}" style="grid-area:${10-r}/${c+1};background:linear-gradient(135deg,#fff5,#0001),${RC[r]}"><s>${n}</s>${ic?`<em>${ic}</em>`:''}${n%10===1?`<u>${ISL[r]}</u>`:''}</div>`}
+let ic='',lb='',cls='';if(LM[n]){ic=LM[n].i;cls=' lad'}else if(SM[n]){ic=SM[n].i;cls=' snk'}else if(CARDT.includes(n)){const D=deckOf(n);ic=D.i;lb=D.n;cls=' crd '+D.id}else if(PARKT.includes(n)){ic='🅿️';cls=' prk'}else if(n===100){ic='🏁';cls=' fin'}
+h+=`<div class="ut1${cls} ${(r+c)%2?'pa':'pb'}" data-n="${n}" style="grid-area:${10-r}/${c+1}"><s>${n}</s>${ic?`<em>${ic}</em>`:''}${lb?`<u class="lb">${lb}</u>`:n%10===1?`<u>${ISL[r]}</u>`:''}</div>`}
 let s='';
-SNK.forEach(([a,b,nm,ic,tx,st],i)=>{const S=SST[st]||SST.api,[x1,y1]=ctr(a),[x2,y2]=ctr(b),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,w=Math.min(7,L*.25)*(i%2?-1:1);
-const c1=[x1+ux*L*.3+nx*w,y1+uy*L*.3+ny*w],c2=[x1+ux*L*.7-nx*w,y1+uy*L*.7-ny*w],d=`M${x1} ${y1}C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${x2} ${y2}`;
-const bz=t=>{const m=1-t,A=m*m*m,B=3*m*m*t,C=3*m*t*t,D=t*t*t;return[A*x1+B*c1[0]+C*c2[0]+D*x2,A*y1+B*c1[1]+C*c2[1]+D*y2]};
-const cap=st==='tali'||st==='uang'?'butt':'round';
-/* badan */
-s+=`<path d="${d}" fill="none" stroke="${S.o}" stroke-width="${S.w+1.1}" stroke-linecap="round" opacity=".92"/><path d="${d}" fill="none" stroke="${S.c}" stroke-width="${S.w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${S.c2}" stroke-width="${(S.w*S.pw).toFixed(2)}" stroke-linecap="${cap}" stroke-dasharray="${S.da}"/>`;
-/* gambar isu di sepanjang badan */
-const k=Math.max(3,Math.round(L/8));
-for(let j=0;j<k;j++){const t=.17+.66*(j+.5)/k,[px,py]=bz(t);s+=`<text x="${px.toFixed(1)}" y="${py.toFixed(1)}" dy=".35em" font-size="4.3" class="utem${S.fx?' fx':''}" style="animation-delay:${(j*.23).toFixed(2)}s">${S.e[j%S.e.length]}</text>`}
-/* ekor: lencana ikon isu */
-s+=`<circle cx="${x2}" cy="${y2}" r="3" fill="#fff" stroke="${S.o}" stroke-width=".7"/><text x="${x2}" y="${y2}" dy=".35em" font-size="3.8" class="utem">${ic}</text>`;
-/* kepala ular: mata + lidah */
-let bx=c1[0]-x1,by=c1[1]-y1;const bl=Math.hypot(bx,by)||1;bx/=bl;by/=bl;const fx=-bx,fy=-by,px=-fy,py=fx,tx2=x1+fx*5.4,ty2=y1+fy*5.4;
-s+=`<path d="M${x1+fx*3} ${y1+fy*3}L${tx2} ${ty2}M${tx2} ${ty2}l${fx*.9+px*.9} ${fy*.9+py*.9}M${tx2} ${ty2}l${fx*.9-px*.9} ${fy*.9-py*.9}" stroke="#e03131" stroke-width=".55" stroke-linecap="round" fill="none"/><circle cx="${x1}" cy="${y1}" r="3.2" fill="${S.hc}" stroke="#2a1608" stroke-width=".7"/>`;
-[1,-1].forEach(sg=>{const ex=x1+fx*.8+px*1.3*sg,ey=y1+fy*.8+py*1.3*sg;s+=`<circle cx="${ex.toFixed(2)}" cy="${ey.toFixed(2)}" r=".95" fill="#fff"/><circle cx="${(ex+fx*.3).toFixed(2)}" cy="${(ey+fy*.3).toFixed(2)}" r=".45" fill="#111"/>`})});
+SNK.forEach(([a,b,nm,ic,tx,st],i)=>{const S=SST[st]||SST.tali,[x1,y1]=ctr(a),[x2,y2]=ctr(b),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,w=Math.min(3.2,L*.1)*(i%2?-1:1);
+const d=`M${x1} ${y1}C${x1+ux*L*.3+nx*w} ${y1+uy*L*.3+ny*w} ${x1+ux*L*.7-nx*w} ${y1+uy*L*.7-ny*w} ${x2} ${y2}`;
+/* tali tambang tipis supaya kotak tetap terlihat */
+s+=`<path d="${d}" fill="none" stroke="#2e1d08" stroke-width="1.9" stroke-linecap="round" opacity=".85"/><path d="${d}" fill="none" stroke="#e0b868" stroke-width="1.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#7a5326" stroke-width="1.4" stroke-dasharray=".5 .55"/>`;
+/* simpul di ujung kepala (petak pemicu) dan cincin kecil di ujung ekor */
+s+=`<circle cx="${x1}" cy="${y1}" r="1.5" fill="${S.hc}" stroke="#2e1d08" stroke-width=".5"/><circle cx="${x2}" cy="${y2}" r="1.1" fill="#e0b868" stroke="#2e1d08" stroke-width=".5"/>`});
 LAD.forEach(([a,b])=>{const[x1,y1]=ctr(a),[x2,y2]=ctr(b),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy*1.2,ny=ux*1.2;
 s+=`<line x1="${x1+nx}" y1="${y1+ny}" x2="${x2+nx}" y2="${y2+ny}" class="rl"/><line x1="${x1-nx}" y1="${y1-ny}" x2="${x2-nx}" y2="${y2-ny}" class="rl"/>`;
 for(let t=2.4;t<L-1;t+=3.3){const px=x1+ux*t,py=y1+uy*t;s+=`<line x1="${px-nx}" y1="${py-ny}" x2="${px+nx}" y2="${py+ny}" class="rg"/>`}});
@@ -136,22 +125,22 @@ const rows=Array.from({length:CFG.n},(_,k)=>{const p=CFG.pl[k];
 return `<div class="utrow"><i data-ut="av" data-v="${k}" title="Ganti gambar token" style="background:${COL[k]}">${TKI(k)}</i><input maxlength="12" data-k="${k}" value="${E(p.name)}" placeholder="${p.bot?'Bot':'Pemain '+(k+1)}">`+
 (p.bot?'<span class="utrn">kelas acak</span>':`<select data-c="${k}">${own.map(id=>`<option value="${id}"${p.cls===id?' selected':''}>${E(gname(id))}</option>`).join('')}</select>`)+
 `<button class="utbt${p.bot?' on':''}" data-ut="bot" data-v="${k}" title="Jadikan bot">🤖</button></div>`}).join('');
-ROOT.innerHTML=`<div class="utmenu"><div class="utcard"><h3>🐍 Ular Tangga Nusantara</h3><p>Naik tangga lewat isu yang menguntungkan, hindari ular isu yang merugikan. Sampai petak 100 duluan! Ketuk gambar token untuk menggantinya.</p>
+ROOT.innerHTML=`<div class="utmenu"><div class="utcard"><h3>🐍 Ular Tangga Nusantara</h3><p>Naik tangga lewat isu yang menguntungkan, hindari tali tambang isu yang merugikan. Sampai petak 100 duluan! Ketuk gambar token untuk menggantinya.</p>
 <div class="utn"><button data-ut="n" data-v="${Math.max(2,CFG.n-1)}"${CFG.n<=2?' disabled':''}>−</button><b>${CFG.n}</b> pemain<button data-ut="n" data-v="${Math.min(8,CFG.n+1)}"${CFG.n>=8?' disabled':''}>+</button></div>
 ${rows}<button class="utgo" data-ut="go">▶ Mulai Main</button><button class="uts2" data-ut="how">❔ Cara main</button><button class="uts2" data-ut="exit">⬅ Kembali ke menu utama</button></div></div>`}
-function how(){return modal('<h3>❔ Cara Main</h3><div class="utl"><p>🎲 Lempar dadu dan jalan. Harus pas di petak 100; kelebihan langkah memantul mundur.</p><p>🪜 <b>Tangga</b> = isu yang menguntungkan, naik ke atas.</p><p>🐍 <b>Ular</b> = isu yang merugikan (api karhutla, tali tambang, uang korupsi, banjir, dll.), turun ke ekor.</p><p>❓ <b>Kartu isu nasional</b>: bisa maju, mundur, lewati giliran, dll.</p><p>🅿️ <b>Parkir Bebas</b>: lemparan berikutnya kamu pilih angkanya.</p><p>🎲 Lempar 6 = giliran tambahan (maks. 3×).</p><p>✨ <b>Skill</b> mengikuti kelas gacha. Pasif jalan otomatis, aktif lewat tombol Gunakan Skill sebelum melempar dadu.</p></div>',['Tutup'],null)}
+function how(){return modal('<h3>❔ Cara Main</h3><div class="utl"><p>🎲 Lempar dadu dan jalan. Harus pas di petak 100; kelebihan langkah memantul mundur.</p><p>🪜 <b>Tangga</b> = isu yang menguntungkan, naik ke atas.</p><p>🪢 <b>Tali tambang</b> = isu yang merugikan (karhutla, korupsi, banjir, dll.). Kamu ditarik turun ke ujung tali.</p><p>❓ <b>Kesempatan</b> dan 💰 <b>Dana Umum</b>: ambil kartu isu nasional (maju, mundur, lewati giliran, dll.). Ketuk kotak kartu atau tombol 🃏 Kartu untuk melihat isi semua kartu.</p><p>🅿️ <b>Parkir Bebas</b>: lemparan berikutnya kamu pilih angkanya.</p><p>🎲 Lempar 6 = giliran tambahan (maks. 3×).</p><p>✨ <b>Skill</b> mengikuti kelas gacha. Pasif jalan otomatis, aktif lewat tombol Gunakan Skill sebelum melempar dadu.</p></div>',['Tutup'],null)}
 
 /* ================= MULAI GAME ================= */
 function startGame(){
 const own=owned(),cl=(()=>{try{return GCH.CL.map(c=>c.id).filter(id=>SK[id])}catch(e){return['warga']}})();
 const pl=Array.from({length:CFG.n},(_,k)=>{const c=CFG.pl[k],cls=c.bot?pick(cl):(own.includes(c.cls)?c.cls:'warga'),P=SK[cls].p;
 return{n:c.name.trim()||(c.bot?'Bot '+(1+CFG.pl.slice(0,k).filter(x=>x.bot).length):'Pemain '+(k+1)),bot:!!c.bot,cls,av:c.av!=null?c.av:k,pos:0,skip:0,sh:P.t==='shield'?P.v:0,cs:P.t==='cardShield'?P.v:0,free:0,sk:{u:0,cd:0,pcd:0,fresh:0,b:{}}}});
-const dk=CARDS.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),dk={};DECKS.forEach(D=>dk[D.id]={l:sh(D.cards),i:0});
 U={gid:'ut'+Math.random().toString(36).slice(2,8),pl,t:0,busy:0,over:0,d:1,rolling:0,extra:0,chain:0,botAct:0,dk,di:0,log:['Selamat bermain Ular Tangga Nusantara!']};
 const B=boardHtml();
-ROOT.innerHTML=`<div class="uth"><button data-ut="back">🏠 Menu</button><span>ULAR TANGGA NUSANTARA</span><button data-ut="info">ℹ️ Skill</button></div>
+ROOT.innerHTML=`<div class="uth"><button data-ut="back">🏠 Menu</button><span>ULAR TANGGA NUSANTARA</span><button data-ut="cards">🃏 Kartu</button><button data-ut="info">ℹ️ Skill</button></div>
 <div class="utmain"><div class="utbw"><div class="utb" id="utb">${B.cells}</div><svg class="utsv" viewBox="0 0 100 100" preserveAspectRatio="none">${B.svg}</svg><div id="utk">${pl.map((p,k)=>`<div class="utt" id="utk${k}" style="background:${COL[k]}">${TKI(k)}</div>`).join('')}</div></div>
-<div class="utside"><div id="utp"></div><div id="utx"></div><div class="utleg">🪜 tangga = isu untung · 🔥🪢💵 ular = isu rugi · ❓ kartu isu · 🅿️ pilih angka dadu</div><div id="utlg"></div></div></div>`;
+<div class="utside"><div id="utp"></div><div id="utx"></div><div class="utleg">🪜 tangga = isu untung · 🪢 tali tambang = isu rugi · ❓ Kesempatan · 💰 Dana Umum · 🅿️ pilih angka</div><div id="utlg"></div></div></div>`;
 call('mtStop');call('bgPlay');
 place(0);render()}
 
@@ -185,17 +174,17 @@ if(P&&P.t==='taxImmune'&&s.tax)why='👑 '+SK[p.cls].pn+': kebal isu pajak/angga
 else if(p.sh>0){p.sh--;why='🛡️ Perisai menahan gigitan ular!'}
 else if(P&&P.t==='cycle'&&!(p.sk.pcd>0)){p.sk.pcd=P.v+1;why='👑 '+SK[p.cls].pn+': ular dibatalkan!'}
 else if(P&&P.t==='snakeCut'){to=n-Math.round((n-s.to)*(1-P.v));why='✨ '+SK[p.cls].pn+': gigitan dipotong, turun ke '+to}
-S_(why&&to===s.to?'buy':'siren');V('Ular! '+s.n);
-await modal(`<div class="utcd bad"><div class="cdh">ULAR · ISU RUGI</div><div class="cdi">${s.i}</div><p><b>${E(s.n)}</b><br>${why&&to===s.to?'Petak '+n+' (ular tidak menggigit)':'Turun dari petak '+n+' ke '+to}</p>${why?`<p class="utsh">${E(why)}</p>`:''}</div>`,['OK']);
+S_(why&&to===s.to?'buy':'siren');V('Tali tambang! '+s.n);
+await modal(`<div class="utcd bad"><div class="cdh">TALI TAMBANG · ISU RUGI</div><div class="cdi">${s.i}</div><p><b>${E(s.n)}</b><br>${why&&to===s.to?'Petak '+n+' (tali tidak menarik)':'Turun dari petak '+n+' ke '+to}</p>${why?`<p class="utsh">${E(why)}</p>`:''}</div>`,['OK']);
 if(why&&to===s.to){log(`🛡️ ${E(p.n)} selamat dari ular ${E(s.n)}`);return}
 log(`🐍 ${E(p.n)} digigit ular ${E(s.n)} (${n} → ${to})`);await slide(p,to,null);return}
-if(CARDT.includes(n)){await drawCard(p,d);return}
+if(CARDT.includes(n)){await drawCard(p,d,deckOf(n));return}
 if(PARKT.includes(n)){p.free=1;S_('buy');V('Parkir bebas!');log(`🅿️ ${E(p.n)} dapat Parkir Bebas: lemparan berikutnya bebas pilih angka`);await modal('<div class="utcd good"><div class="cdh">PARKIR BEBAS</div><div class="cdi">🅿️</div><p>Lemparan berikutnya kamu boleh memilih angka dadu 1–6!</p></div>',['OK'])}}
-async function drawCard(p,d){const k=U.dk[U.di++%U.dk.length],bad=(k.k==='mv'&&k.v<0)||k.k==='skip',P=PS(p);let sh='';
+async function drawCard(p,d,dc){const D=U.dk[dc.id],k=D.l[D.i++%D.l.length],bad=isBad(k),P=PS(p);let sh='';
 if(bad){if(P&&P.t==='taxImmune'&&k.tax)sh='👑 '+SK[p.cls].pn+': kebal isu pajak!';else if(p.cs>0){p.cs--;sh='🍱 '+SK[p.cls].pn+': kartu buruk dibatalkan!'}}
-S_('chance');V('Kartu isu nasional! '+k.t);
-await modal(`<div class="utcd ${bad?'bad':'good'}"><div class="cdh">ISU NASIONAL</div><div class="cdi">${k.i}</div><p>${E(k.t)}</p>${sh?`<p class="utsh">${E(sh)}</p>`:''}</div>`,['OK']);
-log(`❓ ${E(p.n)}: ${E(k.t)}${sh?' ('+E(sh)+')':''}`);if(sh)return;
+S_('chance');V('Kartu '+dc.n+'! '+k.t);
+await modal(`<div class="utcd ${bad?'bad':'good'}"><div class="cdh">${E(dc.n.toUpperCase())}</div><div class="cdi">${k.i}</div><p>${E(k.t)}</p>${sh?`<p class="utsh">${E(sh)}</p>`:''}</div>`,['OK']);
+log(`${dc.i} ${E(p.n)}: ${E(k.t)}${sh?' ('+E(sh)+')':''}`);if(sh)return;
 if(k.k==='mv'){if(k.v>0){await walk(p,Math.min(k.v,99-p.pos))}else{await slide(p,Math.max(1,p.pos+k.v),null)}if(k.x)U.extra=1;if(d<2)await land(p,d+1)}
 else if(k.k==='skip')p.skip+=k.v;
 else if(k.k==='cd')p.sk.cd=Math.max(0,p.sk.cd-k.v);
@@ -284,11 +273,10 @@ function skillInfo(){if(!U)return;const rows=U.pl.map((p,k)=>{const c=SK[p.cls],
 modal('<h3>✨ Skill Pemain</h3><div class="utl">'+rows+'</div>',['Tutup'],null)}
 function cellInfo(n){if(!U||!$('utb'))return;let h='';
 if(LM[n])h=`<div class="utcd good"><div class="cdi">${LM[n].i}</div><p><b>Tangga: ${E(LM[n].n)}</b><br>Petak ${n} naik ke ${LM[n].to}</p></div>`;
-else if(SM[n])h=`<div class="utcd bad"><div class="cdi">${SM[n].i}</div><p><b>Ular: ${E(SM[n].n)}</b><br>Petak ${n} turun ke ${SM[n].to}${SM[n].tax?'<br><small>Isu pajak/anggaran</small>':''}<br><small>${E((SST[SM[n].st]||{}).d||'')}</small></p></div>`;
-else if(CARDT.includes(n))h='<div class="utcd"><div class="cdi">❓</div><p><b>Kartu Isu Nasional</b><br>Ambil satu kartu isu: bisa untung, bisa rugi.</p></div>';
+else if(SM[n])h=`<div class="utcd bad"><div class="cdi">${SM[n].i}</div><p><b>Ular: ${E(SM[n].n)}</b><br>Petak ${n} turun ke ${SM[n].to}${SM[n].tax?'<br><small>Isu pajak/anggaran</small>':''}<br><small>Tali tambang isu ini menarikmu turun</small></p></div>`;
+else if(CARDT.includes(n)){modal(deckList(deckOf(n)),['Tutup'],null);return}
 else if(PARKT.includes(n))h='<div class="utcd good"><div class="cdi">🅿️</div><p><b>Parkir Bebas</b><br>Lemparan berikutnya, pilih sendiri angka dadunya.</p></div>';
 else if(n===100)h='<div class="utcd good"><div class="cdi">🏁</div><p><b>Finis: Jakarta</b><br>Harus pas di petak 100.</p></div>';
-if(!h){const r=Math.floor((n-1)/10),a=ISA[r][n%5];h=`<div class="utcd"><div class="cdi">${a[0]}</div><p><b>${E(a[1])}</b><br>Petak ${n} · ${E(ISL[r])}</p></div>`}
 if(h)modal(h,['Tutup'],null)}
 function exit(){GEN++;clearTimeout(BT);U=null;call('celebrateStop');call('cancelSay');call('bgStop');if(ROOT){ROOT.remove();ROOT=null}
 const s=$('setup');if(s)s.hidden=false;call('menuMus');try{scrollTo(0,0)}catch(e){}}
@@ -310,6 +298,7 @@ else if(a==='exit')exit();
 else if(a==='back'){if(!U)return;modal('<h3>🏠 Kembali ke menu?</h3><p>Permainan ini tidak disimpan.</p>',['Ya, ke Menu Ular Tangga','Lanjut Main'],null).then(x=>{if(x===0&&U)showMenu()})}
 else if(a==='roll'){if(U&&!cur().bot)doRoll()}
 else if(a==='skill'){if(U&&!cur().bot)useSkill(cur())}
+else if(a==='cards'){if(U)modal(DECKS.map(deckList).join(''),['Tutup'],null)}
 else if(a==='info')skillInfo()});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k!==undefined&&ROOT&&!U)CFG.pl[+k].name=e.target.value});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.c;if(k!==undefined&&ROOT&&!U)CFG.pl[+k].cls=e.target.value});

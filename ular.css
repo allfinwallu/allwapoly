@@ -29,7 +29,7 @@
 #ut .uth button{padding:6px 11px;font-size:13px;background:linear-gradient(#7a5230,#3d2a14)}
 .utmain{max-width:1100px;margin:0 auto;--w:min(calc(100vw - 44px),calc(100vh - 70px),760px);display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:20px}
 .utbw{position:relative;width:var(--w);height:var(--w);margin-left:18px;flex:none}
-.utb{position:absolute;inset:0;display:grid;grid-template:repeat(10,1fr)/repeat(10,1fr);gap:0;border:3px solid #3b2314;border-radius:6px;overflow:hidden;box-shadow:0 0 0 6px #b07a45,0 0 0 9px #3b2314,0 12px 0 9px #1e0f07,0 20px 30px 8px #000a;background:#3b2314}
+.utb{position:absolute;inset:0;display:grid;grid-template:repeat(10,1fr)/repeat(10,1fr);gap:0;border:3px solid #3b2314;border-radius:6px;overflow:hidden;box-shadow:0 0 0 6px #b07a45,0 0 0 9px #3b2314,0 12px 0 9px #1e0f07,0 20px 30px 8px #000a;background:#3b2314 url(ut-peta.webp) center/100% 100% no-repeat}
 .ut1{position:relative;box-shadow:inset 0 0 0 1px #3b231455;font-size:calc(var(--w)/10*.2);cursor:pointer;overflow:hidden}
 .ut1 s{position:absolute;left:3px;top:1px;text-decoration:none;font-size:.78em;font-weight:700;color:#3b2314aa}
 .ut1 em{position:absolute;left:0;right:0;top:50%;transform:translateY(-45%);text-align:center;font-style:normal;font-size:1.9em;line-height:1;filter:drop-shadow(0 1px 0 #fff8)}
@@ -99,3 +99,18 @@
 .utbw{margin-left:22px}
 }
 @media(prefers-reduced-motion:reduce){.utsv .fx,.utt.on,.utdie.roll,#ut .utskill.rd{animation:none}}
+
+/* v3: papan memakai peta Allwapoly; kotak transparan supaya gambar terlihat */
+.ut1.pa{background:#ffffff26}.ut1.pb{background:#00000014}
+.ut1 s{color:#3b2314;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 4px #fff}
+.ut1 u{color:#3b2314;font-weight:700;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
+.ut1.lad{background:#2f9e4466}.ut1.snk{background:#e0313166}
+.ut1.prk{background:linear-gradient(#9be7a1cc,#2f9e44cc)}.ut1.fin{background:linear-gradient(#ffe066d9,#f08c00d9)}
+.ut1.crd{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #3b2314;animation:utcd 1.6s ease-in-out infinite;z-index:1}
+.ut1.crd.ks{background:linear-gradient(160deg,#ffc266,#e8651a)}
+.ut1.crd.du{background:linear-gradient(160deg,#7cc4ff,#1c5fc4)}
+.ut1.crd em{font-size:2.3em;top:44%}
+.ut1.crd s{color:#fff;text-shadow:0 1px 2px #000}
+.ut1 u.lb{color:#fff;background:#000a;text-shadow:none;bottom:0;font-size:.52em;line-height:1.5;overflow:hidden;text-overflow:ellipsis}
+@keyframes utcd{50%{filter:brightness(1.25) saturate(1.2)}}
+@media(prefers-reduced-motion:reduce){.ut1.crd{animation:none}}
