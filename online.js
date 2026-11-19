@@ -49,8 +49,11 @@ function renderChip(){
     b.innerHTML='<span>👤</span><div><b>Masuk</b><small>dengan Google</small></div>';b.hidden=false;return}
   b.dataset.o='hub';b.setAttribute('aria-label','Akun saya');
   const ph=myPh();let co=0;try{co=window.GCH?GCH.coins():0}catch(e){}
-  b.innerHTML=(ph?`<img src="${E(ph)}" alt="" referrerpolicy="no-referrer">`:`<span>${tkv(myAv())}</span>`)+`<div><b>${E((nm()||gName()||'Akun').slice(0,12))}</b><small class="gcoin">🪙 ${co} koin</small></div>`;
+  b.innerHTML=(ph?`<img src="${E(ph)}" alt="" referrerpolicy="no-referrer">`:`<span>${tkv(myAv())}</span>`)+`<div><b>${E((nm()||gName()||'Akun').slice(0,12))}</b><small class="acoin">🪙 ${co}</small></div>`;
   b.hidden=false}
+/* koin di chip akun: diperbarui saat ada perubahan saldo */
+function chipCoins(){try{const e=document.querySelector('#acct .acoin');if(!e||!window.GCH)return;const t='🪙 '+GCH.coins();if(e.textContent!==t)e.textContent=t}catch(x){}}
+window.addEventListener('aw:coins',chipCoins);setInterval(chipCoins,2500);
 async function syncUser(){await client();try{const {data}=await sb.auth.getSession();applyUser(data&&data.session&&data.session.user||null)}catch(e){applyUser(null)}return USER}
 async function googleLogin(){
   try{await client();
