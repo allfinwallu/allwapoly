@@ -53,9 +53,10 @@ function barUpdate(){const o=O(),bar=ensureBar();if(!bar)return;const bw=bar.par
   bw.style.setProperty('--bbh',(bar.offsetHeight+14)+'px')}
 new MutationObserver(()=>{if($$('sk')&&$$('botbar')&&$$('sk').parentNode!==$$('botbar'))$$('botbar').appendChild($$('sk'))}).observe(document.body,{childList:true});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bot="on"]');if(!b)return;
+  e.stopImmediatePropagation();  /* jangan sampai terbaca sebagai klik 'Ambil Kembali' */
   const o=O();if(!o||S.over||o.bots[o.seat])return;
   if(nextHuman(o,o.seat)<0){flash('Tidak ada pemain lain online');return}
-  mark(o,o.seat,'manual');barUpdate()});
+  mark(o,o.seat,'manual');WANT=0;setTimeout(barUpdate,350)},true);
 
 function banner(on){let e=$$('botban');if(!on){if(e)e.hidden=true;return}
   if(!e){e=document.createElement('div');e.id='botban';
