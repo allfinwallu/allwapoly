@@ -28,7 +28,7 @@
 .uth span{flex:1;text-align:center;color:#fff;font:400 15px 'Lilita One','Fredoka',system-ui,sans-serif;letter-spacing:.12em;text-shadow:0 2px 0 #3b2314,0 0 8px #000a}
 #ut .uth button{padding:6px 11px;font-size:13px;background:linear-gradient(#7a5230,#3d2a14)}
 .utmain{max-width:1100px;margin:0 auto;--w:min(calc(100vw - 44px),calc(100vh - 70px),760px);display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:20px}
-.utbw{position:relative;width:var(--w);height:var(--w);margin-left:18px;flex:none}
+.utbw{position:relative;width:var(--w);height:var(--w);margin:0 auto calc(var(--w)*.12);flex:none}
 .utb{position:absolute;inset:0;display:grid;grid-template:repeat(10,1fr)/repeat(10,1fr);gap:0;border:3px solid #3b2314;border-radius:6px;overflow:hidden;box-shadow:0 0 0 6px #b07a45,0 0 0 9px #3b2314,0 12px 0 9px #1e0f07,0 20px 30px 8px #000a;background:#3b2314 url(ut-peta.webp) center/100% 100% no-repeat}
 .ut1{position:relative;box-shadow:inset 0 0 0 1px #3b231455;font-size:calc(var(--w)/10*.2);cursor:pointer;overflow:hidden}
 .ut1 s{position:absolute;left:3px;top:1px;text-decoration:none;font-size:.78em;font-weight:700;color:#3b2314aa}
@@ -96,7 +96,7 @@
 @media(min-width:900px){
 .utmain{flex-direction:row;align-items:flex-start;justify-content:center}
 .utside{flex:1;min-width:300px;max-height:var(--w);overflow-y:auto}
-.utbw{margin-left:22px}
+.utbw{margin:0 0 calc(var(--w)*.12)}
 }
 @media(prefers-reduced-motion:reduce){.utsv .fx,.utt.on,.utdie.roll,#ut .utskill.rd{animation:none}}
 
@@ -106,11 +106,20 @@
 .ut1 u{color:#3b2314;font-weight:700;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
 .ut1.lad{background:#2f9e4466}.ut1.snk{background:#e0313166}
 .ut1.prk{background:linear-gradient(#9be7a1cc,#2f9e44cc)}.ut1.fin{background:linear-gradient(#ffe066d9,#f08c00d9)}
-.ut1.crd{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #3b2314;animation:utcd 1.6s ease-in-out infinite;z-index:1}
-.ut1.crd.ks{background:linear-gradient(160deg,#ffc266,#e8651a)}
-.ut1.crd.du{background:linear-gradient(160deg,#7cc4ff,#1c5fc4)}
-.ut1.crd em{font-size:2.3em;top:44%}
-.ut1.crd s{color:#fff;text-shadow:0 1px 2px #000}
+.ut1.crd{--c1:#ffe066;--c2:#f2a100;--cd:#7a4a00;--cl:#ffd54a}
+.ut1.crd.du{--c1:#5cb0ff;--c2:#1c5fc4;--cd:#0d3a7a;--cl:#7cc0ff}
+.ut1.crd::before{content:"";position:absolute;left:17%;right:17%;top:15%;bottom:26%;border-radius:20%;background:linear-gradient(160deg,var(--c1),var(--c2));border:2px solid var(--cd);box-shadow:0 3px 0 var(--cd),0 6px 6px #0007,inset 0 2px 0 var(--cl);transform:rotate(-5deg);animation:utcf 1.8s ease-in-out infinite}
+.ut1.crd em{font-size:1.7em;top:42%;z-index:1;filter:drop-shadow(0 1px 0 var(--cd))}
+.ut1.crd s{z-index:1}
 .ut1 u.lb{color:#fff;background:#000a;text-shadow:none;bottom:0;font-size:.52em;line-height:1.5;overflow:hidden;text-overflow:ellipsis}
-@keyframes utcd{50%{filter:brightness(1.25) saturate(1.2)}}
-@media(prefers-reduced-motion:reduce){.ut1.crd{animation:none}}
+@keyframes utcf{50%{transform:rotate(-5deg) translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.ut1.crd::before{animation:none}}
+
+/* dadu 3D seperti monopoli Allwapoly */
+.utdice{--cw:64px;--cs:calc(var(--cw)*.98);display:flex;perspective:calc(var(--cw)*9);padding:calc(var(--cw)*.15) calc(var(--cw)*.5);background:#fff6dcd0;border-radius:calc(var(--cw)*.3);border:3px solid #3b2314;box-shadow:0 4px 0 #3b2314}
+.utcube{width:var(--cs);height:var(--cs);position:relative;transform-style:preserve-3d}
+.utcube.spin{animation:utcsp .7s linear infinite}
+@keyframes utcsp{from{transform:rotateX(0) rotateY(0) rotateZ(0)}to{transform:rotateX(720deg) rotateY(540deg) rotateZ(180deg)}}
+.utfc{position:absolute;inset:0;background:linear-gradient(135deg,#fff,#d8d8d8);border-radius:16%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%;box-shadow:inset 0 0 6px #0004;border:2px solid #3b2314}
+.utfc i{border-radius:50%;margin:12%}.utfc i.pp{background:#222}
+.utsl{position:absolute;left:1%;top:109%;transform:translateY(-50%);font:400 12px 'Lilita One','Fredoka',system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #3b2314,0 0 6px #000;letter-spacing:.08em;pointer-events:none}

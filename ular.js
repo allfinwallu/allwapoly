@@ -1,4 +1,4 @@
-/* Allwapoly - Ular Tangga Nusantara (v3, offline + bot, token gambar, peta Allwapoly, tali tambang isu, dek Kesempatan & Dana Umum)
+/* Allwapoly - Ular Tangga Nusantara (v4, offline + bot, token gambar, peta Allwapoly, tali tambang isu, dek Kesempatan & Dana Umum)
    Papan 100 petak: tangga = isu nasional yang menguntungkan, ular = isu nasional yang merugikan.
    Skill pasif + aktif diambil dari kelas gacha (GCH) milik pemain. Semua angka bisa diubah di bagian DATA.
    Dibuka dari tombol "Ular Tangga Nusantara" di menu utama (data-ut="open"). */
@@ -88,6 +88,9 @@ const owned=()=>{try{const g=GCH.ld();return g?Object.keys(g.own).filter(k=>SK[k
 const defCls=()=>{try{const c=GCH.cur();return c&&SK[c.id]?c.id:'warga'}catch(e){return'warga'}};
 const sl=ms=>{const g=GEN,p=U&&U.pl&&U.pl[U.t],k=p&&p.bot?.6:1;return new Promise(r=>setTimeout(()=>{if(g===GEN)r()},ms*k))};
 const log=x=>{if(U)U.log.push(x)};
+/* dadu 3D: sama persis dengan dadu monopoli Allwapoly (kubus, putaran 0,7 dtk) */
+const UPT=[0,[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]],UOR=['','','rotateY(-90deg)','rotateX(-90deg)','rotateX(90deg)','rotateY(90deg)','rotateY(180deg)'],UFT=['','','rotateY(90deg)','rotateX(90deg)','rotateX(-90deg)','rotateY(-90deg)','rotateY(180deg)'];
+const ucube=(n,sp)=>{let f='';for(let v=1;v<=6;v++)f+=`<div class="utfc" style="transform:${UFT[v]} translateZ(calc(var(--cs)/2))">`+[1,2,3,4,5,6,7,8,9].map(j=>`<i${UPT[v].includes(j)?' class="pp"':''}></i>`).join('')+'</div>';return `<div class="utcube${sp?' spin':''}" style="transform:${sp?'rotateX(-24deg) rotateY(28deg)':''} ${UOR[n]}">${f}</div>`};
 /* gambar token = tk0..tk7.webp (sama dengan token Allwapoly); urutan awal mengikuti pilihan pemain di game utama (AVS) */
 const tkA=k=>{try{if(typeof AVS!=='undefined'&&Array.isArray(AVS)&&AVS[k]!=null)return AVS[k]}catch(e){}return k};
 const TKI=(k,c)=>{const p=(U&&U.pl&&U.pl[k])||CFG.pl[k],a=p&&p.av!=null?p.av:k;return `<img class="tki${c?' '+c:''}" src="tk${a}.webp" alt="" draggable="false">`};
@@ -139,12 +142,12 @@ const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),dk={
 U={gid:'ut'+Math.random().toString(36).slice(2,8),pl,t:0,busy:0,over:0,d:1,rolling:0,extra:0,chain:0,botAct:0,dk,di:0,log:['Selamat bermain Ular Tangga Nusantara!']};
 const B=boardHtml();
 ROOT.innerHTML=`<div class="uth"><button data-ut="back">🏠 Menu</button><span>ULAR TANGGA NUSANTARA</span><button data-ut="cards">🃏 Kartu</button><button data-ut="info">ℹ️ Skill</button></div>
-<div class="utmain"><div class="utbw"><div class="utb" id="utb">${B.cells}</div><svg class="utsv" viewBox="0 0 100 100" preserveAspectRatio="none">${B.svg}</svg><div id="utk">${pl.map((p,k)=>`<div class="utt" id="utk${k}" style="background:${COL[k]}">${TKI(k)}</div>`).join('')}</div></div>
+<div class="utmain"><div class="utbw"><div class="utb" id="utb">${B.cells}</div><svg class="utsv" viewBox="0 0 100 100" preserveAspectRatio="none">${B.svg}</svg><div class="utsl">🏁 START</div><div id="utk">${pl.map((p,k)=>`<div class="utt" id="utk${k}" style="background:${COL[k]}">${TKI(k)}</div>`).join('')}</div></div>
 <div class="utside"><div id="utp"></div><div id="utx"></div><div class="utleg">🪜 tangga = isu untung · 🪢 tali tambang = isu rugi · ❓ Kesempatan · 💰 Dana Umum · 🅿️ pilih angka</div><div id="utlg"></div></div></div>`;
 call('mtStop');call('bgPlay');
 place(0);render()}
 
-function place(ms){if(!U)return;U.pl.forEach((p,k)=>{const e=$('utk'+k);if(!e)return;const[x,y]=p.pos<1?[-3.4,95]:ctr(p.pos);e.style.transitionDuration=ms+'ms';e.style.left=(x+OX[k])+'%';e.style.top=(y+OY[k])+'%'})}
+function place(ms){if(!U)return;U.pl.forEach((p,k)=>{const e=$('utk'+k);if(!e)return;const st=p.pos<1,[x,y]=st?[19+k*6.4,109]:ctr(p.pos);e.style.transitionDuration=ms+'ms';e.style.left=(x+(st?0:OX[k]))+'%';e.style.top=(y+(st?0:OY[k]))+'%'})}
 function panel(){$('utp').innerHTML=U.pl.map((p,k)=>{const c=SK[p.cls],s=p.sk,a=c.a;
 const st=[p.skip>0?'⛓️ lewati '+p.skip:'',p.sh>0?'🛡️×'+p.sh:'',p.free?'🅿️':'',s.b.bonus?'🎲+'+s.b.bonus:'',s.b.safe?'🎯':'',s.b.extra?'➕':''].filter(Boolean).join(' ');
 const ss=s.u>=a.max?'habis':s.cd>0?'⏳'+s.cd:'siap';
@@ -153,7 +156,7 @@ function ctl(){const p=cur(),c=can(p),a=AS(p),s=p.sk,lock=U.busy||p.bot||U.over;
 const lab=p.bot?'🤖 Bot bermain…':U.busy?'⏳ …':(p.free||s.b.safe)?'🎯 Pilih angka dadu':'🎲 Lempar Dadu';
 let sb='';if(!p.bot){const left=a.max-s.u;const sub=left<=0?'habis':s.cd>0?'⏳ cooldown '+s.cd+' giliran':'siap · sisa '+left+'×';
 sb=`<button class="utskill${c.ok?' rd':''}" data-ut="skill" ${c.ok?'':'disabled'} title="${E(a.ad)}">✨ ${E(SK[p.cls].an)}<small>${E(c.ok?sub:(c.why||sub))}</small></button>`}
-$('utx').innerHTML=`<div class="utdie${U.rolling?' roll':''}">${F[U.d]}</div><div class="utwho" style="color:${COL[U.t]}">${TKI(U.t)} ${E(p.n)}</div><button class="utroll" data-ut="roll" ${lock?'disabled':''}>${lab}</button>${sb}`}
+$('utx').innerHTML=`<div class="utdice">${ucube(U.d,U.rolling)}</div><div class="utwho" style="color:${COL[U.t]}">${TKI(U.t)} ${E(p.n)}</div><button class="utroll" data-ut="roll" ${lock?'disabled':''}>${lab}</button>${sb}`}
 function render(){if(!U)return;panel();ctl();$('utlg').innerHTML=U.log.slice(-8).reverse().map(x=>'<div>'+x+'</div>').join('');
 U.pl.forEach((p,k)=>{const e=$('utk'+k);if(e)e.classList.toggle('on',k===U.t)});botKick()}
 
