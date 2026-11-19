@@ -30,6 +30,10 @@ function getIce(){
     if(!ok){ice=FB();iceT=Date.now()+6e4}
     return ice})().finally(()=>{ip=null});
   return ip}
+/* info ruang: Monopoli (ONL.info) atau Ludo/Ular Tangga online (OGX.info) */
+const INFO=()=>{const a=window.ONL&&ONL.info&&ONL.info();if(a)return a;try{return (window.OGX&&OGX.info&&OGX.info())||null}catch(e){return null}};
+const OGM=()=>!(window.ONL&&ONL.info&&ONL.info())&&!!INFO();
+const SBC=()=>(window.ONL&&ONL.sb&&ONL.sb())||(window.OGX&&OGX.sb&&OGX.sb())||null;
 const say=t=>{try{if(typeof showErr==='function')return showErr(t)}catch(e){}alert(t)};
 const send=(to,type,data,rs)=>{try{ch&&ch.send({type:'broadcast',event:'sig',payload:{from:me.cid,to,type,data,rs:rs?1:0}})}catch(e){}};
 const playA=a=>{try{const p=a.play();p&&p.catch&&p.catch(()=>{})}catch(e){}};
@@ -113,7 +117,7 @@ function sync(){if(!ch||!me)return;const st=ch.presenceState();me.names={};
   Object.keys(rdy).forEach(id=>{if(!st[id]){delete rdy[id];delete early[id]}});
   Object.keys(st).forEach(id=>{if(id!==me.cid)go(id)});
   ui()}
-async function join(){const inf=window.ONL&&ONL.info&&ONL.info();if(!inf||!ONL.sb()||joined)return;
+async function join(){const inf=INFO();if(!inf||!SBC()||joined)return;
   if(!navigator.mediaDevices||!window.RTCPeerConnection)return say('Browser ini belum mendukung voice.');
   if(!window.isSecureContext)return say('Voice butuh alamat https.');
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}   /* harus di dalam ketukan pengguna (iOS) */
@@ -126,14 +130,14 @@ async function join(){const inf=window.ONL&&ONL.info&&ONL.info();if(!inf||!ONL.s
   await icep;
   me={cid:inf.cid,name:inf.name||'Pemain',code:inf.code,names:{}};joined=true;muted=false;vadT=Date.now();
   try{vs=new MediaStream(ms.getAudioTracks().map(t=>t.clone()));meter(vs,'me')}catch(e){}   /* klon utk VAD: tetap mendengar walau track kirim dimatikan */
-  ch=ONL.sb().channel('voice-'+inf.code,{config:{broadcast:{self:false},presence:{key:inf.cid}}});
+  ch=SBC().channel('voice-'+inf.code,{config:{broadcast:{self:false},presence:{key:inf.cid}}});
   ch.on('broadcast',{event:'sig'},({payload})=>onSig(payload)).on('presence',{event:'sync'},sync)
     .subscribe(s=>{if(s==='SUBSCRIBED')Promise.resolve(ch.track({name:me.name})).then(()=>send('*','VOICE_READY'))});
   try{actx&&actx.resume()}catch(e){}ui()}
 function leave(){joined=false;Object.keys(peers).forEach(drop);
   try{ms&&ms.getTracks().forEach(t=>t.stop())}catch(e){}ms=null;
   try{vs&&vs.getTracks().forEach(t=>t.stop())}catch(e){}vs=null;
-  try{ch&&ONL.sb().removeChannel(ch)}catch(e){}ch=null;
+  try{ch&&SBC()&&SBC().removeChannel(ch)}catch(e){}ch=null;
   Object.keys(rdy).forEach(k=>delete rdy[k]);Object.keys(early).forEach(k=>delete early[k]);
   delete AN.me;delete spk.me;ui()}
 function css(){const s=document.createElement('style');s.textContent=`#xr{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
@@ -141,8 +145,13 @@ function css(){const s=document.createElement('style');s.textContent=`#xr{displa
 #vc.fx{position:fixed;left:8px;bottom:64px;z-index:60;flex:none}
 #vc .vb,#vc .vr{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#vc .vr input{flex:1;min-width:90px}
 #vc button{padding:10px 14px;border-radius:12px;font-size:15px;font-weight:700;background:#1d6b3a;color:#fff;border:0}
+#vc.fx.og{left:8px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:100001;flex:none;min-width:0;max-width:min(210px,calc(100vw - 80px))}
+#vc.og button{padding:8px 10px;font-size:14px;border:2px solid #3b2314;box-shadow:0 3px 0 #3b2314}
+#vc.og .vl{font-size:12px;max-height:22vh;overflow:auto}
 #vc .vl{display:flex;flex-direction:column;gap:2px;background:#000a;color:#fff;border-radius:12px;padding:6px 10px;font-size:13px}`;document.head.appendChild(s)}
 function place(){const c=$$('vc'),x=$$('xt');if(!c)return;
+  if(OGM()){c.classList.add('fx','og');c.dataset.p='0';if(c.parentNode!==document.body)document.body.appendChild(c);return}   /* Ludo / Ular Tangga: melayang di kiri-bawah layar */
+  c.classList.remove('og');
   if(x&&x.parentNode){let w=$$('xr');if(!w){w=document.createElement('div');w.id='xr';x.parentNode.insertBefore(w,x);w.appendChild(x)}
     w.appendChild(c);c.classList.remove('fx');c.dataset.p='1'}
   else{c.classList.add('fx');document.body.appendChild(c)}}
@@ -151,7 +160,7 @@ function lst(){const e=$$('vlst');if(!e||!me)return;const ids=Object.keys(me.nam
     const ic=own?(muted?'🔇':(on?'🟢':'⚪')):(st==='connected'?(on?'🟢':'⚪'):(st==='failed'?'⚠️':'⏳'));
     const lb=own?'':(st==='connected'?' · tersambung':(st==='failed'?' · gagal tersambung':' · menyambung…'));
     return `<div>${ic} ${E(me.names[id])}${lb}</div>`}).join('')+(ids.length>1?'':'<div>⏳ Menunggu pemain lain menekan 🎤 Voice…</div>')}
-function ui(){const inf=window.ONL&&ONL.info&&ONL.info();let c=$$('vc');
+function ui(){const inf=INFO();let c=$$('vc');
   if(!c){c=document.createElement('div');c.id='vc';document.body.appendChild(c);css();place()}
   c.hidden=!inf;if(!inf){c.dataset.sig='';return}
   const sig=(joined?1:0)+'|'+(muted?1:0);
@@ -163,7 +172,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='vv'){VOL=e.tar
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v]');if(!b)return;
   if(b.dataset.v==='j')joined?leave():join();
   else if(b.dataset.v==='m'&&ms){muted=!muted;vadT=Date.now();ms.getAudioTracks().forEach(t=>t.enabled=!muted);ui()}});
-setInterval(()=>{const inf=window.ONL&&ONL.info&&ONL.info();
+setInterval(()=>{const inf=INFO();
   if(joined&&(!inf||(me&&inf.code!==me.code)))leave();
   if(joined){tk++;
     Object.keys(peers).forEach(id=>{const P=peers[id];if(!P)return;
@@ -171,5 +180,5 @@ setInterval(()=>{const inf=window.ONL&&ONL.info&&ONL.info();
       if(P.st==='connected'){P.t=Date.now();return}
       if(Date.now()-P.t>(P.st==='failed'?8000:15000))retry(id)});
     if(tk%3===0&&me&&me.names)Object.keys(me.names).forEach(id=>{if(id!==me.cid&&!rdy[id])send(id,'VOICE_READY')})}
-  const c=$$('vc');if(c&&c.dataset.p!=='1'&&$$('xt'))place();if(!c||c.hidden===!!inf)ui()},1000);
+  const c=$$('vc'),md=OGM()?'o':'m';if(c&&c.dataset.m!==md){c.dataset.m=md;place()}else if(c&&md==='m'&&c.dataset.p!=='1'&&$$('xt'))place();if(!c||c.hidden===!!inf)ui()},1000);
 })();

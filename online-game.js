@@ -113,6 +113,7 @@ async function join(){
 
 /* ---------- koneksi ---------- */
 function leaveNet(){
+  chStop();
   try{if(ch&&SB())SB().removeChannel(ch)}catch(e){}ch=null;
   clearInterval(poll);poll=0;clearInterval(skT);skT=0;
   if(ON){clearTimeout(ON.tmD)}ON=null;
@@ -138,6 +139,7 @@ function enter(code,seat,host,row){
       const {data:v}=await SB().from('rooms').select('ver').eq('code',ON.code).maybeSingle();
       if(v&&v.ver>ON.ver){const {data}=await SB().from('rooms').select('*').eq('code',ON.code).maybeSingle();if(data)onRow(data)}}
     catch(e){}},3000);
+  chStart();
   if(row.status==='playing'&&row.state)begin(row);else lobby()}
 function onRow(r){
   if(!ON||!r)return;
@@ -287,8 +289,92 @@ async function onClick(e){
     try{avPick(ix>=0&&ON.players[ix].av!=null?ON.players[ix].av:ix,taken,changeAv)}catch(x){}}}
 addEventListener('beforeunload',e=>{if(ON&&ON.started&&!ON.over){e.preventDefault();e.returnValue=''}});
 
+
+/* ---------- petasan: kanvas #fw (index.html) hanya ber-z-index 10 sehingga tertutup layar Ludo/Ular Tangga ---------- */
+(()=>{if(document.getElementById('ogfwcss'))return;const s=document.createElement('style');s.id='ogfwcss';
+  s.textContent='#fw{z-index:99980!important;pointer-events:none!important}';document.head.appendChild(s)})();
+
+/* ---------- chat ruang (memakai tabel `chat` yang SAMA dengan Monopoli: room, seat, name, msg) ---------- */
+const CH={msgs:[],ids:new Set(),unread:0,last:0,ch:null,rt:0,sent:0,poll:0,tick:0};
+const SEATC=['#e53935','#1e88e5','#43a047','#f9a825','#8e24aa','#fb8c00','#00acc1','#6d4c41'];
+function chCss(){if($('ogchcss'))return;const s=document.createElement('style');s.id='ogchcss';s.textContent=`
+#ogcf{position:fixed;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:100001;width:48px;height:48px;padding:0;border-radius:50%;border:3px solid #3b2314;background:linear-gradient(#ffa02e,#e8651a 55%,#c0392b);box-shadow:0 4px 0 #3b2314,0 6px 14px #0006;font-size:22px;line-height:1;color:#fff;cursor:pointer}
+#ogcf:active{transform:translateY(3px);box-shadow:0 1px 0 #3b2314}
+#ogcb{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#d4163c;color:#fff;border:2px solid #fff;font:700 12px/16px system-ui,sans-serif;text-align:center}
+#ogcb[hidden],#ogcp[hidden]{display:none}
+#ogcp{position:fixed;right:8px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:100002;width:min(calc(100vw - 16px),360px);height:min(46vh,320px);display:flex;flex-direction:column;box-sizing:border-box;background:linear-gradient(#fff6dc,#f9e2b0);color:#3b2314;border:4px solid #3b2314;border-radius:18px;box-shadow:0 6px 0 #1e0f07,0 12px 26px #000a;overflow:hidden;font:600 14px 'Fredoka',system-ui,sans-serif}
+#ogcp .ogh{display:flex;align-items:center;justify-content:space-between;flex:none;padding:3px 4px 3px 12px;background:#3b2314;color:#fff6dc;font-weight:700}
+#ogcp .ogh button{padding:2px 10px;font:inherit;font-size:16px;background:none;border:0;color:#fff6dc;cursor:pointer}
+#ogcl{flex:1;min-height:0;overflow:auto;padding:6px 10px;overscroll-behavior:contain}
+#ogcl .cm{margin:3px 0;word-break:break-word}#ogcl .cm.me{text-align:right}#ogcl .ce{color:#7a5230;text-align:center;margin-top:14px;font-size:13px}
+.ogav{display:inline-block;width:22px;height:22px;border-radius:50%;overflow:hidden;vertical-align:middle;border:2px solid #3b2314;background:#eee;box-sizing:border-box}.ogav img{width:100%;height:100%;object-fit:cover;display:block}
+#ogcp .chq{display:flex;gap:4px;flex:none;padding:4px 8px;border-top:2px solid #3b2314;overflow-x:auto;scrollbar-width:none}#ogcp .chq::-webkit-scrollbar{display:none}
+#ogcp .chq button{flex:none;padding:2px 8px;font-size:17px;line-height:1.3;background:#fffdf5;border:2px solid #3b2314;border-radius:10px;cursor:pointer}
+#ogcp .chi{display:flex;gap:6px;flex:none;padding:6px 8px;border-top:2px solid #3b2314}
+#ogcp .chi input{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:3px solid #3b2314;background:#fffdf5;color:#3b2314}
+#ogcp .chi button{flex:none;padding:6px 14px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(#5fd068,#1f8f3a);border:3px solid #3b2314;border-radius:12px;cursor:pointer}
+#ogbub{position:fixed;left:8px;right:8px;top:calc(54px + env(safe-area-inset-top,0px));z-index:100001;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+#ogbub .bb{max-width:min(78vw,300px);background:#fff6dc;color:#3b2314;border:3px solid #1f6feb;border-radius:16px 16px 16px 4px;padding:5px 11px;font:600 14px/1.3 'Fredoka',system-ui,sans-serif;box-shadow:0 4px 14px #0004;word-break:break-word;transition:opacity 1.1s ease,transform 1.1s ease;animation:ogbbin .25s ease-out}
+#ogbub .bb.me{align-self:flex-end;border-radius:16px 16px 4px 16px}
+#ogbub .bb.out{opacity:0;transform:translateY(-8px)}
+@keyframes ogbbin{from{opacity:0;transform:scale(.85) translateY(8px)}}`;document.head.appendChild(s)}
+const chVis=()=>{const p=$('ogcp');return !!p&&!p.hidden};
+const chAv=s=>{const p=ON&&(ON.players||[])[s];return p&&s>=0&&s<8?`<span class="ogav">${tk(p,s)}</span>`:''};
+function chUI(){chCss();if($('ogcf'))return;
+  const b=document.createElement('button');b.id='ogcf';b.type='button';b.dataset.oc='tg';b.setAttribute('aria-label','Chat');b.innerHTML='💬<span id="ogcb" hidden></span>';document.body.appendChild(b);
+  const p=document.createElement('div');p.id='ogcp';p.hidden=true;
+  p.innerHTML='<div class="ogh"><span>💬 Chat Ruang</span><button type="button" data-oc="tg" aria-label="Tutup chat">✕</button></div><div id="ogcl"></div><div class="chq">'+
+    ['😂','😭','😜','😘','🤌🏻','✌🏻','👏','😡','💸','🔥','GG'].map(e=>`<button type="button" data-oc="q" data-e="${e}">${e}</button>`).join('')+
+    '</div><div class="chi"><input id="ogci" maxlength="140" placeholder="Ketik pesan ke pemain lain…" autocomplete="off" enterkeyhint="send"><button type="button" data-oc="send">Kirim</button></div>';
+  document.body.appendChild(p);chDraw()}
+function chDraw(){const l=$('ogcl');if(!l)return;
+  l.innerHTML=CH.msgs.map(m=>`<div class="cm${ON&&m.seat===ON.seat?' me':''}">${chAv(m.seat)} <b style="color:${SEATC[m.seat]||'inherit'}">${E(m.name)}</b> ${E(m.msg)}</div>`).join('')||'<div class="ce">Belum ada pesan. Sapa temanmu!</div>';
+  l.scrollTop=l.scrollHeight;const n=$('ogcb');if(n){n.hidden=!CH.unread;n.textContent=CH.unread>9?'9+':CH.unread}}
+function chToggle(){const p=$('ogcp');if(!p)return;p.hidden=!p.hidden;
+  if(!p.hidden){CH.unread=0;const u=$('ogbub');if(u)u.innerHTML='';chDraw();
+    const i=$('ogci');if(i&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))try{i.focus({preventScroll:true})}catch(e){}}
+  else chDraw()}
+/* bubble chat: muncul di atas layar lalu memudar (saat panel chat tertutup) */
+function chBub(m){let c=$('ogbub');if(!c){c=document.createElement('div');c.id='ogbub';document.body.appendChild(c)}
+  const col=SEATC[m.seat]||'#1f6feb',d=document.createElement('div');d.className='bb'+(ON&&m.seat===ON.seat?' me':'');d.style.borderColor=col;
+  d.innerHTML=`${chAv(m.seat)} <b style="color:${col}">${E(m.name)}</b> ${E(m.msg)}`;
+  c.appendChild(d);while(c.children.length>4)c.firstChild.remove();
+  const life=Math.min(7000,3200+String(m.msg).length*45);
+  setTimeout(()=>d.classList.add('out'),life);setTimeout(()=>d.remove(),life+1300)}
+function chAdd(m,quiet){if(!m||CH.ids.has(m.id))return;CH.ids.add(m.id);CH.msgs.push(m);if(CH.msgs.length>100)CH.msgs.shift();
+  if(m.id>CH.last)CH.last=m.id;
+  if(!quiet&&!chVis()){if(ON&&m.seat!==ON.seat)CH.unread++;chBub(m)}
+  chDraw()}
+async function chStart(){
+  if(!ON)return;chUI();const code=ON.code,sbx=SB();
+  try{const {data,error}=await sbx.from('chat').select('*').eq('room',code).order('id',{ascending:false}).limit(60);
+    if(!ON||ON.code!==code)return;
+    if(error){const l=$('ogcl');if(l)l.innerHTML='<div class="ce">Chat belum aktif: jalankan SQL tabel chat di Supabase.</div>'}
+    else(data||[]).reverse().forEach(m=>chAdd(m,true))}catch(e){}
+  if(!ON||ON.code!==code)return;
+  CH.ch=sbx.channel('ogchat-'+code).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat',filter:'room=eq.'+code},p=>chAdd(p.new)).subscribe(s=>{CH.rt=(s==='SUBSCRIBED')?1:0});
+  clearInterval(CH.poll);CH.poll=setInterval(chPoll,4000)}
+async function chPoll(){if(!ON||document.hidden)return;CH.tick++;if(CH.rt&&CH.tick%4)return;   /* realtime aktif: cek ringan tiap ~16 dtk */
+  try{const {data}=await SB().from('chat').select('*').eq('room',ON.code).gt('id',CH.last).order('id',{ascending:true}).limit(50);(data||[]).forEach(m=>chAdd(m))}catch(e){}}
+function chStop(){clearInterval(CH.poll);CH.poll=0;
+  try{if(CH.ch&&SB())SB().removeChannel(CH.ch)}catch(e){}
+  CH.ch=null;CH.rt=0;CH.msgs=[];CH.ids=new Set();CH.unread=0;CH.last=0;
+  ['ogcf','ogcp','ogbub'].forEach(i=>{const e=$(i);if(e)e.remove()})}
+async function chSend(t){t=(t||'').trim().slice(0,140);if(!t||!ON)return;const now=Date.now();if(now-CH.sent<700)return;CH.sent=now;
+  const nm=((ON.players||[])[ON.seat]||{}).name||'Pemain';
+  try{const {data,error}=await SB().from('chat').insert({room:ON.code,seat:ON.seat,name:nm,msg:t}).select();
+    if(error){if(typeof showErr==='function')showErr('Chat: '+error.message)}else if(data&&data[0])chAdd(data[0])}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-oc]');if(!b)return;const k=b.dataset.oc;
+  if(k==='tg')chToggle();
+  else if(k==='send'){const i=$('ogci');if(i){chSend(i.value);i.value='';i.focus()}}
+  else if(k==='q')chSend(b.dataset.e)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='ogci'){chSend(e.target.value);e.target.value=''}});
+
 const OGX=window.OGX={on:false,seat:-1,
   mine:k=>!!(ON&&ON.started&&k===ON.seat),
+  /* dipakai voice.js (bentuknya sama dengan ONL.info milik Monopoli) */
+  info:()=>(ON&&ON.started)?{code:ON.code,seat:ON.seat,cid:CID(),name:((ON.players||[])[ON.seat]||{}).name}:null,
+  sb:()=>SB(),
   push,exit:exitGame};
 window.OGAME={open,exit:exitGame};
 setTimeout(autoRejoin,1200);
