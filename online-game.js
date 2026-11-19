@@ -195,6 +195,7 @@ function begin(r){
   if(!m||!r.state)return;
   ON.started=1;const st=r.state;ON.ep=st.ep|0;ON.seq=st.seq|0;ON.lastT=st.t;ON.lastJs=key(st);ON.act=Date.now();
   if(st.over)ON.over=1;
+  if(st.over)setTimeout(()=>payout(st),400);
   hide();OGX.on=true;OGX.seat=ON.seat;LS('aw_og',{code:ON.code,game:ON.game,playing:1});
   m.show(st,ON.seat)}
 
@@ -204,6 +205,7 @@ function recv(st){
   ON.ep=st.ep|0;ON.seq=st.seq|0;ON.act=Date.now();ON.lastT=st.t;ON.lastJs=key(st);
   if(st.over)ON.over=1;
   try{m.apply(st)}catch(e){try{console.warn('OG apply',e)}catch(x){}}
+  if(st.over)setTimeout(()=>payout(st),1500);
   skipCheck()}
 
 /* kirim snapshot (dipanggil game oleh pemain yang sedang giliran) */
@@ -213,6 +215,7 @@ function push(st,now){
   ON.lastJs=js;st.ep=ON.ep;st.seq=++ON.seq;ON.cur=st;ON.act=Date.now();
   const imp=!!now||st.t!==ON.lastT||!!st.over;ON.lastT=st.t;if(st.over)ON.over=1;
   try{if(ch&&ON.rt){const r=ch.send({type:'broadcast',event:'gs',payload:{s:ON.seat,st}});if(r&&r.catch)r.catch(()=>{})}}catch(e){}
+  if(st.over)setTimeout(()=>payout(st),1500);
   clearTimeout(ON.tmD);ON.tmD=setTimeout(dbw,imp?0:300)}
 async function dbw(){
   if(!ON)return;if(ON.busyD){ON.dirty=1;return}
@@ -230,6 +233,29 @@ async function dbw(){
     while(ON&&ON.dirty&&n<5)}
   catch(e){}
   finally{if(ON)ON.busyD=0}}
+
+/* ---------- hadiah koin saat game selesai ---------- */
+/* mencari kursi pemenang dari snapshot (mendukung beberapa bentuk umum) */
+function winSeat(st){
+  const v=[st.win,st.winner,st.w,st.won,st.champ];
+  for(const x of v){if(typeof x==='number'&&x>=0)return x;if(x&&typeof x==='object'&&typeof x.seat==='number')return x.seat}
+  const L=st.rank||st.ranks||st.order||st.fin||st.finish;
+  if(Array.isArray(L)&&L.length){const f=L[0];if(typeof f==='number')return f;if(f&&typeof f.seat==='number')return f.seat;if(f&&typeof f.k==='number')return f.k}
+  return -1}
+function payout(st){
+  try{
+    if(!ON||!ON.started||ON.paid||!st||!st.over)return;
+    if(!window.GCH||!GCH.rewardOG)return;
+    ON.paid=1;
+    const ws=winSeat(st),humans=(ON.players||[]).length||2;
+    const r=GCH.rewardOG({id:'og'+ON.code,won:ws===ON.seat,humans});
+    if(r.st==='ok')coinToast(r.n,r.won);
+    else if(r.st==='nologin')coinToast(0,false,true)}catch(e){}}
+function coinToast(n,won,nologin){
+  css();let b=$('ogcn');if(!b){b=document.createElement('div');b.id='ogcn';document.body.appendChild(b);
+    b.style.cssText="position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100003;max-width:92vw;padding:10px 18px;border-radius:16px;background:linear-gradient(#ffd75e,#f6b73c);color:#3b2314;border:3px solid #3b2314;box-shadow:0 5px 0 #1e0f07;font:700 15px 'Fredoka',system-ui,sans-serif;text-align:center"}
+  b.textContent=nologin?'⚠️ Masuk dengan akun Google dulu agar koin hadiah tersimpan.':'🪙 +'+n+' koin · '+(won?'hadiah kemenangan!':'hadiah ikut bermain');
+  b.hidden=false;clearTimeout(b._t);b._t=setTimeout(()=>{b.hidden=true},7000)}
 
 /* ---------- lewati giliran pemain yang tidak aktif ---------- */
 function skipCheck(){

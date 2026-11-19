@@ -300,7 +300,18 @@ function podium(S){
     $p('podr').onclick=run;
     run()})}
 
-window.GCH={CL,T:TIERS,get,pf,fx,skillHtml,ld,pull,equip,finish,apply,sync:push,podium,rankMatch,mrCalc,
+/* ===== HADIAH GAME ONLINE LAIN (Ludo & Ular Tangga) =====
+   o:{id:id unik pertandingan (maks 24 huruf), won:true/false, humans:jumlah pemain}
+   Angka mengikuti pengaturan admin (onWin/onExtra/onCap/onLose). Anti ganda lewat g.done. */
+function rewardOG(o){
+  const g=ld();if(!g||!o||!o.id)return{st:'nologin'};
+  if(g.done.indexOf(o.id)>=0)return{st:'dup'};
+  const r=RW.on,cnt=Math.max(0,(o.humans|0)-2);
+  const n=o.won?Math.min(r.cap,r.win+r.extra*cnt):r.lose;
+  g.coins=Math.min(1e7,g.coins+n);g.done.push(o.id);if(g.done.length>30)g.done.shift();
+  save();coinsEvt(g);return{st:'ok',n,won:!!o.won}}
+
+window.GCH={rewardOG,CL,T:TIERS,get,pf,fx,skillHtml,ld,pull,equip,finish,apply,sync:push,podium,rankMatch,mrCalc,
   skillCd:SKILL_CD,cost:{one:PULL_COST,ten:PULL10_COST},pity:{rare:PITY_RARE,legend:PITY_LEGEND},base:BASE_CASH,
   cfg:o=>{try{if(o.priceK!=null)PRICE_K=+o.priceK;RW.bot.win=+o.botWin;RW.bot.extra=+o.botExtra;RW.bot.cap=+o.botCap;RW.bot.lose=+o.botLose;RW.on.win=+o.onWin;RW.on.extra=+o.onExtra;RW.on.cap=+o.onCap;RW.on.lose=+o.onLose}catch(e){}},
   cur:()=>{const g=ld();return g?get(g.cls):null},
