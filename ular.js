@@ -289,7 +289,7 @@ else if(CARDT.includes(n)){modal(deckList(deckOf(n)),['Tutup'],null);return}
 else if(PARKT.includes(n))h='<div class="utcd good"><div class="cdi">🅿️</div><p><b>Parkir Bebas</b><br>Lemparan berikutnya, pilih sendiri angka dadunya.</p></div>';
 else if(n===100)h='<div class="utcd good"><div class="cdi">🏁</div><p><b>Finis: Jakarta</b><br>Harus pas di petak 100.</p></div>';
 if(h)modal(h,['Tutup'],null)}
-function exit(){GEN++;clearTimeout(BT);U=null;call('celebrateStop');call('cancelSay');call('bgStop');if(ROOT){ROOT.remove();ROOT=null}
+function exit(){OGE++;OGQ.length=0;OGB=0;GEN++;clearTimeout(BT);U=null;call('celebrateStop');call('cancelSay');call('bgStop');if(ROOT){ROOT.remove();ROOT=null}
 const s=$('setup');if(s)s.hidden=false;call('menuMus');try{scrollTo(0,0)}catch(e){}}
 function open(){if(ROOT)return;const s=$('setup');if(s)s.hidden=true;call('mtStop');
 ROOT=document.createElement('div');ROOT.id='ut';document.body.appendChild(ROOT);showMenu()}
@@ -323,14 +323,34 @@ const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),dk={
 return{g:'ut',gid:'ut'+Math.random().toString(36).slice(2,8),t:0,d:1,rolling:0,over:0,win:-1,chain:0,dk,log:['Selamat bermain Ular Tangga Nusantara online!'],pl}}
 function fromU(st){return{gid:st.gid,pl:st.pl.map(p=>Object.assign({bot:false},p,{free:p.free?1:0,sk:Object.assign({u:0,cd:0,pcd:0,fresh:0},p.sk,{b:Object.assign({},p.sk&&p.sk.b)})})),t:st.t,busy:0,over:st.over?1:0,d:st.d||1,rolling:st.rolling?1:0,extra:0,chain:st.chain|0,botAct:0,dk:st.dk,di:0,win:st.win==null?-1:st.win,log:(st.log||[]).slice()}}
 function ogShow(st,seat){
+OGE++;OGQ.length=0;OGB=0;
 if(!ROOT){const s=$('setup');if(s)s.hidden=true;call('mtStop');ROOT=document.createElement('div');ROOT.id='ut';document.body.appendChild(ROOT)}
 GEN++;clearTimeout(BT);ENDED=0;APPLY=0;U=fromU(st);HOLD=U.t===seat;
 if(HOLD)U.rolling=0;                         /* masuk lagi di tengah giliranku: bersihkan sisa animasi */
 mountU();
 if(st.over){ogEnd();return}
 if(HOLD)syncU(1)}
+/* ---- terima snapshot: diantrekan & dijalankan berurutan. Bila ada langkah yang terlewat, pion berjalan petak demi petak
+   (tidak meluncur lurus / "teleport"). Ular, tangga, dan kartu tetap meluncur seperti biasa. ---- */
+const OGQ=[];let OGB=0,OGE=0;
+const ogWait=ms=>{const e=OGE;return new Promise(r=>setTimeout(()=>r(e===OGE),ms))};
+function ogApply(st){OGQ.push(st);if(OGQ.length>6)OGQ.splice(0,OGQ.length-6);ogDrain()}
+async function ogWalk(st){
+if(!U)return true;const mv=[];
+st.pl.forEach((p,k)=>{const q=U.pl[k];if(q&&p.pos>q.pos+1&&p.pos-q.pos<=12)mv.push(k)});
+if(mv.length!==1)return true;
+const k=mv[0],q=U.pl[k],to=st.pl[k].pos;
+for(let n=q.pos+1;n<=to;n++)if(LM[n]||SM[n])return true;       /* ada ular/tangga di jalur: biarkan meluncur */
+const gap=OGQ.length>1?80:220;APPLY=1;
+try{for(let n=q.pos+1;n<to;n++){q.pos=n;place(gap);S_('step');if(!await ogWait(gap))return false}}
+finally{APPLY=0}
+return true}
+async function ogDrain(){
+if(OGB)return;OGB=1;const e=OGE;
+try{while(OGQ.length&&U&&e===OGE){const st=OGQ.shift();let ok=true;try{ok=await ogWalk(st)}catch(x){}if(ok===false||!U||e!==OGE)continue;ogApplyNow(st)}}
+finally{if(e===OGE)OGB=0}}
 /* snapshot dari pemain lain */
-function ogApply(st){
+function ogApplyNow(st){
 if(!U)return;const o=ONX(),seat=o?o.seat:-1,wasMine=U.t===seat,oldPos=U.pl.map(p=>p.pos),oldRoll=U.rolling,oldLast=U.log[U.log.length-1];
 APPLY=1;
 try{

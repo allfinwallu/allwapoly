@@ -411,7 +411,7 @@ function ogInit(pls){
  pls=pls.slice(0,6);const n=Math.max(2,pls.length);
  return{g:'ludo',gid:'ld'+Math.random().toString(36).slice(2,8),n,t:0,d:0,sixes:0,ph:'roll',over:0,order:[],log:['Selamat bermain Ludo online!'],
   pl:pls.map((p,k)=>({a:ARM[n][k],n:String(p.name||'Pemain '+(k+1)).slice(0,12),c:SEAT[n][k],tok:Number.isInteger(p.av)&&p.av>=0&&p.av<8?p.av:-1,tp:'b',pcs:[-1,-1,-1,-1],done:0,rank:0}))}}
-function ogShow(st,seat){
+function ogShow(st,seat){OGQ.length=0;OGB=0;
  build();TK++;CFG=CFG||loadCfg();setGeo(st.n);
  L={n:st.n,pl:st.pl.map(p=>({a:p.a,n:p.n,c:p.c,bot:false,tok:p.tok,tp:p.tp,pcs:p.pcs.slice(),done:p.done?1:0,rank:p.rank|0})),t:st.t,d:st.d|0,sixes:st.sixes|0,ph:st.ph,busy:0,moves:null,order:[],log:(st.log||[]).slice(),over:0,gid:st.gid||''};
  L.order=(st.order||[]).map(i=>L.pl[i]).filter(Boolean);L.lastLog=L.log[L.log.length-1]||'';
@@ -425,8 +425,24 @@ function ogShow(st,seat){
   if(mid){nextTurn();return}
   L.ph='roll';ui();sync(1);return}
  ogDie();ui()}
+/* ---- terima snapshot: diantrekan & dijalankan berurutan. Bila ada langkah yang terlewat (jaringan lambat / snapshot menumpuk / tab di latar),
+   bidak dijalankan petak demi petak, tidak lagi meluncur lurus melintasi papan ("teleport"). ---- */
+const OGQ=[];let OGB=0;
+function ogApply(st){OGQ.push(st);if(OGQ.length>6)OGQ.splice(0,OGQ.length-6);ogDrain()}
+async function ogWalk(st){
+ if(!L)return true;const mv=[];
+ st.pl.forEach((p,pi)=>{const q=L.pl[pi];if(!q)return;p.pcs.forEach((r,i)=>{const o=q.pcs[i];if(o>=0&&r>o+1&&r<=HOME)mv.push([pi,i,o,r])})});
+ if(mv.length!==1)return true;
+ const [pi,i,o,r]=mv[0],q=L.pl[pi],el=$('lp'+pi+'_'+i),gap=OGQ.length>1?90:230;
+ if(el)el.parentNode.appendChild(el);
+ for(let s=o+1;s<r;s++){q.pcs[i]=s;place();hop(el);S_('step');if(!await sl(gap))return false}
+ return true}
+async function ogDrain(){
+ if(OGB)return;OGB=1;
+ try{while(OGQ.length&&L){const st=OGQ.shift();let ok=true;try{ok=await ogWalk(st)}catch(e){}if(ok===false||!L)continue;ogApplyNow(st)}}
+ finally{OGB=0}}
 /* snapshot dari pemain lain */
-function ogApply(st){
+function ogApplyNow(st){
  if(!L)return;TK++;
  const old=L.pl.map(p=>p.pcs.slice()),oph=L.ph,wasT=L.t;
  L.t=st.t;L.d=st.d|0;L.sixes=st.sixes|0;L.ph=st.ph;L.busy=0;L.moves=null;if(st.gid)L.gid=st.gid;
@@ -448,7 +464,7 @@ function ogApply(st){
 function ogSkip(st){const s=JSON.parse(JSON.stringify(st));let g=0;
  do{s.t=(s.t+1)%s.pl.length;g++}while(s.pl[s.t].done&&g<20);
  s.ph='roll';s.sixes=0;s.d=0;s.log=(s.log||[]).concat('⏭ Giliran '+esc(st.pl[st.t].n)+' dilewati (tidak aktif)').slice(-5);return s}
-function ogStop(){clearInterval(DI);closeLudo()}
+function ogStop(){OGQ.length=0;OGB=0;clearInterval(DI);closeLudo()}
 
 window.LUDO={open:openSetup,close:closeLudo,og:{init:ogInit,show:ogShow,apply:ogApply,skip:ogSkip,stop:ogStop}};
 })();
