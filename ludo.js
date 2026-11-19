@@ -7,16 +7,21 @@
 
 /* ---------- konstanta papan ---------- */
 const COL=[
- {n:'Merah', c:'#e63946',c2:'#b3202c',l:'#ffd6d9'},
- {n:'Hijau', c:'#2fa84f',c2:'#1d7a37',l:'#d3f2da'},
- {n:'Oranye',c:'#ff7a1a',c2:'#d4560a',l:'#ffdfc2'},
- {n:'Biru',  c:'#2a7de1',c2:'#1856aa',l:'#d2e6ff'},
- {n:'Kuning',c:'#f4b400',c2:'#c48a00',l:'#fff0b8'},
- {n:'Ungu',  c:'#9b59b6',c2:'#6f3a89',l:'#ecd9f5'}
+ {n:'Merah', c:'#ed1c24',c2:'#b3121a',l:'#ffc9cc'},
+ {n:'Hijau', c:'#00a14b',c2:'#06703a',l:'#c6f0d6'},
+ {n:'Kuning',c:'#ffe01b',c2:'#c9a800',l:'#fff6b0'},
+ {n:'Biru',  c:'#25aaff',c2:'#1272c4',l:'#cdebff'},
+ {n:'Ungu',  c:'#b52cff',c2:'#8316c4',l:'#ecd0ff'},
+ {n:'Oranye',c:'#f7941d',c2:'#cc6a05',l:'#ffdcb3'}
 ];
-const SEAT={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5]};
-const CX=500,CY=500,RR=410,RING=48,PER=8,HOME=53,BROWN='#3b2314';
-/* posisi relatif bidak: -1 markas | 0..47 lintasan (47 = petak sebelum garis start) | 48..52 jalur Home | 53 Home */
+/* warna bawaan per jumlah pemain */
+const SEAT={2:[0,3],3:[0,1,3],4:[0,1,2,3],5:[0,1,2,3,4],6:[0,1,2,3,4,5]};
+/* lengan papan yang dipakai tiap pemain (searah jarum jam dari kiri) */
+const ARM={2:[0,2],3:[0,1,2],4:[0,1,2,3],5:[0,1,2,3,4],6:[0,1,2,3,4,5]};
+const CX=500,CY=500,AP=13,BROWN='#3b2314';
+/* diatur ulang oleh setGeo(): papan salib 4 lengan (2-4 pemain) atau 6 lengan (5-6 pemain) */
+let RING=52,RL=51,HOME=56,NA=4,U=62,D=93;
+/* posisi relatif bidak: -1 markas | 0..RL-1 lintasan | RL..RL+4 jalur Home | HOME = masuk Home */
 const PT=[0,[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
 
 /* ---------- util ---------- */
@@ -25,15 +30,21 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const S_=n=>{try{if(typeof sfx==='function')sfx(n)}catch(e){}};
 const rad=a=>a*Math.PI/180;
 const polar=(r,a)=>[CX+r*Math.cos(rad(a)),CY+r*Math.sin(rad(a))];
-const cellAng=k=>-90+(((k%RING)+RING)%RING+.5)*(360/RING);
-const cellXY=k=>polar(RR,cellAng(k));
-const colXY=(c,j)=>polar(RR-52*j,cellAng(PER*c-1));
-const hubXY=c=>polar(66,cellAng(PER*c-1));
-const yardC=c=>polar(285,-90+60*c+22.5);
-const yardXY=(c,i)=>{const o=yardC(c),d=[[-27,-27],[27,-27],[-27,27],[27,27]][i];return[o[0]+d[0],o[1]+d[1]]};
-const cellOf=(p,r)=>(PER*p.c+r)%RING;
-const isSafe=k=>k%4===0;
-const face=n=>'<i></i>'.repeat(0)+[1,2,3,4,5,6,7,8,9].map(j=>'<i'+(PT[n]&&PT[n].includes(j)?' class="pp"':'')+'></i>').join('');
+function setGeo(n){NA=n>4?6:4;RING=NA*AP;RL=RING-1;HOME=RL+5;U=NA===6?53:62;D=(NA===6?2.6:1.5)*U}
+const th=a=>180+a*360/NA;
+/* titik di lengan a: ax = jarak ke arah luar dari pusat, lat = geser samping */
+function armPt(a,ax,lat){const t=rad(th(a));return[CX+ax*Math.cos(t)-lat*Math.sin(t),CY+ax*Math.sin(t)+lat*Math.cos(t)]}
+const cellPos=(a,j,l)=>armPt(a,D+(j+.5)*U,l*U);
+/* 13 petak per lengan: 0-5 jalur keluar, 6 ujung, 7-12 jalur masuk; start = 8, bintang = 3 */
+function ringXY(k){const a=Math.floor(k/AP),o=k%AP;return o<=5?cellPos(a,o,-1):o===6?cellPos(a,5,0):cellPos(a,12-o,1)}
+const hcXY=(a,s)=>cellPos(a,5-s,0);
+const hubXY=a=>armPt(a,.62*D,0);
+function yardXY(a,i){const f=th(a)+180/NA;
+ if(NA===4){const y=polar(4.5*U*Math.SQRT2,f),d=[[-1,-1],[1,-1],[-1,1],[1,1]][i];return[y[0]+d[0]*1.15*U,y[1]+d[1]*1.15*U]}
+ const q=[[5.2,0],[6.9,-1.35],[6.9,0],[6.9,1.35]][i],p=polar(q[0]*U,f),r=rad(f);return[p[0]-q[1]*U*Math.sin(r),p[1]+q[1]*U*Math.cos(r)]}
+const cellOf=(p,r)=>(AP*p.a+8+r)%RING;
+const isSafe=k=>k%AP===8||k%AP===3;
+const face=n=>[1,2,3,4,5,6,7,8,9].map(j=>'<i'+(PT[n]&&PT[n].includes(j)?' class="pp"':'')+'></i>').join('');
 
 /* ---------- state ---------- */
 let L=null,TK=0,CFG=null,root=null;
@@ -87,44 +98,70 @@ function setupUI(){
   '<button class="lud-bt'+(p.bot?' on':'')+'" data-l="bot" data-k="'+k+'" title="Jadikan bot">🤖</button></div>').join('')+
  '<button class="lud-btn lud-go" data-l="go">▶ Mulai Main</button><button class="lud-btn sec" data-l="help">❔ Aturan Main</button><button class="lud-btn sec" data-l="exit">Kembali ke Menu</button></div>'}
 
-/* ---------- papan SVG ---------- */
-function boardSvg(active){
- const act=new Set(active);let s='';
- s+='<circle cx="500" cy="500" r="492" fill="#3b2314"/><circle cx="500" cy="500" r="480" fill="#f6b73c"/><circle cx="500" cy="500" r="470" fill="#fff6dc"/>';
- for(let c=0;c<6;c++){
-  const a0=-90+60*c-7.5,a1=a0+60,p0=polar(470,a0),p1=polar(470,a1),on=act.has(c);
-  s+='<path d="M500 500L'+p0+'A470 470 0 0 1 '+p1+'Z" fill="'+(on?COL[c].l:'#eadfc4')+'" opacity="'+(on?.85:.5)+'" stroke="#3b2314" stroke-width="2"/>'}
- /* hub */
- s+='<circle cx="500" cy="500" r="104" fill="#3b2314"/>';
- for(let c=0;c<6;c++){const a=cellAng(PER*c-1),p0=polar(100,a-30),p1=polar(100,a+30);
-  s+='<path d="M500 500L'+p0+'A100 100 0 0 1 '+p1+'Z" fill="'+(act.has(c)?COL[c].c:'#b9ad92')+'" stroke="#3b2314" stroke-width="3"/>'}
- s+='<circle cx="500" cy="500" r="26" fill="#fff6dc" stroke="#3b2314" stroke-width="4"/><text x="500" y="502" font-size="28" text-anchor="middle" dominant-baseline="central">🏠</text>';
- /* markas & jalur home */
- for(let c=0;c<6;c++){if(!act.has(c))continue;const y=yardC(c);
-  s+='<circle cx="'+y[0]+'" cy="'+y[1]+'" r="76" fill="#3b2314"/><circle cx="'+y[0]+'" cy="'+y[1]+'" r="70" fill="'+COL[c].c+'"/><circle cx="'+y[0]+'" cy="'+y[1]+'" r="58" fill="'+COL[c].l+'"/>';
-  for(let i=0;i<4;i++){const q=yardXY(c,i);s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="25" fill="#fff" stroke="'+COL[c].c+'" stroke-width="4" stroke-dasharray="6 4"/>'}
-  for(let j=1;j<=5;j++){const q=colXY(c,j);s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="23" fill="'+(j==5?COL[c].c:COL[c].l)+'" stroke="'+BROWN+'" stroke-width="3.5"/>'+(j==5?'<text class="lc-star" x="'+q[0]+'" y="'+(q[1]+1)+'" fill="#fff">▶</text>':'')}}
- /* lintasan */
- for(let k=0;k<RING;k++){const q=cellXY(k),st=k%PER===0,c=k/PER,own=st&&act.has(c);
-  s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="24" fill="'+(own?COL[c].c:'#fffdf5')+'" stroke="'+BROWN+'" stroke-width="3.5"/>';
-  if(isSafe(k))s+='<text class="lc-star" x="'+q[0]+'" y="'+(q[1]+1)+'" fill="'+(own?'#fff':'#f4a300')+'" stroke="'+BROWN+'" stroke-width="1.2">★</text>'}
+/* ---------- papan SVG (petak-petak, gaya Ludo klasik) ---------- */
+function boardSvg(pl){
+ const by={};pl.forEach(p=>by[p.a]=COL[p.c]);
+ const on=a=>!!by[a],cc=a=>on(a)?by[a].c:'#d9cfb4',cl=a=>on(a)?by[a].l:'#f1ead8';
+ const P=arr=>arr.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+ const sq=(q,rot,fill)=>'<rect x="'+(-U/2)+'" y="'+(-U/2)+'" width="'+U+'" height="'+U+'" rx="3" transform="translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+') rotate('+rot+')" fill="'+fill+'" stroke="'+BROWN+'" stroke-width="2.4"/>';
+ const star=(x,y,R)=>{const p=[];for(let i=0;i<10;i++){const r=i%2?R*.45:R,a=rad(-90+i*36);p.push([x+r*Math.cos(a),y+r*Math.sin(a)])}
+  return '<polygon points="'+P(p)+'" fill="#ffe27a" stroke="'+BROWN+'" stroke-width="2" stroke-linejoin="round"/>'};
+ let s='';
+ /* alas papan */
+ if(NA===4){const w=15*U,x=CX-w/2;s+='<rect x="'+x+'" y="'+x+'" width="'+w+'" height="'+w+'" rx="14" fill="#fff6dc" stroke="'+BROWN+'" stroke-width="14"/>'}
+ else{const o=[];for(let a=0;a<NA;a++)o.push(armPt(a,D+6*U,-1.5*U),armPt(a,D+6*U,1.5*U));
+  s+='<polygon points="'+P(o)+'" fill="#fff6dc" stroke="'+BROWN+'" stroke-width="14" stroke-linejoin="round"/>'}
+ /* markas */
+ for(let a=0;a<NA;a++){
+  const f=th(a)+180/NA,pi=pl.findIndex(p=>p.a===a);
+  let g='<g class="yd" '+(pi>=0?'id="yd'+pi+'"':'')+'>';
+  if(NA===4){const y=polar(4.5*U*Math.SQRT2,f);
+   g+='<rect x="'+(y[0]-3*U)+'" y="'+(y[1]-3*U)+'" width="'+6*U+'" height="'+6*U+'" rx="6" fill="'+cc(a)+'" stroke="'+BROWN+'" stroke-width="3"/>'+
+   '<rect x="'+(y[0]-2*U)+'" y="'+(y[1]-2*U)+'" width="'+4*U+'" height="'+4*U+'" rx="12" fill="#fff" stroke="'+BROWN+'" stroke-width="2.4"/>'}
+  else{const T=[armPt(a,D,1.5*U),armPt(a,D+6*U,1.5*U),armPt(a+1,D+6*U,-1.5*U)],ce=[(T[0][0]+T[1][0]+T[2][0])/3,(T[0][1]+T[1][1]+T[2][1])/3];
+   g+='<polygon points="'+P(T)+'" fill="'+cc(a)+'" stroke="'+BROWN+'" stroke-width="3" stroke-linejoin="round"/>'+
+   '<polygon points="'+P(T.map(q=>[ce[0]+(q[0]-ce[0])*.8,ce[1]+(q[1]-ce[1])*.8]))+'" fill="#fff" stroke="'+BROWN+'" stroke-width="2.4" stroke-linejoin="round"/>'}
+  if(on(a))for(let i=0;i<4;i++){const q=yardXY(a,i);g+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+(.44*U).toFixed(1)+'" fill="'+cl(a)+'" stroke="'+by[a].c+'" stroke-width="3" stroke-dasharray="7 5"/>'}
+  s+=g+'</g>'}
+ /* lengan: 3 lajur x 6 petak */
+ for(let a=0;a<NA;a++){const rot=th(a);
+  for(let j=0;j<6;j++)for(let l=-1;l<=1;l++){
+   let fill='#fff';
+   if(l===0&&j<5)fill=cc(a);
+   else if(l===1&&j===4&&on(a))fill=cc(a);
+   s+=sq(cellPos(a,j,l),rot,fill)}
+  const st=cellPos(a,3,-1);s+=star(st[0],st[1],.36*U);
+  const t=cellPos(a,5,0),k=U;
+  s+='<g transform="translate('+t[0].toFixed(1)+' '+t[1].toFixed(1)+') rotate('+(rot+180)+')"><path d="M'+(-.3*k)+' 0H'+.3*k+'M0 '+(-.24*k)+'L'+.3*k+' 0L0 '+.24*k+'" fill="none" stroke="'+(on(a)?by[a].c2:'#a89c80')+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>'}
+ /* pusat: segitiga Home tiap warna */
+ for(let a=0;a<NA;a++)s+='<polygon points="'+P([[CX,CY],armPt(a,D,-1.5*U),armPt(a,D,1.5*U)])+'" fill="'+cc(a)+'" stroke="'+BROWN+'" stroke-width="2.4" stroke-linejoin="round"/>';
+ s+='<circle cx="500" cy="500" r="'+(.5*U).toFixed(1)+'" fill="#fff6dc" stroke="'+BROWN+'" stroke-width="3"/><text x="500" y="502" font-size="'+(.6*U).toFixed(0)+'" text-anchor="middle" dominant-baseline="central">🏠</text>';
  s+='<g id="lud-pcs"></g>';return s}
 
+/* bidak berbentuk pin (seperti Ludo klasik): alas warna + pin putih + bola warna bernomor */
 function pieceSvg(pi,i,col){
- return '<g class="lp nt" id="lp'+pi+'_'+i+'" data-p="'+pi+'" data-i="'+i+'"><circle class="ring" r="32"/><ellipse class="sh" cy="16" rx="18" ry="7"/>'+
- '<g class="bd"><circle r="24" fill="'+BROWN+'"/><circle r="20" fill="'+col.c+'" stroke="#fff" stroke-width="3"/><circle cx="-7" cy="-8" r="5" fill="#fff" opacity=".6"/><text class="tx" y="2">'+(i+1)+'</text></g>'+
- '<circle r="36" fill="transparent"/></g>'}
+ const f=n=>(n*U).toFixed(1);
+ return '<g class="lp nt" id="lp'+pi+'_'+i+'" data-p="'+pi+'" data-i="'+i+'">'+
+ '<ellipse class="ring" cy="'+f(.05)+'" rx="'+f(.62)+'" ry="'+f(.4)+'"/>'+
+ '<g class="bd">'+
+ '<ellipse cy="'+f(.1)+'" rx="'+f(.42)+'" ry="'+f(.26)+'" fill="'+col.c+'" stroke="'+BROWN+'" stroke-width="2.5"/>'+
+ '<ellipse cy="'+f(.1)+'" rx="'+f(.26)+'" ry="'+f(.15)+'" fill="none" stroke="'+BROWN+'" stroke-opacity=".55" stroke-width="3"/>'+
+ '<path d="M0 0C'+f(-.1)+' '+f(-.2)+' '+f(-.36)+' '+f(-.4)+' '+f(-.36)+' '+f(-.7)+'A'+f(.36)+' '+f(.36)+' 0 0 1 '+f(.36)+' '+f(-.7)+'C'+f(.36)+' '+f(-.4)+' '+f(.1)+' '+f(-.2)+' 0 0Z" fill="#f3f3f3" stroke="'+BROWN+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+ '<circle cy="'+f(-.7)+'" r="'+f(.25)+'" fill="'+col.c+'" stroke="'+BROWN+'" stroke-width="2"/>'+
+ '<circle cx="'+f(-.08)+'" cy="'+f(-.78)+'" r="'+f(.07)+'" fill="#fff" opacity=".7"/>'+
+ '<text class="tx" y="'+f(-.68)+'" style="font-size:'+f(.28)+'px">'+(i+1)+'</text></g>'+
+ '<circle cy="'+f(-.4)+'" r="'+f(.8)+'" fill="transparent"/></g>'}
 
 function baseXY(p,r,i){
- if(r<0)return yardXY(p.c,i);
- if(r<RING)return cellXY(cellOf(p,r));
- if(r<HOME)return colXY(p.c,r-47);
- return hubXY(p.c)}
+ if(r<0)return yardXY(p.a,i);
+ if(r<RL)return ringXY(cellOf(p,r));
+ if(r<HOME)return hcXY(p.a,r-RL+1);
+ return hubXY(p.a)}
 function place(){
  if(!L)return;const g={};
  L.pl.forEach((p,pi)=>p.pcs.forEach((r,i)=>{const b=baseXY(p,r,i),k=r<0?'y'+pi+'_'+i:Math.round(b[0])+','+Math.round(b[1]);(g[k]=g[k]||[]).push([pi,i,b,r])}));
  Object.keys(g).forEach(k=>{const a=g[k],n=a.length;a.forEach((q,ix)=>{const el=$('lp'+q[0]+'_'+q[1]);if(!el)return;
-  const hub=q[3]===HOME,o=(ix-(n-1)/2),dx=n>1?o*(hub?22:14):0,dy=n>1?o*(hub?6:-7):0;
+  const hub=q[3]===HOME,o=(ix-(n-1)/2),dx=n>1?o*(hub?.3:.36)*U:0,dy=.12*U;
   el.style.transform='translate('+(q[2][0]+dx).toFixed(1)+'px,'+(q[2][1]+dy).toFixed(1)+'px)'})})}
 
 /* ---------- aturan ---------- */
@@ -133,18 +170,18 @@ function movesOf(p,d){
  p.pcs.forEach((r,i)=>{if(r===HOME||seen.has(r))return;const ok=r===-1?d===6:r+d<=HOME;if(!ok)return;seen.add(r);out.push({i,from:r,to:r===-1?0:r+d})});
  return out}
 function capAt(p,to){
- if(to<0||to>=RING)return false;const k=cellOf(p,to);if(isSafe(k))return false;
- return L.pl.some(q=>q!==p&&q.pcs.some(x=>x>=0&&x<RING&&cellOf(q,x)===k))}
+ if(to<0||to>=RL)return false;const k=cellOf(p,to);if(isSafe(k))return false;
+ return L.pl.some(q=>q!==p&&q.pcs.some(x=>x>=0&&x<RL&&cellOf(q,x)===k))}
 function danger(p,k){
- return L.pl.some(q=>q!==p&&!q.done&&q.pcs.some(x=>{if(x<0||x>=RING)return false;const dd=(k-cellOf(q,x)+RING)%RING;return dd>=1&&dd<=6}))}
+ return L.pl.some(q=>q!==p&&!q.done&&q.pcs.some(x=>{if(x<0||x>=RL)return false;const dd=(k-cellOf(q,x)+RING)%RING;return dd>=1&&dd<=6}))}
 function botPick(p,mv){
  let best=null,bs=-1e9;
  mv.forEach(m=>{let s=m.to*.6+Math.random()*8;
   if(m.from===-1)s+=55;
-  if(m.to===HOME)s+=95;else if(m.to>=RING)s+=45;
+  if(m.to===HOME)s+=95;else if(m.to>=RL)s+=45;
   if(capAt(p,m.to))s+=110;
-  if(m.to<RING){const k=cellOf(p,m.to);if(isSafe(k))s+=25;else if(danger(p,k))s-=40}
-  if(m.from>=0&&m.from<RING){const k0=cellOf(p,m.from);if(!isSafe(k0)&&danger(p,k0))s+=32}
+  if(m.to<RL){const k=cellOf(p,m.to);if(isSafe(k))s+=25;else if(danger(p,k))s-=40}
+  if(m.from>=0&&m.from<RL){const k0=cellOf(p,m.from);if(!isSafe(k0)&&danger(p,k0))s+=32}
   if(s>bs){bs=s;best=m}});
  return best}
 
@@ -152,11 +189,11 @@ function botPick(p,mv){
 function startGame(){
  const cf=CFG.pl.slice(0,CFG.n);
  if(!cf.some(p=>!p.bot)){dlg('<h3>Minimal 1 manusia</h3><p>Matikan ikon 🤖 pada setidaknya satu pemain.</p>',['OK']);return}
- saveCfg();TK++;
- L={pl:cf.map((p,k)=>{return{n:p.name.trim()||(p.bot?'Bot '+(cf.slice(0,k+1).filter(x=>x.bot).length):'Pemain '+(k+1)),c:p.c,bot:p.bot,pcs:[-1,-1,-1,-1],done:0,rank:0}}),
+ saveCfg();TK++;setGeo(CFG.n);
+ L={pl:cf.map((p,k)=>{return{a:ARM[CFG.n][k],n:p.name.trim()||(p.bot?'Bot '+(cf.slice(0,k+1).filter(x=>x.bot).length):'Pemain '+(k+1)),c:p.c,bot:p.bot,pcs:[-1,-1,-1,-1],done:0,rank:0}}),
     t:0,d:0,sixes:0,ph:'roll',busy:0,moves:null,order:[],log:[],over:0};
  $('lud-st').hidden=true;
- const svg=$('lud-svg');svg.innerHTML=boardSvg(L.pl.map(p=>p.c));
+ const svg=$('lud-svg');svg.innerHTML=boardSvg(L.pl);
  $('lud-pcs').innerHTML=L.pl.map((p,pi)=>p.pcs.map((_,i)=>pieceSvg(pi,i,COL[p.c])).join('')).join('');
  place();requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#lud .lp').forEach(e=>e.classList.remove('nt'))));
  $('lud-dice').innerHTML=face(1);say('Selamat bermain Ludo! Keluarkan bidak dengan angka 6.');
@@ -170,7 +207,7 @@ function desc(m){
  if(m.to===HOME)return '🏠 Masuk Home';
  if(m.from===-1)return '🚀 Keluar markas';
  if(capAt(p,m.to))return '⚔️ Makan lawan!';
- if(m.to>=RING)return '🛤️ Jalur Home';
+ if(m.to>=RL)return '🛤️ Jalur Home';
  if(isSafe(cellOf(p,m.to)))return '⭐ Petak aman';
  return '▶ Maju '+L.d}
 
@@ -180,6 +217,8 @@ function ui(){
  const r=$('lud-roll');r.disabled=!canRoll;r.classList.toggle('pulse',canRoll);r.textContent=p.bot?'🤖 Bot bermain…':(L.sixes>0&&canRoll?'🎲 Lempar Lagi':'🎲 Lempar');
  $('lud-dice').classList.toggle('dim',!L.d||L.ph==='roll');
  $('lud-mv').innerHTML=(L.ph==='move'&&human&&L.moves&&!L.busy)?L.moves.map(m=>'<button class="lud-chip" style="--c:'+c.c+';--c2:'+c.c2+'" data-l="mv" data-i="'+m.i+'">Bidak '+(m.i+1)+'<br><small>'+desc(m)+'</small></button>').join(''):'';
+ document.querySelectorAll('#lud .yd.on').forEach(e=>e.classList.remove('on'));
+ {const y=$('yd'+L.t);if(y&&!p.done&&!L.over)y.classList.add('on')}
  $('lud-pl').innerHTML=L.pl.map((q,k)=>{const h=q.pcs.filter(x=>x===HOME).length;
   return '<div class="lud-p'+(k===L.t&&!q.done?' on':'')+(q.done?' dn':'')+'" style="border-left-color:'+COL[q.c].c+';--c:'+COL[q.c].c+'"><b>'+(q.bot?'🤖 ':'')+esc(q.n)+(q.done?' 🏆#'+q.rank:'')+'</b><div class="lud-pp">'+[0,1,2,3].map(i=>'<i class="'+(i<h?'h':'')+'"></i>').join('')+'<small>'+h+'/4 Home</small></div></div>'}).join('')}
 
@@ -218,8 +257,8 @@ async function doMove(m){
  else{for(let s=0;s<L.d;s++){p.pcs[m.i]++;place();S_('step');if(!await sl(210))return}}
  const r=p.pcs[m.i];
  if(r===HOME){home=1;S_('coin');say('🏠 '+p.n+' memasukkan bidak '+(m.i+1)+' ke Home!')}
- else if(r<RING){const k=cellOf(p,r);
-  if(!isSafe(k))L.pl.forEach(q=>{if(q===p)return;q.pcs.forEach((x,j)=>{if(x>=0&&x<RING&&cellOf(q,x)===k){q.pcs[j]=-1;cap++}})});
+ else if(r<RL){const k=cellOf(p,r);
+  if(!isSafe(k))L.pl.forEach(q=>{if(q===p)return;q.pcs.forEach((x,j)=>{if(x>=0&&x<RL&&cellOf(q,x)===k){q.pcs[j]=-1;cap++}})});
   if(cap){S_('takeover');say('⚔️ '+p.n+' memakan '+cap+' bidak lawan! Kembali ke markas.')}}
  place();
  if(cap&&!await sl(450))return;
@@ -243,15 +282,15 @@ function closeLudo(){
 
 function help(){
  return dlg('<h3>❔ Aturan Ludo</h3><ol class="lud-rules">'+
- '<li>Tiap pemain punya <b>4 bidak</b> di markas (lingkaran warna).</li>'+
- '<li>Lempar dadu. Angka <b>6</b> mengeluarkan bidak dari markas ke petak start berwarna.</li>'+
+ '<li>Tiap pemain punya <b>4 bidak</b> di markas (kotak berwarna di pojok papan).</li>'+
+ '<li>Lempar dadu. Angka <b>6</b> mengeluarkan bidak dari markas ke petak start berwarna di lenganmu.</li>'+
  '<li>Angka <b>6 memberi lemparan bonus</b>. Tiga kali 6 berturut-turut = giliran hangus.</li>'+
- '<li>Bidak berjalan <b>searah jarum jam</b> satu putaran penuh, lalu masuk <b>jalur Home</b> warnamu.</li>'+
- '<li>Petak <b>⭐ bintang</b> dan petak start itu <b>aman</b>: bidak tidak bisa dimakan di sana.</li>'+
+ '<li>Bidak berjalan <b>searah jarum jam</b> mengelilingi papan, lalu belok masuk <b>jalur Home</b> warnamu (petak berwarna menuju pusat).</li>'+
+ '<li>Petak <b>⭐ bintang</b> dan petak start berwarna itu <b>aman</b>: bidak tidak bisa dimakan di sana.</li>'+
  '<li>Mendarat di petak lawan (bukan aman) = bidak lawan <b>dimakan</b> dan kembali ke markas. Kamu dapat lemparan bonus.</li>'+
  '<li>Masuk Home butuh angka <b>pas</b>. Bidak masuk Home juga memberi lemparan bonus.</li>'+
  '<li>Yang memasukkan 4 bidak lebih dulu juara 1. Permainan lanjut sampai tinggal satu pemain.</li>'+
- '<li>Hanya satu pilihan jalan? Bidak otomatis jalan. Ketuk bidak yang berkedip atau tombol di bawah dadu.</li></ol>',['Tutup'])}
+ '<li>Hanya satu pilihan jalan? Bidak otomatis jalan. Ketuk langsung bidak yang melompat-lompat, atau tombol di bawah dadu.</li></ol>',['Tutup'])}
 
 /* ---------- event ---------- */
 function onClick(e){
