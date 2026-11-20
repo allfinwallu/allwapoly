@@ -65,8 +65,8 @@ const a=p.av!=null?p.av:i;
 if(!p.bot&&typeof window.tkv==='function'){try{const h=window.tkv(a);if(h)return h}catch(e){}}
 return '<img src="tk'+(((a|0)%8)+8)%8+'.webp" alt="">'}
 function open(){if(ROOT)return;const s=$('setup');if(s)s.hidden=true;call('mtStop');ROOT=document.createElement('div');ROOT.id='uno';ROOT.style.setProperty('--uz',UZ);document.body.appendChild(ROOT);menu();musStart()}
-function exit(){clearTimeout(TO);musStop();if(ROOT){ROOT.remove();ROOT=null}P=null;const s=$('setup');if(s)s.hidden=false}
-function menu(){clearTimeout(TO);P=null;let nm='Pemain';try{nm=(ROOT.querySelector('#unon')||{}).value||'Pemain'}catch(e){}
+function exit(){clearTimeout(TO);musStop();fxStop();if(ROOT){ROOT.remove();ROOT=null}P=null;const s=$('setup');if(s)s.hidden=false}
+function menu(){clearTimeout(TO);fxStop();P=null;let nm='Pemain';try{nm=(ROOT.querySelector('#unon')||{}).value||'Pemain'}catch(e){}
 ROOT.innerHTML=`<div class="unos"><h3>🦅 WAUNO</h3><div class="unob"><p style="margin:0 0 6px">Nama pemain</p><input id="unon" maxlength="12" value="${E(nm)}">
 <p>Jumlah bot (maks. 7, total 8 pemain)</p><div class="unn">${[1,2,3,4,5,6,7].map(i=>`<button class="${i===bots?'on':'sec'}" data-uno="n" data-v="${i}">${i}</button>`).join('')}</div>
 <button data-uno="go" class="ungo">🤖 Main Lawan Bot</button></div>
@@ -77,7 +77,7 @@ function start(){const nm=(($('unon')||{}).value||'').trim()||'Pemain';
 const mi=myInfo();P=[{n:nm,h:[],bot:false,ph:mi.ph||'',av:Number.isInteger(mi.av)?mi.av:0}];for(let i=0;i<bots;i++)P.push({n:NM[i],h:[],bot:true,av:i+1});
 ME=0;ENDED=0;W=-1;deck=mkDeck();disc=[];P.forEach(p=>p.h=drawN(7));let f;do{f=deck.pop();if(!/\d/.test(f.v))deck.unshift(f)}while(!/\d/.test(f.v));
 disc.push(f);col=f.c;cur=0;dir=1;drawnId=null;over=false;busy=false;GID='kn'+Date.now().toString(36);ui();msg('Giliran kamu!');render()}
-function ui(){
+function ui(){fxStop();
 ROOT.innerHTML=`<div class="unh"><button class="sec" data-uno="menu">🏠 Menu</button><h2>🦅 WAUNO</h2><div class="unz"><button class="sec" data-uno="mu" aria-label="Suara">'+muLabel()+'</button><button class="sec" data-uno="zm" aria-label="Kecilkan">A−</button><button class="sec" data-uno="zp" aria-label="Besarkan">A+</button></div></div><div id="unoo"></div><div id="unom"><div id="unog"></div><div id="unobd"><div id="unop"><div id="unod" class="unc k big" data-uno="draw"><span>AMBIL</span></div><div id="unot"></div><div id="unoc"></div></div></div><div id="unoa"></div></div><div id="unohb"><div id="unohn"></div><div id="unoh"></div></div>
 <div id="unop2"><div class="unob" style="text-align:center"><p>Pilih motif:</p><div class="pk"><div class="unc r" data-pc="r">Parang</div><div class="unc y" data-pc="y">Songket</div><div class="unc g" data-pc="g">Tenun</div><div class="unc b" data-pc="b">Kawung</div></div></div></div>
 <div id="unoe"><div class="unob" style="text-align:center;max-width:320px"><div id="unoet"></div>${ONX()?'<button data-uno="menu">🌐 Keluar Ruang</button>':'<button data-uno="go">🔁 Main Lagi</button> <button class="sec" data-uno="menu">🏠 Menu</button>'}</div></div>`}
@@ -116,10 +116,24 @@ const nw=pl.filter(c=>c.c!=='w'),L=nw.length?nw:pl,c=L[Math.random()*L.length|0]
 if(c.c==='w'){const n={r:0,y:0,g:0,b:0};p.h.forEach(x=>{if(x.c!=='w')n[x.c]++});ch=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]}
 busy=false;play(cur,c,ch)}
 function fin(w){over=true;W=w;sync(true);showEnd(w)}
-function showEnd(w){if(ENDED||!ROOT||!$('unoe'))return;ENDED=1;call('sfx','win');call('celebrate');const win=w===ME,me=P[ME].h.length;
+function showEnd(w){if(ENDED||!ROOT||!$('unoe'))return;ENDED=1;call('sfx','win');fxGo();const win=w===ME,me=P[ME].h.length;
 const rank=win?1:1+P.filter((q,k)=>k!==ME&&q.h.length<me).length;let rw='';
 if(UNO_COIN&&!ONX()){try{rw=window.GCH&&GCH.rankHtml?GCH.rankHtml({id:GID,rank}):''}catch(e){}}
 $('unoet').innerHTML=`<h2>${win?'🎉 Kamu menang!':'🏁 '+E(P[w].n)+' menang'}</h2><p>Peringkatmu: ${rank} dari ${P.length}</p>${rw}`;$('unoe').style.display='flex'}
+/* ===== Petasan kemenangan (milik WAUNO sendiri, hanya hidup di dalam #uno, otomatis berhenti) ===== */
+let FX=null,FR=0;
+function fxStop(){cancelAnimationFrame(FR);FR=0;if(FX){FX.remove();FX=null}}
+function fxGo(){fxStop();if(!ROOT)return;const cv=document.createElement('canvas'),dpr=Math.min(2,window.devicePixelRatio||1);
+cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99999';cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;
+ROOT.appendChild(cv);FX=cv;const g=cv.getContext('2d');g.scale(dpr,dpr);
+const ps=[],cs=['#b5242b','#e8b44a','#2f7d4f','#1f4f8f','#ffffff'],t0=performance.now();let last=0;
+const burst=()=>{const x=innerWidth*(.15+Math.random()*.7),y=innerHeight*(.15+Math.random()*.4),c=cs[Math.random()*cs.length|0];
+for(let i=0;i<36;i++){const a=Math.PI*2*i/36,v=2+Math.random()*3;ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c})}};
+const loop=now=>{if(FX!==cv)return;const el=now-t0;if(el<3500&&now-last>450){burst();last=now}
+g.clearRect(0,0,innerWidth,innerHeight);
+for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.985;p.l-=.014;if(p.l<=0){ps.splice(i,1);continue}
+g.globalAlpha=p.l;g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,2.2,0,7);g.fill()}
+if(el>3500&&!ps.length){fxStop();return}FR=requestAnimationFrame(loop)};FR=requestAnimationFrame(loop)}
 /* ===== ONLINE (online-game.js memanggil UNO.og). Pemain yang sedang giliran menjalankan aturan lalu mengirim snapshot. ===== */
 const snap=()=>({g:'uno',gid:GID,t:cur,dir,col,dr:drawnId==null?-1:drawnId,over:over?1:0,win:W,msg:LM,deck,disc,pl:P.map(p=>({n:p.n,h:p.h,ph:p.ph||'',av:p.av==null?-1:p.av}))});
 function sync(now,force){const o=ONX();if(!o||!P||(cur!==ME&&!over&&!force))return;o.push(JSON.parse(JSON.stringify(snap())),now)}
