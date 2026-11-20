@@ -803,7 +803,7 @@ try{MUS=localStorage.getItem('aw_mus')!=='0';VOX=localStorage.getItem('aw_vox')!
 const sv2=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
 const MS=.2;
 const VOLOK=(()=>{try{const t=new Audio();t.volume=.5;return t.volume===.5}catch(e){return false}})();
-function bgVol(){const v=VOL*MS*(DUCK?.3:1);try{window.GML&&GML.vol(v*1.6)}catch(e){}try{if(BGG&&AC)BGG.gain.setTargetAtTime(v,AC.currentTime,.08);else if(BG)BG.volume=Math.max(0,Math.min(1,v))}catch(e){}}
+function bgVol(){const v=VOL*MS*(DUCK?.3:1);try{window.GML&&GML.vol(v*3.5)}catch(e){}try{if(BGG&&AC)BGG.gain.setTargetAtTime(v,AC.currentTime,.08);else if(BG)BG.volume=Math.max(0,Math.min(1,v))}catch(e){}}
 function bgInit(){if(BG)return;BG=new Audio('dadu-dan-tahta.mp3');BG.loop=true;BG.preload='auto';if(!VOLOK){const a=ac();if(a){try{const s=a.createMediaElementSource(BG);BGG=a.createGain();s.connect(BGG);BGG.connect(a.destination)}catch(e){BGG=null}}}bgVol()}
 const GMLon=()=>!!(window.GML&&GML.theme()==='gamelan');
 function bgPlay(){if(!MUS)return;try{ac();if(GMLon()){try{BG&&BG.pause()}catch(e){}GML.start(1);bgVol();return}bgInit();bgVol();const r=BG.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
@@ -1176,7 +1176,7 @@ function laStop(){LAW=0;try{const a=LAC;if(!a)return;fade(a,0,.2,()=>{a.pause();
 function laMenu(){LAW=0;try{
   /* tema Gamelan: lagu loading (putar-dadumu) mengecil pelan sampai berhenti, gamelan masuk pelan (crossfade ±2 detik) */
   if(GMLon()&&MUS){const a=LAC;LAC=null;if(a&&!a.paused)fade(a,0,.025,()=>{a.pause()});
-   GML.vol(0,.01);GML.start(1);setTimeout(()=>{try{GML.vol(VOL*MS*(DUCK?.3:1)*1.6,.7)}catch(e){}},60);return}
+   GML.vol(0,.01);GML.start(1);setTimeout(()=>{try{GML.vol(VOL*MS*(DUCK?.3:1)*3.5,.7)}catch(e){}},60);return}
   const a=LAC;if(!a||a.paused)return;a.loop=true;fade(a,.6,.05)}catch(e){}}
 function mtUI(){const b=$('mus');if(b)b.textContent=(typeof MUS!=='undefined'&&!MUS)?'🔇':'🔊'}
 /* ===== tema musik (daftar tema ada di gamelan.js: GML.themes()) ===== */
