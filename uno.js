@@ -20,6 +20,14 @@ function drawN(n){const o=[];while(n--){if(!deck.length){const t=disc.pop();deck
 const top=()=>disc[disc.length-1];
 const ok=c=>c.c==='w'||c.c===col||(c.v===top().v&&top().c!=='w');
 const nxt=(i,s=1)=>((i+dir*s)%P.length+P.length)%P.length;
+/* foto pemain: foto Google pilihan (ph) -> token (av/tkv) -> tk0..7.webp */
+const safeUrl=u=>typeof u==='string'&&/^https:\/\//i.test(u)&&u.length<600?u:'';
+const myInfo=()=>{try{return(window.ONL&&window.ONL.me&&window.ONL.me())||{}}catch(e){return{}}};
+function av(p,i){const u=safeUrl(p.ph);
+if(u)return '<img src="'+E(u)+'" alt="" referrerpolicy="no-referrer">';
+const a=p.av!=null?p.av:i;
+if(!p.bot&&typeof window.tkv==='function'){try{const h=window.tkv(a);if(h)return h}catch(e){}}
+return '<img src="tk'+(((a|0)%8)+8)%8+'.webp" alt="">'}
 function open(){if(ROOT)return;const s=$('setup');if(s)s.hidden=true;call('mtStop');ROOT=document.createElement('div');ROOT.id='uno';ROOT.style.setProperty('--uz',UZ);document.body.appendChild(ROOT);menu()}
 function exit(){clearTimeout(TO);if(ROOT){ROOT.remove();ROOT=null}P=null;const s=$('setup');if(s)s.hidden=false}
 function menu(){clearTimeout(TO);P=null;let nm='Pemain';try{nm=(ROOT.querySelector('#unon')||{}).value||'Pemain'}catch(e){}
@@ -30,19 +38,26 @@ ROOT.innerHTML=`<div class="unos"><h3>🦅 WAUNO</h3><div class="unob"><p style=
 <div class="unob"><b>Empat motif:</b> Parang (merah), Songket (kuning), Tenun (hijau), Kawung (biru).<br><b>Khusus:</b> ⊘ Lompat · ⇄ Putar · +2 Gotong Royong · 🦅 Garuda (ganti motif) · 🦅+4 Garuda Agung.<br>Cocokkan motif atau angka. Habiskan kartu lebih dulu untuk menang. Lawan bot dan online sama-sama memberi koin hadiah.</div>
 <button class="sec" data-uno="exit">⬅ Kembali ke menu utama</button></div>`}
 function start(){const nm=(($('unon')||{}).value||'').trim()||'Pemain';
-P=[{n:nm,h:[],bot:false}];for(let i=0;i<bots;i++)P.push({n:NM[i],h:[],bot:true});
+const mi=myInfo();P=[{n:nm,h:[],bot:false,ph:mi.ph||'',av:Number.isInteger(mi.av)?mi.av:0}];for(let i=0;i<bots;i++)P.push({n:NM[i],h:[],bot:true,av:i+1});
 ME=0;ENDED=0;W=-1;deck=mkDeck();disc=[];P.forEach(p=>p.h=drawN(7));let f;do{f=deck.pop();if(!/\d/.test(f.v))deck.unshift(f)}while(!/\d/.test(f.v));
 disc.push(f);col=f.c;cur=0;dir=1;drawnId=null;over=false;busy=false;GID='kn'+Date.now().toString(36);ui();msg('Giliran kamu!');render()}
 function ui(){
-ROOT.innerHTML=`<div class="unh"><button class="sec" data-uno="menu">🏠 Menu</button><h2>🦅 WAUNO</h2><div class="unz"><button class="sec" data-uno="zm" aria-label="Kecilkan">A−</button><button class="sec" data-uno="zp" aria-label="Besarkan">A+</button></div></div><div id="unoo"></div><div id="unom"><div id="unog"></div><div id="unop"><div id="unod" class="unc k big" data-uno="draw"><span>AMBIL</span></div><div id="unot"></div><div id="unoc"></div></div><div id="unoa"></div></div><div id="unoh"></div>
+ROOT.innerHTML=`<div class="unh"><button class="sec" data-uno="menu">🏠 Menu</button><h2>🦅 WAUNO</h2><div class="unz"><button class="sec" data-uno="zm" aria-label="Kecilkan">A−</button><button class="sec" data-uno="zp" aria-label="Besarkan">A+</button></div></div><div id="unoo"></div><div id="unom"><div id="unog"></div><div id="unobd"><div id="unop"><div id="unod" class="unc k big" data-uno="draw"><span>AMBIL</span></div><div id="unot"></div><div id="unoc"></div></div></div><div id="unoa"></div></div><div id="unohb"><div id="unohn"></div><div id="unoh"></div></div>
 <div id="unop2"><div class="unob" style="text-align:center"><p>Pilih motif:</p><div class="pk"><div class="unc r" data-pc="r">Parang</div><div class="unc y" data-pc="y">Songket</div><div class="unc g" data-pc="g">Tenun</div><div class="unc b" data-pc="b">Kawung</div></div></div></div>
 <div id="unoe"><div class="unob" style="text-align:center;max-width:320px"><div id="unoet"></div>${ONX()?'<button data-uno="menu">🌐 Keluar Ruang</button>':'<button data-uno="go">🔁 Main Lagi</button> <button class="sec" data-uno="menu">🏠 Menu</button>'}</div></div>`}
 const msg=t=>{LM=t;const e=$('unog');if(e)e.textContent=t};
 function el(c,cls=''){const d=document.createElement('div');d.className='unc '+c.c+' '+cls;d.innerHTML='<span>'+(SYM[c.v]||c.v)+'</span><small>'+(c.c==='w'?'Nusantara':COL[c.c])+'</small>';return d}
 function render(){if(!ROOT||!P||!$('unoo'))return;
-$('unoo').innerHTML=P.map((p,i)=>i!==ME?`<div class="unop${i===cur?' t':''}">${E(p.n)}<b>${p.h.length}</b>🂠</div>`:'').join('');
-$('unot').innerHTML='';$('unot').append(el(top(),'big'));$('unoc').style.background={r:'#b5242b',y:'#e8b44a',g:'#2f7d4f',b:'#1f4f8f'}[col]||'#888';
+$('unoo').innerHTML=P.map((p,i)=>i!==ME?`<div class="unop${i===cur?' t':''}"><span class="unav">${av(p,i)}</span><span class="unnm">${E(p.n)}</span><b>${p.h.length}</b></div>`:'').join('');
+/* papan: tumpukan kartu yang sudah dimainkan (5 terakhir, sedikit miring), kartu teratas lurus */
+const T=$('unot');T.innerHTML='';
+disc.slice(-5).forEach((c,k,a)=>{const d=el(c,'big'),last=k===a.length-1;
+const r=last?0:((c.id*53)%34)-17,x=last?0:((c.id*29)%23)-11,y=last?0:((c.id*41)%19)-9;
+d.style.transform='translate('+x+'px,'+y+'px) rotate('+r+'deg)';d.style.zIndex=k;T.append(d)});
+const cc=$('unoc');cc.style.background={r:'#b5242b',y:'#e8b44a',g:'#2f7d4f',b:'#1f4f8f'}[col]||'#888';cc.textContent=dir>0?'↻':'↺';
 const mine=cur===ME&&!over&&!busy;$('unoh').innerHTML='';
+const me=P[ME];$('unohn').innerHTML=`<span class="unav">${av(me,ME)}</span><span class="unnm">${E(me.n)}</span>${cur===ME&&!over?'<span class="unyt">Giliranmu!</span>':''}<span class="unct">${me.h.length} kartu</span>`;
+$('unohb').classList.toggle('t',cur===ME&&!over);
 P[ME].h.slice().sort((a,b)=>(a.c+a.v)>(b.c+b.v)?1:-1).forEach(c=>{const can=mine&&ok(c)&&(drawnId===null||drawnId===c.id);const d=el(c,mine?(can?'ok':'no'):'');if(can)d.onclick=()=>hp(c);$('unoh').append(d)});
 $('unod').style.opacity=mine&&drawnId===null?1:.4;$('unoa').innerHTML=mine&&drawnId!==null?'<button class="sec" data-uno="pass">Lewati</button>':''}
 function draw(){if(cur!==ME||over||busy||drawnId!==null)return;const [c]=drawN(1);if(!c){advance(1);return}P[ME].h.push(c);
@@ -68,14 +83,14 @@ const rank=win?1:1+P.filter((q,k)=>k!==ME&&q.h.length<me).length;let rw='';
 if(UNO_COIN&&!ONX()){try{rw=window.GCH&&GCH.rankHtml?GCH.rankHtml({id:GID,rank}):''}catch(e){}}
 $('unoet').innerHTML=`<h2>${win?'🎉 Kamu menang!':'🏁 '+E(P[w].n)+' menang'}</h2><p>Peringkatmu: ${rank} dari ${P.length}</p>${rw}`;$('unoe').style.display='flex'}
 /* ===== ONLINE (online-game.js memanggil UNO.og). Pemain yang sedang giliran menjalankan aturan lalu mengirim snapshot. ===== */
-const snap=()=>({g:'uno',gid:GID,t:cur,dir,col,dr:drawnId==null?-1:drawnId,over:over?1:0,win:W,msg:LM,deck,disc,pl:P.map(p=>({n:p.n,h:p.h}))});
+const snap=()=>({g:'uno',gid:GID,t:cur,dir,col,dr:drawnId==null?-1:drawnId,over:over?1:0,win:W,msg:LM,deck,disc,pl:P.map(p=>({n:p.n,h:p.h,ph:p.ph||'',av:p.av==null?-1:p.av}))});
 function sync(now){const o=ONX();if(!o||!P||(cur!==ME&&!over))return;o.push(JSON.parse(JSON.stringify(snap())),now)}
-function load(st){P=st.pl.map(p=>({n:p.n,h:p.h,bot:false}));deck=st.deck;disc=st.disc;cur=st.t;dir=st.dir;col=st.col;drawnId=st.dr<0?null:st.dr;over=!!st.over;W=st.win;GID=st.gid;busy=false;LM=st.msg||''}
-function ogInit(pls){const p=pls.slice(0,8).map((c,k)=>({n:String(c.name||'Pemain '+(k+1)).slice(0,12),h:[]}));
+function load(st){P=st.pl.map(p=>({n:p.n,h:p.h,bot:false,ph:p.ph||'',av:(p.av==null||p.av<0)?null:p.av}));deck=st.deck;disc=st.disc;cur=st.t;dir=st.dir;col=st.col;drawnId=st.dr<0?null:st.dr;over=!!st.over;W=st.win;GID=st.gid;busy=false;LM=st.msg||''}
+function ogInit(pls){const p=pls.slice(0,8).map((c,k)=>({n:String(c.name||'Pemain '+(k+1)).slice(0,12),h:[],ph:safeUrl(c.ph),av:Number.isInteger(c.av)?c.av:k}));
 const d=mkDeck(),dc=[];p.forEach(x=>{for(let i=0;i<7;i++)x.h.push(d.pop())});let f;do{f=d.pop();if(!/\d/.test(f.v))d.unshift(f)}while(!/\d/.test(f.v));dc.push(f);
 return{g:'uno',gid:'un'+Math.random().toString(36).slice(2,8),t:0,dir:1,col:f.c,dr:-1,over:0,win:-1,msg:'Selamat bermain Kartu Nusantara online!',deck:d,disc:dc,pl:p}}
 function ogShow(st,seat){if(!ROOT){const s=$('setup');if(s)s.hidden=true;call('mtStop');ROOT=document.createElement('div');ROOT.id='uno';ROOT.style.setProperty('--uz',UZ);document.body.appendChild(ROOT)}
-ME=seat;ENDED=0;load(st);ui();msg(LM||'Selamat bermain!');render();if(over)showEnd(W)}
+ROOT.classList.add('onl');ME=seat;ENDED=0;load(st);ui();msg(LM||'Selamat bermain!');render();if(over)showEnd(W)}
 function ogApply(st){if(!ROOT||!P)return ogShow(st,ONX()?ONX().seat:ME);load(st);msg(LM);render();if(over)showEnd(W)}
 function ogSkip(st){const s=JSON.parse(JSON.stringify(st)),n=s.pl.length;s.t=((s.t+s.dir)%n+n)%n;s.dr=-1;s.msg='⏭️ Giliran '+s.pl[st.t].n+' dilewati (tidak aktif)';return s}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-uno]');if(!t)return;const a=t.dataset.uno;call('ac');
