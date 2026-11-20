@@ -10,6 +10,8 @@ const COL={r:'Parang',y:'Songket',g:'Tenun',b:'Kawung'};
 const SYM={s:'⊘',r:'⇄',d:'+2',w:'🦅',f:'🦅+4'};
 const NM=['Si Kancil','Gatotkaca','Srikandi','Hanoman','Cut Nyak','Pattimura','Dewi Sri'];
 const ONX=()=>window.OGX&&window.OGX.on?window.OGX:null;
+let UZ=1;try{UZ=parseFloat(localStorage.getItem('aw_unoz'))||1}catch(e){}
+const setZ=d=>{UZ=Math.max(.7,Math.min(1.6,Math.round((UZ+d)*100)/100));try{localStorage.setItem('aw_unoz',UZ)}catch(e){}if(ROOT)ROOT.style.setProperty('--uz',UZ)};
 let ME=0,W=-1,LM='',ENDED=0,ROOT=null,bots=3,P,deck,disc,cur,dir,col,drawnId,over,busy,uid=0,GID='',TO=0;
 const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function mkDeck(){const d=[];for(const c of 'rygb'){d.push({c,v:'0',id:uid++});for(let n=1;n<=9;n++)for(let k=0;k<2;k++)d.push({c,v:''+n,id:uid++});for(const v of 'srd')for(let k=0;k<2;k++)d.push({c,v,id:uid++})}
@@ -18,13 +20,13 @@ function drawN(n){const o=[];while(n--){if(!deck.length){const t=disc.pop();deck
 const top=()=>disc[disc.length-1];
 const ok=c=>c.c==='w'||c.c===col||(c.v===top().v&&top().c!=='w');
 const nxt=(i,s=1)=>((i+dir*s)%P.length+P.length)%P.length;
-function open(){if(ROOT)return;const s=$('setup');if(s)s.hidden=true;call('mtStop');ROOT=document.createElement('div');ROOT.id='uno';document.body.appendChild(ROOT);menu()}
+function open(){if(ROOT)return;const s=$('setup');if(s)s.hidden=true;call('mtStop');ROOT=document.createElement('div');ROOT.id='uno';ROOT.style.setProperty('--uz',UZ);document.body.appendChild(ROOT);menu()}
 function exit(){clearTimeout(TO);if(ROOT){ROOT.remove();ROOT=null}P=null;const s=$('setup');if(s)s.hidden=false}
 function menu(){clearTimeout(TO);P=null;let nm='Pemain';try{nm=(ROOT.querySelector('#unon')||{}).value||'Pemain'}catch(e){}
-ROOT.innerHTML=`<div class="unos"><h2>🦅 WAUNO</h2><div class="unob"><p style="margin:0 0 6px">Nama pemain</p><input id="unon" maxlength="12" value="${E(nm)}">
+ROOT.innerHTML=`<div class="unos"><h3>🦅 WAUNO</h3><div class="unob"><p style="margin:0 0 6px">Nama pemain</p><input id="unon" maxlength="12" value="${E(nm)}">
 <p>Jumlah bot (maks. 7, total 8 pemain)</p><div class="unn">${[1,2,3,4,5,6,7].map(i=>`<button class="${i===bots?'on':'sec'}" data-uno="n" data-v="${i}">${i}</button>`).join('')}</div>
-<button data-uno="go" style="width:100%">🤖 Main Lawan Bot</button></div>
-<div class="unob" style="text-align:center"><b>🌐 Online</b><p style="margin:4px 0 8px">Main bareng teman di perangkat berbeda (2-8 pemain). Buat atau gabung ruang.</p><button data-uno="online" style="width:100%">🌐 Main Online</button></div>
+<button data-uno="go" class="ungo">🤖 Main Lawan Bot</button></div>
+<div class="unob" style="text-align:center"><b>🌐 Online</b><p style="margin:4px 0 8px">Main bareng teman di perangkat berbeda (2-8 pemain). Buat atau gabung ruang.</p><button data-uno="online" class="ungo">🌐 Main Online</button></div>
 <div class="unob"><b>Empat motif:</b> Parang (merah), Songket (kuning), Tenun (hijau), Kawung (biru).<br><b>Khusus:</b> ⊘ Lompat · ⇄ Putar · +2 Gotong Royong · 🦅 Garuda (ganti motif) · 🦅+4 Garuda Agung.<br>Cocokkan motif atau angka. Habiskan kartu lebih dulu untuk menang. Lawan bot dan online sama-sama memberi koin hadiah.</div>
 <button class="sec" data-uno="exit">⬅ Kembali ke menu utama</button></div>`}
 function start(){const nm=(($('unon')||{}).value||'').trim()||'Pemain';
@@ -32,7 +34,7 @@ P=[{n:nm,h:[],bot:false}];for(let i=0;i<bots;i++)P.push({n:NM[i],h:[],bot:true})
 ME=0;ENDED=0;W=-1;deck=mkDeck();disc=[];P.forEach(p=>p.h=drawN(7));let f;do{f=deck.pop();if(!/\d/.test(f.v))deck.unshift(f)}while(!/\d/.test(f.v));
 disc.push(f);col=f.c;cur=0;dir=1;drawnId=null;over=false;busy=false;GID='kn'+Date.now().toString(36);ui();msg('Giliran kamu!');render()}
 function ui(){
-ROOT.innerHTML=`<div class="unh"><button class="sec" data-uno="menu">🏠 Menu</button><h2>🦅 WAUNO</h2><span style="width:70px"></span></div><div id="unoo"></div><div id="unom"><div id="unog"></div><div id="unop"><div id="unod" class="unc k big" data-uno="draw"><span>AMBIL</span></div><div id="unot"></div><div id="unoc"></div></div><div id="unoa"></div></div><div id="unoh"></div>
+ROOT.innerHTML=`<div class="unh"><button class="sec" data-uno="menu">🏠 Menu</button><h2>🦅 WAUNO</h2><div class="unz"><button class="sec" data-uno="zm" aria-label="Kecilkan">A−</button><button class="sec" data-uno="zp" aria-label="Besarkan">A+</button></div></div><div id="unoo"></div><div id="unom"><div id="unog"></div><div id="unop"><div id="unod" class="unc k big" data-uno="draw"><span>AMBIL</span></div><div id="unot"></div><div id="unoc"></div></div><div id="unoa"></div></div><div id="unoh"></div>
 <div id="unop2"><div class="unob" style="text-align:center"><p>Pilih motif:</p><div class="pk"><div class="unc r" data-pc="r">Parang</div><div class="unc y" data-pc="y">Songket</div><div class="unc g" data-pc="g">Tenun</div><div class="unc b" data-pc="b">Kawung</div></div></div></div>
 <div id="unoe"><div class="unob" style="text-align:center;max-width:320px"><div id="unoet"></div>${ONX()?'<button data-uno="menu">🌐 Keluar Ruang</button>':'<button data-uno="go">🔁 Main Lagi</button> <button class="sec" data-uno="menu">🏠 Menu</button>'}</div></div>`}
 const msg=t=>{LM=t;const e=$('unog');if(e)e.textContent=t};
@@ -72,7 +74,7 @@ function load(st){P=st.pl.map(p=>({n:p.n,h:p.h,bot:false}));deck=st.deck;disc=st
 function ogInit(pls){const p=pls.slice(0,8).map((c,k)=>({n:String(c.name||'Pemain '+(k+1)).slice(0,12),h:[]}));
 const d=mkDeck(),dc=[];p.forEach(x=>{for(let i=0;i<7;i++)x.h.push(d.pop())});let f;do{f=d.pop();if(!/\d/.test(f.v))d.unshift(f)}while(!/\d/.test(f.v));dc.push(f);
 return{g:'uno',gid:'un'+Math.random().toString(36).slice(2,8),t:0,dir:1,col:f.c,dr:-1,over:0,win:-1,msg:'Selamat bermain Kartu Nusantara online!',deck:d,disc:dc,pl:p}}
-function ogShow(st,seat){if(!ROOT){const s=$('setup');if(s)s.hidden=true;call('mtStop');ROOT=document.createElement('div');ROOT.id='uno';document.body.appendChild(ROOT)}
+function ogShow(st,seat){if(!ROOT){const s=$('setup');if(s)s.hidden=true;call('mtStop');ROOT=document.createElement('div');ROOT.id='uno';ROOT.style.setProperty('--uz',UZ);document.body.appendChild(ROOT)}
 ME=seat;ENDED=0;load(st);ui();msg(LM||'Selamat bermain!');render();if(over)showEnd(W)}
 function ogApply(st){if(!ROOT||!P)return ogShow(st,ONX()?ONX().seat:ME);load(st);msg(LM);render();if(over)showEnd(W)}
 function ogSkip(st){const s=JSON.parse(JSON.stringify(st)),n=s.pl.length;s.t=((s.t+s.dir)%n+n)%n;s.dr=-1;s.msg='⏭️ Giliran '+s.pl[st.t].n+' dilewati (tidak aktif)';return s}
@@ -80,6 +82,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 if(a==='open')open();else if(!ROOT)return;
 else if(a==='exit')exit();else if(a==='online'){if(window.OGAME)OGAME.open('uno')}
 else if(a==='menu'){if(ONX()){if(over||confirm('Keluar dari ruang? Pemain lain bisa melewati giliranmu.'))ONX().exit()}else menu()}else if(a==='n'){bots=+t.dataset.v;menu()}
+else if(a==='zm')setZ(-.15);else if(a==='zp')setZ(.15);
 else if(a==='go')start();else if(a==='draw')draw();else if(a==='pass'){drawnId=null;advance(1)}});
 window.UNO={open,exit,og:{init:ogInit,show:ogShow,apply:ogApply,skip:ogSkip,stop:exit}};
 })();
