@@ -1,0 +1,34 @@
+/* Allwapoly - Kartu Nusantara (mirip Uno, offline lawan 1-7 bot) */
+#uno{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 0,#4a1a10,#2b0f0a);color:#fff3dc;font-family:'Fredoka',system-ui,sans-serif;overflow:hidden}
+#uno *{box-sizing:border-box}
+#uno h2{margin:4px 0;text-align:center;color:#e8b44a;font-size:22px}
+#uno .unos{margin:auto;max-width:420px;width:100%;text-align:center}
+#uno .unob{background:#0004;border:1px solid #e8b44a;border-radius:14px;padding:14px;margin:10px 0;font-size:13px;text-align:left}
+#uno button{background:#e8b44a;color:#2b0f0a;border:0;border-radius:10px;padding:10px 16px;font:700 15px inherit;font-family:inherit;cursor:pointer}
+#uno button.sec{background:#0006;color:#fff3dc;border:1px solid #e8b44a}
+#uno button.on{outline:3px solid #fff}
+#uno input{width:100%;padding:10px;border-radius:8px;border:1px solid #e8b44a;background:#0006;color:#fff3dc;font-size:16px}
+#uno .unn{display:flex;gap:6px;justify-content:center;margin:10px 0;flex-wrap:wrap}#uno .unn button{width:40px;padding:8px 0}
+#uno .unh{display:flex;justify-content:space-between;align-items:center}
+#unoo{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.unop{flex:0 0 auto;min-width:74px;background:#0005;border:1px solid #e8b44a66;border-radius:10px;padding:4px 8px;text-align:center;font-size:12px}
+.unop.t{border-color:#fff;background:#e8b44a33;box-shadow:0 0 8px #e8b44a}.unop b{font-size:18px;display:block}
+#unom{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
+#unog{min-height:20px;font-size:14px;text-align:center}
+#unop{display:flex;gap:18px;align-items:center}
+#unoc{width:34px;height:34px;border-radius:50%;border:3px solid #fff}
+#unoh{display:flex;gap:6px;overflow-x:auto;padding:14px 4px 8px;min-height:132px;align-items:flex-end}
+.unc{flex:0 0 auto;width:64px;height:96px;border-radius:9px;border:3px solid #fff;position:relative;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:26px;text-shadow:0 1px 3px #000;user-select:none}
+.unc small{position:absolute;bottom:2px;font-size:8px;text-transform:uppercase}
+.unc.big{width:80px;height:120px;font-size:32px}
+.unc.r{background-color:#b5242b;background-image:repeating-linear-gradient(135deg,#0000 0 7px,#ffffff30 7px 11px)}
+.unc.y{background-color:#c98f1c;background-image:radial-gradient(#fff6 2px,#0000 3px);background-size:10px 10px}
+.unc.g{background-color:#2f7d4f;background-image:linear-gradient(#ffffff30 1px,#0000 1px),linear-gradient(90deg,#ffffff30 1px,#0000 1px);background-size:12px 12px}
+.unc.b{background-color:#1f4f8f;background-image:radial-gradient(circle at 0 0,#0000 8px,#ffffff35 9px 10px,#0000 11px),radial-gradient(circle at 100% 100%,#0000 8px,#ffffff35 9px 10px,#0000 11px);background-size:20px 20px}
+.unc.w{background:conic-gradient(#b5242b 0 25%,#e8b44a 0 50%,#2f7d4f 0 75%,#1f4f8f 0)}
+.unc.w span{background:#000a;border-radius:8px;padding:2px 6px}
+.unc.k{background:repeating-linear-gradient(45deg,#7a1a14 0 6px,#e8b44a 6px 8px);font-size:12px;color:#2b0f0a;text-shadow:none}
+.unc.no{opacity:.45;transform:scale(.94)}.unc.ok{transform:translateY(-10px);box-shadow:0 4px 12px #000a;cursor:pointer}
+#unoa{display:flex;gap:8px;justify-content:center;min-height:42px}
+#unop2,#unoe{position:absolute;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:5;padding:20px}
+#unop2 .pk{display:grid;grid-template-columns:1fr 1fr;gap:10px}#unop2 .unc{width:100px;height:60px;font-size:14px;cursor:pointer}

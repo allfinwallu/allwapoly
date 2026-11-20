@@ -18,7 +18,8 @@ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const GM={
   ludo:{n:'Ludo',e:'🎲',max:6,mod:()=>window.LUDO&&window.LUDO.og},
-  ut:{n:'Ular Tangga Nusantara',e:'🐍',max:8,mod:()=>window.UT&&window.UT.og}};
+  ut:{n:'Ular Tangga Nusantara',e:'🐍',max:8,mod:()=>window.UT&&window.UT.og},
+  uno:{n:'Kartu Nusantara',e:'🦅',max:8,mod:()=>window.UNO&&window.UNO.og}};
 const IDLE_MS=30000;                     /* tombol "Lewati Giliran" muncul bila tak ada gerakan selama ini */
 const O=()=>window.ONL;
 const rc=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
@@ -252,6 +253,8 @@ function seatRank(st,k){
       if(k===w)return 1;
       const me=pl[k]?pl[k].pos|0:0;
       return 1+pl.filter((p,i)=>i!==k&&(i===w||(p.pos|0)>me||((p.pos|0)===me&&i<k))).length}
+    if(st.g==='uno'){const w=st.win,me=pl[k]?pl[k].h.length:99;if(k===w)return 1;
+      return 1+pl.filter((p,i)=>i!==k&&(i===w||p.h.length<me||(p.h.length===me&&i<k))).length}
     return winSeat(st)===k?1:2}catch(e){return 2}}
 function payout(st){
   try{

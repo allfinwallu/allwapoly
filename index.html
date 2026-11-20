@@ -540,6 +540,7 @@ html:has(#game:not([hidden])) body{background:transparent}
 <script src="art.js"></script>
 <link rel="stylesheet" href="ludo.css">
 <link rel="stylesheet" href="ular.css">
+<link rel="stylesheet" href="uno.css">
 <style id="mfx">
 /* ===== animasi logo menu (petunjuk "ketuk logo = mulai main"), dadu melayang, ikon tutorial ===== */
 #dcfx{position:fixed;left:0;top:0;z-index:-1;pointer-events:none}
@@ -590,6 +591,7 @@ html:has(#game:not([hidden])) body{background:transparent}
 <button data-m="mono" class="big gcard" aria-label="Monopoli"><img src="logo-monopoli.webp" alt="Allwapoly"><span class="gtap" aria-hidden="true">👆</span></button>
 <button data-ludo="open" class="big gcard" aria-label="Ludo"><img src="logo-ludo.webp" alt="Ludo"><span class="gtap" aria-hidden="true">👆</span></button>
 <button data-ut="open" class="big gcard" aria-label="Ular Tangga"><img src="logo-ulartangga.webp" alt="Ular Tangga"><span class="gtap" aria-hidden="true">👆</span></button>
+<button data-uno="open" class="big gcard" aria-label="Kartu Nusantara"><i>KARTU</i><span class="ge">🦅</span><b>Kartu Nusantara</b><small>Mirip Uno · 2-8 pemain</small></button>
 </div>
 <div id="mph" hidden><div class="mphc"><img class="mphl" src="logo-monopoli.webp" alt="Allwapoly">
 <div class="mpms">
@@ -1335,6 +1337,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#of
 <script src="ludo.js"></script>
 <script src="ludo-skill.js"></script>
 <script src="ular.js"></script>
+<script src="uno.js"></script>
 <script>
 /* ===== DONASI — ISI DATA DI SINI ===== */
 (function(){
