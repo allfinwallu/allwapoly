@@ -7,7 +7,7 @@
 /* musik gamelan bersama (gamelan.js); dimuat otomatis bila belum ada di index.html */
 const GMLL=cb=>{if(window.GML)return cb(window.GML);let s=document.querySelector('script[data-gml]');if(!s){s=document.createElement('script');s.src='gamelan.js';s.dataset.gml='1';s.onerror=()=>console.warn('gamelan.js gagal dimuat: pastikan file ada di folder yang sama dengan ludo.js');document.head.appendChild(s)}s.addEventListener('load',()=>{if(window.GML)cb(window.GML)})};
 /* musik menu utama (mtStop milik index.html) dimatikan agar tidak menimpa gamelan, sama seperti WAUNO */
-const musOn=()=>{try{typeof mtStop==='function'&&mtStop()}catch(e){}if(root&&!root.hidden)GMLL(g=>g.start())},musOff=()=>{if(window.GML)GML.stop()};
+const musOn=()=>{if(!(root&&!root.hidden))return;GMLL(g=>{if(g.theme()!=='gamelan')return;try{typeof mtStop==='function'&&mtStop()}catch(e){}g.start()})},musOff=()=>{if(window.GML)GML.stop()};
 
 /* ---------- konstanta papan ---------- */
 const COL=[
@@ -473,7 +473,7 @@ async function endGame(rm){
  if(a===0)openSetup();else closeLudo()}
 
 function closeLudo(){
- musOff();TK++;L=null;if(window.LSK)LSK.ui();try{typeof celebrateStop==='function'&&celebrateStop()}catch(e){}
+ musOff();try{typeof menuMus==='function'&&menuMus()}catch(e){}TK++;L=null;if(window.LSK)LSK.ui();try{typeof celebrateStop==='function'&&celebrateStop()}catch(e){}
  if(root)root.hidden=true;document.body.style.overflow='';document.body.classList.remove('lud-on');{const d=$('lud-dl');if(d){d.hidden=true;d.onclick=null}}
  try{window.gmUI&&window.gmUI()}catch(e){}}
 

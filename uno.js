@@ -31,7 +31,7 @@ const sPen=(t,n)=>{for(let k=0;k<(n>2?4:2);k++)tn(392*Math.pow(.84,k),t+k*.11,.2
 if(n>2)tn(110,t,.6,'sawtooth',.22,45);for(let k=0;k<n;k++)sDraw(t+.35+k*.15)};
 /* musik: memakai gamelan.js bersama (sama dengan Ludo); dimuat otomatis bila belum ada di index.html */
 const GMLL=cb=>{if(window.GML)return cb(window.GML);let s=document.querySelector('script[data-gml]');if(!s){s=document.createElement('script');s.src='gamelan.js';s.dataset.gml='1';document.head.appendChild(s)}s.addEventListener('load',()=>{if(window.GML)cb(window.GML)})};
-const musStart=()=>GMLL(g=>{if(ROOT)g.start()});
+const musStart=()=>GMLL(g=>{if(ROOT&&g.theme()==='gamelan')g.start()});
 const musStop=()=>{if(window.GML)GML.stop()};
 const muLabel=()=>window.GML&&GML.muted()?'🔇':'🔊';
 function muToggle(){GMLL(g=>{g.toggle();const b=ROOT&&ROOT.querySelector('[data-uno="mu"]');if(b)b.textContent=muLabel();if(!g.muted()&&ROOT)g.start()})}
@@ -55,7 +55,7 @@ const a=p.av!=null?p.av:i;
 if(!p.bot&&typeof window.tkv==='function'){try{const h=window.tkv(a);if(h)return h}catch(e){}}
 return '<img src="tk'+(((a|0)%8)+8)%8+'.webp" alt="">'}
 function open(){if(ROOT)return;const s=$('setup');if(s)s.hidden=true;call('mtStop');ROOT=document.createElement('div');ROOT.id='uno';ROOT.style.setProperty('--uz',UZ);document.body.appendChild(ROOT);menu();musStart()}
-function exit(){clearTimeout(TO);musStop();fxStop();if(ROOT){ROOT.remove();ROOT=null}P=null;const s=$('setup');if(s)s.hidden=false}
+function exit(){clearTimeout(TO);musStop();fxStop();call('menuMus');if(ROOT){ROOT.remove();ROOT=null}P=null;const s=$('setup');if(s)s.hidden=false}
 function menu(){clearTimeout(TO);fxStop();P=null;let nm='Pemain';try{nm=(ROOT.querySelector('#unon')||{}).value||'Pemain'}catch(e){}
 ROOT.innerHTML=`<div class="unos"><h3>🦅 WAUNO</h3><div class="unob"><p style="margin:0 0 6px">Nama pemain</p><input id="unon" maxlength="12" value="${E(nm)}">
 <p>Jumlah bot (maks. 7, total 8 pemain)</p><div class="unn">${[1,2,3,4,5,6,7].map(i=>`<button class="${i===bots?'on':'sec'}" data-uno="n" data-v="${i}">${i}</button>`).join('')}</div>

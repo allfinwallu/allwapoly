@@ -300,7 +300,8 @@ button.big{display:block;width:100%;margin-top:10px;font-size:18px;padding:14px}
 #oc .pfopt button{background:#fff3d6;color:#3b2314;text-shadow:none;border:3px solid #3b2314;box-shadow:0 3px 0 #3b2314;margin-bottom:4px}
 #oc .pfopt button.on{background:#ffd98a;border-color:#e8651a;box-shadow:0 3px 0 #e8651a}
 #oc .pfopt .ph0{background:#fffdf5}
-#acct,#mus{background:linear-gradient(#7a5230,#4a2f14);border:3px solid #3b2314;box-shadow:0 3px 0 #1e0f07;font-family:'Fredoka',system-ui,sans-serif;font-weight:600}
+#mth{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:64px;z-index:5;width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;color:#fff;cursor:pointer}
+#acct,#mus,#mth{background:linear-gradient(#7a5230,#4a2f14);border:3px solid #3b2314;box-shadow:0 3px 0 #1e0f07;font-family:'Fredoka',system-ui,sans-serif;font-weight:600}
 #setup .stp{border:3px solid #3b2314;box-shadow:0 4px 0 #3b2314}
 #setup button.onbtn{background:linear-gradient(#4fb3ff,#1f6feb 55%,#0b3d91)}
 .tbtn{display:block;margin:0 auto 10px;padding:6px 20px;font-family:'Fredoka',system-ui,sans-serif;font-weight:700;font-size:15px;color:#3b2314;background:linear-gradient(#ffe08a,#f6b73c);border:3px solid #3b2314;border-radius:999px;box-shadow:0 4px 0 #3b2314,inset 0 2px 0 #fff8;transition:transform .08s,box-shadow .08s}
@@ -538,6 +539,7 @@ html:has(#game:not([hidden])) body{background:transparent}
 <meta name="apple-mobile-web-app-title" content="Allwapoly">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="art.js"></script>
+<script src="gamelan.js"></script>
 <link rel="stylesheet" href="ludo.css">
 <link rel="stylesheet" href="ular.css">
 <link rel="stylesheet" href="uno.css">
@@ -582,6 +584,7 @@ html:has(#game:not([hidden])) body{background:transparent}
 <canvas id="dcfx" aria-hidden="true"></canvas>
 <div id="setup">
 <button id="mus" data-a="mmus" aria-label="Musik menu">🔊</button>
+<button id="mth" data-a="mth" aria-label="Ganti tema musik" title="Ganti tema musik">🥁</button>
 <button id="dnb" type="button" aria-label="Donasi"><span>💝</span><b>Donasi</b></button>
 <div id="dnm" hidden><div class="dnc"><h3>💝 Dukung Allwapoly</h3><p class="dns">Game ini gratis. Donasi seikhlasnya membantu biaya server dan pengembangan fitur baru. Terima kasih!</p><div id="dnbody"></div><button class="dnx" type="button">Tutup</button></div></div>
 <div class="mlogos"><img id="mlogo" alt="ALLWAPOLY - Indonesia's Adventure Guide"></div>
@@ -800,10 +803,11 @@ try{MUS=localStorage.getItem('aw_mus')!=='0';VOX=localStorage.getItem('aw_vox')!
 const sv2=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
 const MS=.2;
 const VOLOK=(()=>{try{const t=new Audio();t.volume=.5;return t.volume===.5}catch(e){return false}})();
-function bgVol(){const v=VOL*MS*(DUCK?.3:1);try{if(BGG&&AC)BGG.gain.setTargetAtTime(v,AC.currentTime,.08);else if(BG)BG.volume=Math.max(0,Math.min(1,v))}catch(e){}}
+function bgVol(){const v=VOL*MS*(DUCK?.3:1);try{window.GML&&GML.vol(v*1.6)}catch(e){}try{if(BGG&&AC)BGG.gain.setTargetAtTime(v,AC.currentTime,.08);else if(BG)BG.volume=Math.max(0,Math.min(1,v))}catch(e){}}
 function bgInit(){if(BG)return;BG=new Audio('dadu-dan-tahta.mp3');BG.loop=true;BG.preload='auto';if(!VOLOK){const a=ac();if(a){try{const s=a.createMediaElementSource(BG);BGG=a.createGain();s.connect(BGG);BGG.connect(a.destination)}catch(e){BGG=null}}}bgVol()}
-function bgPlay(){if(!MUS)return;try{ac();bgInit();bgVol();const r=BG.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
-function bgStop(){try{if(BG)BG.pause()}catch(e){}}
+const GMLon=()=>!!(window.GML&&GML.theme()==='gamelan');
+function bgPlay(){if(!MUS)return;try{ac();if(GMLon()){try{BG&&BG.pause()}catch(e){}GML.start(1);bgVol();return}bgInit();bgVol();const r=BG.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+function bgStop(){try{if(BG)BG.pause()}catch(e){}try{window.GML&&GML.stop()}catch(e){}}
 function bgUnlock(){try{bgInit();if(BGU)return;BGU=1;BG.muted=true;const r=BG.play(),un=()=>{try{if(!(MUS&&!$('game').hidden)){BG.pause();BG.currentTime=0}}catch(e){}BG.muted=false};if(r&&r.then)r.then(un).catch(()=>{BGU=0;BG.muted=false});else un()}catch(e){}}
 function bgKick(){if(MUS&&(!BG||BG.paused)&&!document.hidden&&!$('game').hidden&&!(S&&S.over))bgPlay()}
 function wake(){if(document.hidden)return;ac();DUCK=0;try{speechSynthesis.cancel()}catch(e){}if(MUS&&!$('game').hidden&&!(S&&S.over))bgPlay();else bgVol()}
@@ -820,7 +824,7 @@ function nw(n){n=Math.floor(n);if(n<12)return SA[n];if(n<20)return SA[n-10]+' be
 function speakable(t){return t.replace(/Rp\s?([\d.]+)(?:,(\d+))?\s?(jt|rb|M)\b/g,(x,a,b,u)=>nw(+a.replace(/\./g,''))+(b?' koma '+[...b].map(d=>SA[+d]).join(' '):'')+' '+({jt:'juta',rb:'ribu',M:'miliar'})[u]+' rupiah').replace(/\s+/g,' ')}
 const VJ=['Berhenti! Polisi! Kamu ditangkap, silakan masuk penjara!','Waduh, ketahuan! Bermalam dulu di penjara, ya!','Tit tit tit! Ada razia! Kamu harus masuk penjara sekarang juga!'];
 const VCI={c:['Kartu kesempatan! Mari kita lihat nasibmu.','Kesempatan datang! Siapa tahu hoki.','Ambil kartunya! Semoga beruntung.'],d:['Dana umum! Buka amplopnya.','Kartu dana umum! Semoga isinya bagus.','Dana umum datang! Mari kita lihat.']};
-function auUI(){const r=(a,on,l,id,v,lb)=>`<div class="ar"><button class="${on?'':'off'}" data-a="${a}">${l}</button><input type="range" id="${id}" min="0" max="100" value="${Math.round(v*100)}" aria-label="${lb}"></div>`;$('au').innerHTML=r('mus',MUS,'🎵 Musik','vol',VOL,'Volume musik')+r('snd',SND,'🔊 Efek','evol',EVOL,'Volume efek')+r('vox',VOX,'🗣️ Suara','xvol',XVOL,'Volume suara')}
+function auUI(){const r=(a,on,l,id,v,lb)=>`<div class="ar"><button class="${on?'':'off'}" data-a="${a}">${l}</button><input type="range" id="${id}" min="0" max="100" value="${Math.round(v*100)}" aria-label="${lb}"></div>`;$('au').innerHTML=r('mus',MUS,'🎵 Musik','vol',VOL,'Volume musik')+r('snd',SND,'🔊 Efek','evol',EVOL,'Volume efek')+r('vox',VOX,'🗣️ Suara','xvol',XVOL,'Volume suara')+(window.GML?`<div class="ar"><button data-a="mth">${mthCur().e} Tema musik: ${mthCur().n}</button></div>`:'')}
 
 const clsOf=p=>{try{const c=p&&p.cls&&window.GCH&&GCH.get(p.cls);if(!c)return null;const t=(GCH.T&&GCH.T[c.t])||{};return{e:c.e,n:c.n,t:t.n||'',c:t.c||'#8e8e93'}}catch(e){return null}};
 const clsTag=p=>{const c=clsOf(p);return c?`<div class="pcls">${c.e} <span>${esc(c.n)}</span><i style="background:${c.c}">${esc(c.t)}</i></div>`:''};
@@ -1096,7 +1100,7 @@ const rw=(()=>{try{return window.GCH?GCH.finish(S,al[0]):''}catch(e){return ''}}
 if(window.AWSK)AWSK.tick(cur());   /* cooldown skill berkurang tiap giliran miliknya berakhir */
 do{S.t=(S.t+1)%S.pl.length}while(cur().out);
 S.dbl=0;S.ph='roll';render()}
-document.addEventListener('click',e=>{ac();unlockSay();bgKick();const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=+t.dataset.v;if(NOTME()&&(a=='main'||a=='build'||a=='jail'||a=='skill'))return;if(a=='n'){N=v;setupUI()}else if(a=='start')newGame();else if(a=='resume')begin(resume);else if(a=='help')help();else if(a=='pl'){OP=OP==v?-1:v;plUI()}else if(a=='home')$('hm').hidden=false;else if(a=='homeno')$('hm').hidden=true;else if(a=='homeyes')goHome();else if(a=='main'){if(!isBot())main()}else if(a=='mmus')menuMusToggle();else if(a=='bot'){bots[v]=!bots[v];setupUI()}else if(a=='solo'){N=v+1;bots=bots.map((x,k)=>k>0&&k<=v);setupUI()}else if(a=='build')build();else if(a=='jail')payJail();else if(a=='cell')cellInfo(v);else if(a=='snd'){SND=!SND;sv2('aw_snd',SND);auUI();sfx('buy')}else if(a=='mus'){MUS=!MUS;sv2('aw_mus',MUS);auUI();MUS?bgPlay():bgStop()}else if(a=='vox'){VOX=!VOX;sv2('aw_vox',VOX);auUI();VOX?say('Suara pemandu aktif!',0):cancelSay()}else if(a=='skill'){window.AWSK&&AWSK.use()}else if(a=='skinfo'){window.AWSK&&AWSK.info()}});
+document.addEventListener('click',e=>{ac();unlockSay();bgKick();const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=+t.dataset.v;if(NOTME()&&(a=='main'||a=='build'||a=='jail'||a=='skill'))return;if(a=='n'){N=v;setupUI()}else if(a=='start')newGame();else if(a=='resume')begin(resume);else if(a=='help')help();else if(a=='pl'){OP=OP==v?-1:v;plUI()}else if(a=='home')$('hm').hidden=false;else if(a=='homeno')$('hm').hidden=true;else if(a=='homeyes')goHome();else if(a=='main'){if(!isBot())main()}else if(a=='mth')mthNext();else if(a=='mmus')menuMusToggle();else if(a=='bot'){bots[v]=!bots[v];setupUI()}else if(a=='solo'){N=v+1;bots=bots.map((x,k)=>k>0&&k<=v);setupUI()}else if(a=='build')build();else if(a=='jail')payJail();else if(a=='cell')cellInfo(v);else if(a=='snd'){SND=!SND;sv2('aw_snd',SND);auUI();sfx('buy')}else if(a=='mus'){MUS=!MUS;sv2('aw_mus',MUS);auUI();MUS?bgPlay():bgStop()}else if(a=='vox'){VOX=!VOX;sv2('aw_vox',VOX);auUI();VOX?say('Suara pemandu aktif!',0):cancelSay()}else if(a=='skill'){window.AWSK&&AWSK.use()}else if(a=='skinfo'){window.AWSK&&AWSK.info()}});
 document.addEventListener('change',e=>{const id=e.target.id;if(id=='evol'&&SND)sfx('coin');else if(id=='xvol'&&VOX)say('Tes suara pemandu.',0)});
 document.addEventListener('input',e=>{const id=e.target.id;if(id=='vol'){VOL=e.target.value/100;try{localStorage.setItem('aw_vol',VOL)}catch(x){}bgVol();return}if(id=='evol'){EVOL=e.target.value/100;try{localStorage.setItem('aw_evol',EVOL)}catch(x){}sfxVol();return}if(id=='xvol'){XVOL=e.target.value/100;try{localStorage.setItem('aw_xvol',XVOL)}catch(x){}return}const k=e.target.dataset&&e.target.dataset.k;if(k!==undefined)names[+k]=e.target.value});
 function showErr(t){try{console.warn(t);const d=document.createElement('div');d.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#b00;color:#fff;padding:6px;font-size:12px;z-index:99';d.textContent=t;d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),8000)}catch(x){}}
@@ -1162,18 +1166,28 @@ let LA=null,MT=null,LAC=null,LAW=0;
 const laEl=()=>LA||(LA=Object.assign(new Audio('loading.mp3'),{preload:'auto',loop:false}));
 const mtEl=()=>MT||(MT=Object.assign(new Audio('putar-dadumu.mp3'),{preload:'auto',loop:true}));
 function fade(a,to,step,done){try{const f=setInterval(()=>{const v=a.volume;if(Math.abs(v-to)<=step){clearInterval(f);a.volume=to;done&&done()}else a.volume=Math.max(0,Math.min(1,v+(to>v?step:-step)))},50)}catch(e){}}
-function mtStop(){try{if(!MT||MT.paused)return;const a=MT;fade(a,0,.1,()=>{a.pause()})}catch(e){}}
+function mtStop(){try{window.GML&&GML.stop()}catch(e){}try{if(!MT||MT.paused)return;const a=MT;fade(a,0,.1,()=>{a.pause()})}catch(e){}}
 function laStart(menu){try{if(typeof MUS!=='undefined'&&!MUS)return;
-  if(menu){if(LA&&!LA.paused)LA.pause();const a=LAC=mtEl();a.loop=true;a.volume=.8;a.currentTime=0;const r=a.play();if(r&&r.catch)r.catch(()=>{LAW=1})}
+  if(menu){if(LA&&!LA.paused)LA.pause();if(GMLon()){try{MT&&MT.pause()}catch(e){}LAC=null;GML.start(1);bgVol();return}const a=LAC=mtEl();a.loop=true;a.volume=.8;a.currentTime=0;const r=a.play();if(r&&r.catch)r.catch(()=>{LAW=1})}
   else{mtStop();const a=LAC=laEl();a.loop=false;a.volume=.8;a.currentTime=0;const r=a.play();if(r&&r.catch)r.catch(()=>{LAW=1})}}catch(e){}}
 function laRetry(){if(!LAW||!LAC||!$('ld')||$('ld').hidden)return;LAW=0;try{LAC.play().catch(()=>{LAW=1})}catch(e){}}
 ['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,laRetry,{passive:true}));
 function laStop(){LAW=0;try{const a=LAC;if(!a)return;fade(a,0,.2,()=>{a.pause();a.currentTime=0;a.volume=.8})}catch(e){}}
 function laMenu(){LAW=0;try{const a=LAC;if(!a||a.paused)return;a.loop=true;fade(a,.6,.05)}catch(e){}}
 function mtUI(){const b=$('mus');if(b)b.textContent=(typeof MUS!=='undefined'&&!MUS)?'🔇':'🔊'}
-function menuMusToggle(){MUS=!MUS;sv2('aw_mus',MUS);if(MUS)menuMus();else{try{MT&&MT.pause();LA&&LA.pause()}catch(e){}}mtUI()}
+/* ===== tema musik (daftar tema ada di gamelan.js: GML.themes()) ===== */
+function mthCur(){try{const t=GML.themes().find(x=>x.id===GML.theme());return t||{e:'🎼',n:''}}catch(e){return{e:'🎼',n:''}}}
+function mthUI(){const b=$('mth');if(b&&window.GML){const t=mthCur();b.textContent=t.e;b.title='Tema musik: '+t.n+' (ketuk untuk ganti)'}}
+function mthToast(t){try{let d=$('mtht');if(!d){d=document.createElement('div');d.id='mtht';d.style.cssText='position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:100005;padding:7px 16px;border-radius:14px;background:#3b2314ee;color:#fff;border:2px solid #f6b73c;font:600 14px Fredoka,system-ui,sans-serif;pointer-events:none;transition:opacity .3s';document.body.appendChild(d)}
+d.textContent=t;d.style.opacity=1;clearTimeout(d._t);d._t=setTimeout(()=>{d.style.opacity=0},1800)}catch(e){}}
+function mthNext(){if(!window.GML)return;const L=GML.themes(),i=L.findIndex(x=>x.id===GML.theme()),t=L[(i+1)%L.length];GML.setTheme(t.id);
+try{GML.stop();BG&&BG.pause();MT&&MT.pause();LA&&LA.pause()}catch(e){}
+mthUI();try{auUI()}catch(e){}mthToast('🎼 Tema musik: '+t.e+' '+t.n);
+if(!MUS)return;if(!$('game').hidden){if(!(S&&S.over))bgPlay()}else if(!$('setup').hidden)menuMus()}
+mthUI();
+function menuMusToggle(){MUS=!MUS;sv2('aw_mus',MUS);if(MUS)menuMus();else{try{MT&&MT.pause();LA&&LA.pause()}catch(e){}try{window.GML&&GML.stop()}catch(e){}}mtUI()}
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden){MT&&MT.pause()}else if(!$('setup').hidden&&$('ld').hidden&&MUS&&MT)menuMus()}catch(e){}});
-function menuMus(){try{if(typeof MUS!=='undefined'&&!MUS)return;if(LA&&!LA.paused)LA.pause();const a=LAC=mtEl();a.loop=true;a.volume=.6;const r=a.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+function menuMus(){try{if(typeof MUS!=='undefined'&&!MUS)return;if(LA&&!LA.paused)LA.pause();if(GMLon()){try{MT&&MT.pause()}catch(e){}LAC=null;GML.start(1);bgVol();return}try{window.GML&&GML.stop()}catch(e){}const a=LAC=mtEl();a.loop=true;a.volume=.6;const r=a.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 const NOTME=()=>!!(window.ONL&&ONL.on()&&!ONL.mine());
 function loading(min,ready,before,keep){return new Promise(res=>{
 const L=$('ld'),F=$('ldf'),P=$('ldp'),T=$('ldt'),Wk=$('ldw'),H=document.documentElement;L.hidden=false;L.classList.remove('out');H.classList.add('ldon');
