@@ -206,8 +206,9 @@ async function effect(p,A,bot){
  return false}
 
 /* ---------- dipakai dari tombol ---------- */
-async function use(){
+async function use(pi){
  const k=K(),L=k&&k.L;if(!L||L.over)return;const p=L.pl[L.t];if(!p||p.bot||!def(p)||!k.mine())return;
+ if(pi!==undefined&&pi!==null&&+pi!==L.t){k.toast('✨ Bukan giliranmu');return}
  if(L.pk){const pk=L.pk;L.pk=null;k.markIdx(null);pk.res(-1);return}
  if(!k.$('lud-dl').hidden)return;
  const A=def(p).A,c=can(p);if(!c.ok){if(c.why)k.toast('✨ '+hx(A.name)+'<small>'+hx(c.why)+'</small>');return}
@@ -251,13 +252,14 @@ async function bot(p){const d=def(p);if(!d)return false;const k=K(),L=k.L,c=can(
 /* ---------- tampilan ---------- */
 function ui(){const k=K(),box=k&&k.$('lud-sk');if(!box)return;const L=k.L;
  if(!L||L.over||!L.pl.some(def)){box.hidden=true;box.innerHTML='';return}
- const p=L.pl[L.t];let h='';
- if(p&&!p.bot&&!p.done&&def(p)&&k.mine()){
-  const A=def(p).A,st=ST(p),c=can(p),left=A.max-st.u;
-  if(L.pk)h+='<button class="lud-skb" data-l="skill">✖ Batal<small>'+hx(A.name)+'</small></button>';
-  else{const sub=left<=0?'habis':st.cd>0?'⏳ cooldown '+st.cd+' giliran':c.ok?'siap · sisa '+left+'×':(c.why||'sisa '+left+'×');
-   h+='<button class="lud-skb'+(c.ok?' rd':'')+'" data-l="skill" '+(c.ok?'':'disabled')+' title="'+hx(A.desc)+'">✨ '+hx(A.name)+'<small>'+hx(sub)+'</small></button>'}}
- h+='<button class="lud-skb ski" data-l="skinfo" title="Skill semua pemain">ℹ️</button>';
+ const mine=k.mine();
+ L.pl.forEach((p,pi)=>{const b=document.getElementById('sb'+pi),s=document.getElementById('sbs'+pi);if(!b||!def(p))return;
+  const A=def(p).A,st=ST(p),left=A.max-st.u,cur=pi===L.t&&!p.bot&&!p.done&&mine;
+  const c=cur?can(p):{ok:false};let txt;
+  if(cur&&L.pk)txt='✖ Batal';else if(left<=0)txt='habis';else if(st.cd>0)txt='⏳'+st.cd;else if(c.ok)txt='siap';else txt='×'+left;
+  b.setAttribute('class','sbt'+(c.ok||(cur&&L.pk)?' rd':'')+(cur?'':' off'));
+  if(s)s.textContent=txt});
+ let h='<button class="lud-skb ski" data-l="skinfo" title="Skill semua pemain">ℹ️</button>';
  box.innerHTML=h;box.hidden=false}
 
 function pstat(p,d){const st=ST(p),P=d.P;

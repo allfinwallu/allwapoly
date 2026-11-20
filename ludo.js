@@ -239,6 +239,19 @@ function boardSvg(pl){
    '<rect x="'+(-h+7)+'" y="'+(-h+7)+'" width="'+(ds-14)+'" height="'+(ds-14)+'" rx="'+(ds*.14).toFixed(1)+'" fill="#fff" stroke="'+BROWN+'" stroke-opacity=".5" stroke-width="2"/>'+
    '<g class="pp">'+pips(0,ds)+'</g></g>'+
    '<rect x="'+(-h-10)+'" y="'+(-h-10)+'" width="'+(ds+20)+'" height="'+(ds+20)+'" fill="transparent"/></g>';
+  /* tombol skill kelas milik pemain ini, di samping dadunya (geser menyamping, menjauh dari nama) */
+  if(window.LSK&&LSK.has(pl[pi].cls)){
+   let rx=x-CX,ry=y-CY;const rl=Math.hypot(rx,ry)||1;rx/=rl;ry/=rl;
+   let t0=-ry,t1=rx;const upN=y<CY-5;
+   if(Math.abs(t1)>=Math.abs(t0)*.7){const sg=upN?1:-1;if(t1*sg<0){t0=-t0;t1=-t1}}else if(t0<0){t0=-t0;t1=-t1}
+   const R=.62*U,off=h+R+12,bx=x+t0*off,by=y+t1*off,sf=.34*U;
+   ext.push([bx-R-8,by-R-8],[bx+R+8,by+R+sf*1.6+8]);
+   s+='<g class="sbt off" id="sb'+pi+'" data-l="skill" data-pi="'+pi+'" transform="translate('+bx.toFixed(1)+' '+by.toFixed(1)+')">'+
+    '<circle class="sbc" r="'+R.toFixed(1)+'" fill="#7a4be8" stroke="'+BROWN+'" stroke-width="4"/>'+
+    '<circle r="'+(R-6).toFixed(1)+'" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>'+
+    '<text class="se" y="2" font-size="'+(R*1.1).toFixed(0)+'" text-anchor="middle" dominant-baseline="central">'+esc(LSK.emo(pl[pi]).trim()||'✨')+'</text>'+
+    '<text class="ss" id="sbs'+pi+'" y="'+(R+sf*.95).toFixed(1)+'" style="font-size:'+sf.toFixed(1)+'px"></text>'+
+    '<circle r="'+(R+8).toFixed(1)+'" fill="transparent"/></g>'}
   /* nama pemain kecil di dekat dadu (di atas bila dadu di sisi atas papan, selain itu di bawah); token karakter di sampingnya bila dipilih */
   const fs=.42*U,nm=(pl[pi].bot?'🤖 ':'')+(window.LSK?LSK.emo(pl[pi]):'')+(pl[pi].n.length>11?pl[pi].n.slice(0,10)+'…':pl[pi].n),up=y<CY-5,ty=up?y-h-15:y+h+15+fs*.75,tw=nm.length*fs*.6;
   const pp=pl[pi],hasT=pp.tok>=0&&pp.tp!=='p';let tx=x,anc='';
@@ -478,7 +491,7 @@ function onClick(e){
  else if(a==='bot'){CFG.pl[+t.dataset.k].bot=!CFG.pl[+t.dataset.k].bot;saveCfg();setupUI()}
  else if(a==='tok')pickToken(+t.dataset.k);
  else if(a==='cls')pickClass(+t.dataset.k);
- else if(a==='skill'){if(window.LSK)LSK.use()}
+ else if(a==='skill'){if(window.LSK)LSK.use(t.dataset.pi)}
  else if(a==='skinfo'){if(window.LSK)LSK.info()}
  else if(a==='resume')resumeGame();
  else if(a==='go'){if(loadSave())dlg('<h3>Mulai baru?</h3><p>Permainan yang tersimpan akan dihapus.</p>',['Batal','Ya, Mulai Baru']).then(x=>{if(x===1){clearSave();startGame()}});else startGame()}

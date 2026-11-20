@@ -130,7 +130,14 @@ body.lud-on #fw{z-index:67!important}
 .lud-skr span{display:block;margin-top:2px}
 .lud-skr span b{display:inline}
 .lud-skr em{display:block;margin-top:2px;font-style:normal;font-size:12px;opacity:.8}
-@media(prefers-reduced-motion:reduce){.lud-skb.rd{animation:none}}
+/* tombol skill per pemain di samping dadu */
+.sbt{pointer-events:all;cursor:pointer;transition:opacity .2s}
+.sbt.off{opacity:.45}
+.sbt text{pointer-events:none}
+.sbt .ss{font-family:'Fredoka',system-ui,sans-serif;font-weight:700;fill:#fff;stroke:#3b2314;stroke-width:4;paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
+.sbt.rd .sbc{animation:ludSbp .8s ease-in-out infinite alternate}
+@keyframes ludSbp{to{stroke-width:9;stroke:#ffd43b}}
+@media(prefers-reduced-motion:reduce){.lud-skb.rd,.sbt.rd .sbc{animation:none}}
 
 /* ===== PILIH KELAS di menu setup ===== */
 .lud-row{gap:6px}
