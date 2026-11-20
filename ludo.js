@@ -68,7 +68,7 @@ function loadCfg(){
  let c=null;try{c=JSON.parse(localStorage.getItem('aw_ludo')||'null')}catch(e){}
  const n=c&&c.n>=2&&c.n<=6?c.n:4;
  const cfg={n,pl:[]};
- for(let k=0;k<6;k++){const o=c&&c.pl&&c.pl[k]||{};cfg.pl.push({name:String(o.name||'').slice(0,12),c:Number.isInteger(o.c)&&o.c>=0&&o.c<6?o.c:SEAT[6][k],bot:!!o.bot,tok:Number.isInteger(o.tok)&&o.tok>=0&&o.tok<8?o.tok:-1,tp:['p','n','b'].includes(o.tp)?o.tp:'b',cls:typeof o.cls==='string'?o.cls.slice(0,16):'auto'})}
+ for(let k=0;k<6;k++){const o=c&&c.pl&&c.pl[k]||{};cfg.pl.push({name:String(o.name||'').slice(0,12),c:Number.isInteger(o.c)&&o.c>=0&&o.c<6?o.c:SEAT[6][k],bot:!!o.bot,tok:Number.isInteger(o.tok)&&o.tok>=0&&o.tok<8?o.tok:-1,tp:['p','n','b'].includes(o.tp)?o.tp:'b',cls:typeof o.cls==='string'&&o.cls!=='auto'?o.cls.slice(0,16):''})}
  seat(cfg,false);return cfg}
 function saveCfg(){try{localStorage.setItem('aw_ludo',JSON.stringify(CFG))}catch(e){}}
 /* beri warna bawaan sesuai jumlah pemain bila warna bentrok / baru ganti jumlah */
@@ -121,30 +121,34 @@ function setupUI(){
  CFG.pl.slice(0,n).map((p,k)=>'<div class="lud-row"><button class="lud-sw" data-l="col" data-k="'+k+'" style="--c:'+COL[p.c].c+'" aria-label="Ganti warna ('+COL[p.c].n+')" title="'+COL[p.c].n+'">.</button>'+
   '<button class="lud-tk" data-l="tok" data-k="'+k+'" aria-label="Pilih token karakter" title="Token karakter">'+(p.tok>=0?'<img src="tk'+p.tok+'.webp" alt="">':'🙂')+'</button>'+
   '<input maxlength="12" data-k="'+k+'" value="'+esc(p.name)+'" placeholder="'+(p.bot?'Bot':'Pemain '+(k+1))+'">'+
-  '<button class="lud-cb" data-l="cls" data-k="'+k+'" title="Kelas &amp; skill">'+(clsEmoji(k)||'🎭')+'</button>'+
+  '<button class="lud-cb" data-l="cls" data-k="'+k+'" title="Gacha kelas &amp; skill">'+(clsEmoji(k)||'🎲')+'</button>'+
   '<button class="lud-bt'+(p.bot?' on':'')+'" data-l="bot" data-k="'+k+'" title="Jadikan bot">🤖</button></div>').join('')+
- (loadSave()?'<button class="lud-btn lud-go" data-l="resume">⏯ Lanjutkan Permainan</button><button class="lud-btn sec" data-l="go">▶ Mulai Baru</button>':'<button class="lud-btn lud-go" data-l="go">▶ Mulai Main</button>')+'<button class="lud-btn sec" data-l="help">❔ Aturan Main</button><button class="lud-btn sec" data-l="hub">← Kembali</button></div>'}
+ (clsNeed()&&CFG.pl.slice(0,n).some((p,k)=>!resolveCls(CFG.pl.slice(0,n),k))?'<button class="lud-btn sec" data-l="gall">🎲 Gacha Kelas Semua Pemain</button>':'')+(loadSave()?'<button class="lud-btn lud-go" data-l="resume">⏯ Lanjutkan Permainan</button><button class="lud-btn sec" data-l="go">▶ Mulai Baru</button>':'<button class="lud-btn lud-go" data-l="go">▶ Mulai Main</button>')+'<button class="lud-btn sec" data-l="help">❔ Aturan Main</button><button class="lud-btn sec" data-l="hub">← Kembali</button></div>'}
 
-/* ---------- kelas & skill ---------- */
+/* ---------- kelas & skill (offline: tiap pemain wajib gacha kelas, semua kelas masuk undian) ---------- */
 const curCls=()=>{try{const c=window.GCH&&GCH.cur();return c?c.id:''}catch(e){return ''}};
-/* 'auto' = kelas yang sedang dipasang di akun, hanya untuk pemain manusia pertama; '' = tanpa kelas */
-function resolveCls(cf,k){const p=cf[k];let c=p.cls;if(c==='auto'){const fh=cf.findIndex(x=>!x.bot);c=k===fh?curCls():''}
- return window.LSK&&LSK.has(c)?c:''}
+function resolveCls(cf,k){const c=cf[k].cls;return window.LSK&&LSK.has(c)?c:''}
 function clsEmoji(k){try{const c=resolveCls(CFG.pl.slice(0,CFG.n),k),g=c&&window.GCH&&GCH.get(c);return g?g.e:''}catch(e){return ''}}
-function pickClass(k){
- const d=$('lud-dl'),p=CFG.pl[k],G=window.GCH;let g=null;try{g=G&&G.ld&&G.ld()}catch(e){}
- const list=g&&window.LSK?G.CL.filter(c=>g.own[c.id]&&LSK.has(c.id)):[];
- const row=(id,ic,nm,sub)=>'<button type="button" class="lud-mode'+(p.cls===id?' on':'')+'" data-c="'+id+'"><i>'+ic+'</i><span><b>'+esc(nm)+'</b><small>'+esc(sub)+'</small></span></button>';
- const cc=curCls(),cg=cc&&G&&G.get(cc);
- d.hidden=false;
- d.innerHTML='<div class="lud-card"><h3>Kelas &amp; Skill</h3><p>'+(g?'Pilih kelas untuk '+esc(p.name.trim()||(p.bot?'Bot':'Pemain '+(k+1)))+'. Tiap kelas punya 1 skill pasif (otomatis) dan 1 skill aktif (tombol ✨).':'Masuk dengan akun Google dulu agar kelas gacha-mu bisa dipakai.')+'</p><div class="lud-modes">'+
-  row('auto','⭐','Kelas terpasang',cg?cg.n+' (hanya pemain manusia pertama)':'Belum ada kelas terpasang')+
-  row('','🚫','Tanpa kelas','Tidak ada skill')+
-  list.map(c=>row(c.id,c.e,c.n,LSK.brief(c.id))).join('')+
-  '</div><button class="lud-btn sec" data-x="no">Batal</button></div>';
- d.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.c!==undefined){p.cls=b.dataset.c;saveCfg();d.hidden=true;d.onclick=null;setupUI()}
-  else if(b.dataset.x){d.hidden=true;d.onclick=null}}}
+const clsPool=()=>{try{return window.GCH&&window.LSK&&GCH.CL?GCH.CL.filter(c=>LSK.has(c.id)):[]}catch(e){return []}};
+const clsNeed=()=>clsPool().length>0;
+const pname=k=>{const p=CFG.pl[k];return p.name.trim()||(p.bot?'Bot':'Pemain '+(k+1))};
+/* gacha satu pemain; k = indeks. Tiap pemain hanya sekali per permainan. */
+function gachaClass(k,done){
+ const d=$('lud-dl'),p=CFG.pl[k],pool=clsPool(),G=window.GCH;
+ if(!pool.length){d.hidden=false;d.innerHTML='<div class="lud-card"><h3>Kelas &amp; Skill</h3><p>Daftar kelas belum tersedia.</p><button class="lud-btn sec" data-x="no">Tutup</button></div>';d.onclick=e=>{if(e.target.closest('button')){d.hidden=true;d.onclick=null}};return}
+ const show=(c,fin)=>{d.hidden=false;
+  d.innerHTML='<div class="lud-card"><h3>🎲 Gacha Kelas</h3><p>'+esc(pname(k))+'</p><div style="font-size:64px;line-height:1.2">'+c.e+'</div><p><b>'+esc(c.n)+'</b></p>'+
+   (fin?'<p>'+esc(LSK.brief(c.id))+'</p><button class="lud-btn lud-go" data-x="ok">OK</button>':'<p>…</p>')+'</div>'};
+ if(CFG.pl[k].cls&&LSK.has(CFG.pl[k].cls)){const c=G.get(p.cls);if(c){show(c,true);d.onclick=e=>{if(e.target.closest('button')){d.hidden=true;d.onclick=null}};return}}
+ const win=pool[Math.random()*pool.length|0];let i=0;d.onclick=null;
+ const tm=setInterval(()=>{show(pool[Math.random()*pool.length|0],false);if(++i>=10){clearInterval(tm);p.cls=win.id;saveCfg();show(win,true);
+  d.onclick=e=>{if(e.target.closest('button')){d.hidden=true;d.onclick=null;setupUI();if(done)done()}}}},90)}
+function gachaAll(){const ks=[];for(let k=0;k<CFG.n;k++)if(!resolveCls(CFG.pl.slice(0,CFG.n),k))ks.push(k);
+ const pool=clsPool();if(!pool.length)return;
+ const lines=ks.map(k=>{const c=pool[Math.random()*pool.length|0];CFG.pl[k].cls=c.id;return c.e+' <b>'+esc(pname(k))+'</b> · '+esc(c.n)});
+ saveCfg();const d=$('lud-dl');d.hidden=false;
+ d.innerHTML='<div class="lud-card"><h3>🎲 Hasil Gacha</h3>'+(lines.length?'<p>'+lines.join('<br>')+'</p>':'<p>Semua pemain sudah punya kelas.</p>')+'<button class="lud-btn lud-go" data-x="ok">OK</button></div>';
+ d.onclick=e=>{if(e.target.closest('button')){d.hidden=true;d.onclick=null;setupUI()}}}
 
 /* ---------- pilih token karakter (gambar tk0..tk7.webp milik Monopoly) ---------- */
 function pickToken(k){
@@ -327,9 +331,11 @@ function botPick(p,mv){
 function startGame(){
  const cf=CFG.pl.slice(0,CFG.n);
  if(!cf.some(p=>!p.bot)){dlg('<h3>Minimal 1 manusia</h3><p>Matikan ikon 🤖 pada setidaknya satu pemain.</p>',['OK']);return}
+ if(clsNeed()&&cf.some((p,k)=>!resolveCls(cf,k))){dlg('<h3>🎲 Gacha dulu</h3><p>Setiap pemain wajib gacha kelas sebelum main. Ketuk tombol 🎲 di samping nama, atau pakai Gacha Kelas Semua Pemain.</p>',['OK']);return}
  saveCfg();TK++;setGeo(CFG.n);
  L={pl:cf.map((p,k)=>{return{a:ARM[CFG.n][k],n:p.name.trim()||(p.bot?'Bot '+(cf.slice(0,k+1).filter(x=>x.bot).length):'Pemain '+(k+1)),c:p.c,bot:p.bot,tok:p.tok,tp:p.tp,cls:resolveCls(cf,k),sk:null,pcs:[-1,-1,-1,-1],done:0,rank:0}}),
     n:CFG.n,t:0,d:0,sixes:0,ph:'roll',busy:0,moves:null,order:[],log:[],over:0,gid:'ld'+Math.random().toString(36).slice(2,8)};
+ CFG.pl.forEach(p=>{p.cls=''});saveCfg();/* tiap permainan baru wajib gacha ulang */
  mountBoard();
  say('Selamat bermain Ludo!');
  turn(false)}
@@ -490,7 +496,8 @@ function onClick(e){
  else if(a==='col'){const k=+t.dataset.k,u=new Set(CFG.pl.slice(0,CFG.n).map((p,j)=>j===k?-1:p.c));let c=CFG.pl[k].c;do{c=(c+1)%6}while(u.has(c));CFG.pl[k].c=c;saveCfg();setupUI()}
  else if(a==='bot'){CFG.pl[+t.dataset.k].bot=!CFG.pl[+t.dataset.k].bot;saveCfg();setupUI()}
  else if(a==='tok')pickToken(+t.dataset.k);
- else if(a==='cls')pickClass(+t.dataset.k);
+ else if(a==='cls')gachaClass(+t.dataset.k);
+ else if(a==='gall')gachaAll();
  else if(a==='skill'){if(window.LSK)LSK.use(t.dataset.pi)}
  else if(a==='skinfo'){if(window.LSK)LSK.info()}
  else if(a==='resume')resumeGame();
