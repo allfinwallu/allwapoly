@@ -1,5 +1,5 @@
-/* Allwapoly - Kartu Nusantara (v1): game kartu bergilir ala Uno, offline 1 pemain + 1-7 bot (maks. 8).
-   Dibuka dari kartu "Kartu Nusantara" di menu utama (data-uno="open").
+/* Allwapoly - WAUNO (v2): game kartu bergilir ala Uno, offline 1 pemain + 1-7 bot (maks. 8).
+   Dibuka dari kartu "WAUNO" di menu utama (data-uno="open").
    Hadiah koin: GCH.rewardRank({id,rank}) seperti Ludo/Ular Tangga offline. Ubah UNO_COIN=false untuk mematikan. */
 (()=>{
 const UNO_COIN=true;
@@ -46,7 +46,7 @@ ROOT.innerHTML=`<div class="unh"><button class="sec" data-uno="menu">🏠 Menu</
 <div id="unop2"><div class="unob" style="text-align:center"><p>Pilih motif:</p><div class="pk"><div class="unc r" data-pc="r">Parang</div><div class="unc y" data-pc="y">Songket</div><div class="unc g" data-pc="g">Tenun</div><div class="unc b" data-pc="b">Kawung</div></div></div></div>
 <div id="unoe"><div class="unob" style="text-align:center;max-width:320px"><div id="unoet"></div>${ONX()?'<button data-uno="menu">🌐 Keluar Ruang</button>':'<button data-uno="go">🔁 Main Lagi</button> <button class="sec" data-uno="menu">🏠 Menu</button>'}</div></div>`}
 const msg=t=>{LM=t;const e=$('unog');if(e)e.textContent=t};
-function el(c,cls=''){const d=document.createElement('div');d.className='unc '+c.c+' '+cls;d.innerHTML='<span>'+(SYM[c.v]||c.v)+'</span><small>'+(c.c==='w'?'Nusantara':COL[c.c])+'</small>';return d}
+function el(c,cls=''){const d=document.createElement('div');d.className='unc '+c.c+' '+cls;d.innerHTML='<span>'+(SYM[c.v]||c.v)+'</span><small>'+(c.c==='w'?'WAUNO':COL[c.c])+'</small>';return d}
 function render(){if(!ROOT||!P||!$('unoo'))return;
 $('unoo').innerHTML=P.map((p,i)=>i!==ME?`<div class="unop${i===cur?' t':''}"><span class="unav">${av(p,i)}</span><span class="unnm">${E(p.n)}</span><b>${p.h.length}</b></div>`:'').join('');
 /* papan: tumpukan kartu yang sudah dimainkan (5 terakhir, sedikit miring), kartu teratas lurus */
@@ -70,8 +70,10 @@ if(c.v==='r'){dir*=-1;if(P.length===2)s=2;t+=' · putar arah!'}
 if(c.v==='d'){const v=nxt(i);P[v].h.push(...drawN(2));s=2;t+=' · '+P[v].n+' ambil 2'}
 if(c.v==='f'){const v=nxt(i);P[v].h.push(...drawN(4));s=2;t+=' · '+P[v].n+' ambil 4'}
 if(!p.h.length){msg(p.n+' menang!');render();W=i;return fin(i)}
-if(p.h.length===1)t+=' · UNO!';msg(p.n+t);advance(s)}
-function advance(s){cur=nxt(cur,s);render();sync();if(P[cur].bot&&!over){busy=true;TO=setTimeout(bot,1000)}else{busy=false;render()}}
+if(p.h.length===1)t+=' · WAUNO!';msg(p.n+t);advance(s)}
+/* Penyebab bug online: giliran sudah pindah (cur!==ME) sebelum sync() dipanggil, sehingga snapshot setelah
+   memainkan/melewati kartu tidak pernah terkirim dan pemain berikutnya melihat papan lama. Maka dipaksa kirim (force). */
+function advance(s){cur=nxt(cur,s);render();sync(false,true);if(P[cur].bot&&!over){busy=true;TO=setTimeout(bot,1000)}else{busy=false;render()}}
 function bot(){if(!P||over)return;const p=P[cur];let pl=p.h.filter(ok);
 if(!pl.length){const [c]=drawN(1);if(c){p.h.push(c);if(ok(c))pl=[c]}if(!pl.length){msg(p.n+' ambil kartu & lewat');busy=false;return advance(1)}}
 const nw=pl.filter(c=>c.c!=='w'),L=nw.length?nw:pl,c=L[Math.random()*L.length|0];let ch;
@@ -84,14 +86,14 @@ if(UNO_COIN&&!ONX()){try{rw=window.GCH&&GCH.rankHtml?GCH.rankHtml({id:GID,rank})
 $('unoet').innerHTML=`<h2>${win?'🎉 Kamu menang!':'🏁 '+E(P[w].n)+' menang'}</h2><p>Peringkatmu: ${rank} dari ${P.length}</p>${rw}`;$('unoe').style.display='flex'}
 /* ===== ONLINE (online-game.js memanggil UNO.og). Pemain yang sedang giliran menjalankan aturan lalu mengirim snapshot. ===== */
 const snap=()=>({g:'uno',gid:GID,t:cur,dir,col,dr:drawnId==null?-1:drawnId,over:over?1:0,win:W,msg:LM,deck,disc,pl:P.map(p=>({n:p.n,h:p.h,ph:p.ph||'',av:p.av==null?-1:p.av}))});
-function sync(now){const o=ONX();if(!o||!P||(cur!==ME&&!over))return;o.push(JSON.parse(JSON.stringify(snap())),now)}
+function sync(now,force){const o=ONX();if(!o||!P||(cur!==ME&&!over&&!force))return;o.push(JSON.parse(JSON.stringify(snap())),now)}
 function load(st){P=st.pl.map(p=>({n:p.n,h:p.h,bot:false,ph:p.ph||'',av:(p.av==null||p.av<0)?null:p.av}));deck=st.deck;disc=st.disc;cur=st.t;dir=st.dir;col=st.col;drawnId=st.dr<0?null:st.dr;over=!!st.over;W=st.win;GID=st.gid;busy=false;LM=st.msg||''}
 function ogInit(pls){const p=pls.slice(0,8).map((c,k)=>({n:String(c.name||'Pemain '+(k+1)).slice(0,12),h:[],ph:safeUrl(c.ph),av:Number.isInteger(c.av)?c.av:k}));
 const d=mkDeck(),dc=[];p.forEach(x=>{for(let i=0;i<7;i++)x.h.push(d.pop())});let f;do{f=d.pop();if(!/\d/.test(f.v))d.unshift(f)}while(!/\d/.test(f.v));dc.push(f);
-return{g:'uno',gid:'un'+Math.random().toString(36).slice(2,8),t:0,dir:1,col:f.c,dr:-1,over:0,win:-1,msg:'Selamat bermain Kartu Nusantara online!',deck:d,disc:dc,pl:p}}
+return{g:'uno',gid:'un'+Math.random().toString(36).slice(2,8),t:0,dir:1,col:f.c,dr:-1,over:0,win:-1,msg:'Selamat bermain WAUNO online!',deck:d,disc:dc,pl:p}}
 function ogShow(st,seat){if(!ROOT){const s=$('setup');if(s)s.hidden=true;call('mtStop');ROOT=document.createElement('div');ROOT.id='uno';ROOT.style.setProperty('--uz',UZ);document.body.appendChild(ROOT)}
 ROOT.classList.add('onl');ME=seat;ENDED=0;load(st);ui();msg(LM||'Selamat bermain!');render();if(over)showEnd(W)}
-function ogApply(st){if(!ROOT||!P)return ogShow(st,ONX()?ONX().seat:ME);load(st);msg(LM);render();if(over)showEnd(W)}
+function ogApply(st){if(!ROOT||!P)return ogShow(st,ONX()?ONX().seat:ME);const pk=$('unop2');if(pk)pk.style.display='none';load(st);msg(LM);render();if(over)showEnd(W)}
 function ogSkip(st){const s=JSON.parse(JSON.stringify(st)),n=s.pl.length;s.t=((s.t+s.dir)%n+n)%n;s.dr=-1;s.msg='⏭️ Giliran '+s.pl[st.t].n+' dilewati (tidak aktif)';return s}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-uno]');if(!t)return;const a=t.dataset.uno;call('ac');
 if(a==='open')open();else if(!ROOT)return;
