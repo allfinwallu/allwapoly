@@ -19,7 +19,7 @@ const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)|
 const GM={
   ludo:{n:'Ludo',e:'🎲',max:6,mod:()=>window.LUDO&&window.LUDO.og},
   ut:{n:'Ular Tangga Nusantara',e:'🐍',max:8,mod:()=>window.UT&&window.UT.og},
-  uno:{n:'Kartu Nusantara',e:'🦅',max:8,mod:()=>window.UNO&&window.UNO.og}};
+  uno:{n:'WAUNO',e:'🦅',max:8,mod:()=>window.UNO&&window.UNO.og}};
 const IDLE_MS=30000;                     /* tombol "Lewati Giliran" muncul bila tak ada gerakan selama ini */
 const O=()=>window.ONL;
 const rc=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c};

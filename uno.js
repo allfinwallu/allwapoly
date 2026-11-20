@@ -21,7 +21,7 @@ const nxt=(i,s=1)=>((i+dir*s)%P.length+P.length)%P.length;
 function open(){if(ROOT)return;const s=$('setup');if(s)s.hidden=true;call('mtStop');ROOT=document.createElement('div');ROOT.id='uno';document.body.appendChild(ROOT);menu()}
 function exit(){clearTimeout(TO);if(ROOT){ROOT.remove();ROOT=null}P=null;const s=$('setup');if(s)s.hidden=false}
 function menu(){clearTimeout(TO);P=null;let nm='Pemain';try{nm=(ROOT.querySelector('#unon')||{}).value||'Pemain'}catch(e){}
-ROOT.innerHTML=`<div class="unos"><h2>🦅 KARTU NUSANTARA</h2><div class="unob"><p style="margin:0 0 6px">Nama pemain</p><input id="unon" maxlength="12" value="${E(nm)}">
+ROOT.innerHTML=`<div class="unos"><h2>🦅 WAUNO</h2><div class="unob"><p style="margin:0 0 6px">Nama pemain</p><input id="unon" maxlength="12" value="${E(nm)}">
 <p>Jumlah bot (maks. 7, total 8 pemain)</p><div class="unn">${[1,2,3,4,5,6,7].map(i=>`<button class="${i===bots?'on':'sec'}" data-uno="n" data-v="${i}">${i}</button>`).join('')}</div>
 <button data-uno="go" style="width:100%">🤖 Main Lawan Bot</button></div>
 <div class="unob" style="text-align:center"><b>🌐 Online</b><p style="margin:4px 0 8px">Main bareng teman di perangkat berbeda (2-8 pemain). Buat atau gabung ruang.</p><button data-uno="online" style="width:100%">🌐 Main Online</button></div>
@@ -32,7 +32,7 @@ P=[{n:nm,h:[],bot:false}];for(let i=0;i<bots;i++)P.push({n:NM[i],h:[],bot:true})
 ME=0;ENDED=0;W=-1;deck=mkDeck();disc=[];P.forEach(p=>p.h=drawN(7));let f;do{f=deck.pop();if(!/\d/.test(f.v))deck.unshift(f)}while(!/\d/.test(f.v));
 disc.push(f);col=f.c;cur=0;dir=1;drawnId=null;over=false;busy=false;GID='kn'+Date.now().toString(36);ui();msg('Giliran kamu!');render()}
 function ui(){
-ROOT.innerHTML=`<div class="unh"><button class="sec" data-uno="menu">🏠 Menu</button><h2>🦅 Kartu Nusantara</h2><span style="width:70px"></span></div><div id="unoo"></div><div id="unom"><div id="unog"></div><div id="unop"><div id="unod" class="unc k big" data-uno="draw"><span>AMBIL</span></div><div id="unot"></div><div id="unoc"></div></div><div id="unoa"></div></div><div id="unoh"></div>
+ROOT.innerHTML=`<div class="unh"><button class="sec" data-uno="menu">🏠 Menu</button><h2>🦅 WAUNO</h2><span style="width:70px"></span></div><div id="unoo"></div><div id="unom"><div id="unog"></div><div id="unop"><div id="unod" class="unc k big" data-uno="draw"><span>AMBIL</span></div><div id="unot"></div><div id="unoc"></div></div><div id="unoa"></div></div><div id="unoh"></div>
 <div id="unop2"><div class="unob" style="text-align:center"><p>Pilih motif:</p><div class="pk"><div class="unc r" data-pc="r">Parang</div><div class="unc y" data-pc="y">Songket</div><div class="unc g" data-pc="g">Tenun</div><div class="unc b" data-pc="b">Kawung</div></div></div></div>
 <div id="unoe"><div class="unob" style="text-align:center;max-width:320px"><div id="unoet"></div>${ONX()?'<button data-uno="menu">🌐 Keluar Ruang</button>':'<button data-uno="go">🔁 Main Lagi</button> <button class="sec" data-uno="menu">🏠 Menu</button>'}</div></div>`}
 const msg=t=>{LM=t;const e=$('unog');if(e)e.textContent=t};
