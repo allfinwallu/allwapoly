@@ -24,9 +24,11 @@ if(ON)return;ON=1;MST=AC.currentTime+.15;MI=0;clearInterval(MT);MT=setInterval(t
 function stop(){WANT=0;halt()}
 function toggle(){MUTE=!MUTE;try{localStorage.setItem('aw_gml',MUTE?'1':'0')}catch(e){}
 if(MUTE)halt();else if(WANT)start();return MUTE}
-document.addEventListener('pointerdown',()=>{if(!WANT||MUTE)return;if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}if(!ON)start()},{passive:true});
+/* browser (terutama HP) hanya mengizinkan suara setelah ketukan selesai (touchend/click), bukan saat pointerdown: coba lagi di semua event itu */
+const kick=()=>{if(!WANT||MUTE)return;if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}}if(!ON)start()};
+['pointerdown','pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,kick,{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(!AC)return;try{if(document.hidden)AC.suspend();else if(WANT&&!MUTE)AC.resume()}catch(e){}});
-function vol(v){VOLV=Math.max(0,Math.min(1,v));if(MG&&AC){try{MG.gain.setTargetAtTime(VOLV,AC.currentTime,.08)}catch(e){}}}
+function vol(v,tc){VOLV=Math.max(0,Math.min(1,v));if(MG&&AC){try{MG.gain.setTargetAtTime(VOLV,AC.currentTime,tc||.08)}catch(e){}}}
 function setTheme(id){if(!THEMES.some(x=>x.id===id))return TH;TH=id;try{localStorage.setItem('aw_mth',id)}catch(e){}return TH}
 window.GML={start,stop,toggle,vol,muted:()=>MUTE,label:()=>MUTE?'🔇':'🔊',themes:()=>THEMES.slice(),theme:()=>TH,setTheme};
 })();

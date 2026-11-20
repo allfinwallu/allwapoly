@@ -1168,12 +1168,16 @@ const mtEl=()=>MT||(MT=Object.assign(new Audio('putar-dadumu.mp3'),{preload:'aut
 function fade(a,to,step,done){try{const f=setInterval(()=>{const v=a.volume;if(Math.abs(v-to)<=step){clearInterval(f);a.volume=to;done&&done()}else a.volume=Math.max(0,Math.min(1,v+(to>v?step:-step)))},50)}catch(e){}}
 function mtStop(){try{window.GML&&GML.stop()}catch(e){}try{if(!MT||MT.paused)return;const a=MT;fade(a,0,.1,()=>{a.pause()})}catch(e){}}
 function laStart(menu){try{if(typeof MUS!=='undefined'&&!MUS)return;
-  if(menu){if(LA&&!LA.paused)LA.pause();if(GMLon()){try{MT&&MT.pause()}catch(e){}LAC=null;GML.start(1);bgVol();return}const a=LAC=mtEl();a.loop=true;a.volume=.8;a.currentTime=0;const r=a.play();if(r&&r.catch)r.catch(()=>{LAW=1})}
+  if(menu){if(LA&&!LA.paused)LA.pause();const a=LAC=mtEl();a.loop=true;a.volume=.8;a.currentTime=0;const r=a.play();if(r&&r.catch)r.catch(()=>{LAW=1})}
   else{mtStop();const a=LAC=laEl();a.loop=false;a.volume=.8;a.currentTime=0;const r=a.play();if(r&&r.catch)r.catch(()=>{LAW=1})}}catch(e){}}
 function laRetry(){if(!LAW||!LAC||!$('ld')||$('ld').hidden)return;LAW=0;try{LAC.play().catch(()=>{LAW=1})}catch(e){}}
 ['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,laRetry,{passive:true}));
 function laStop(){LAW=0;try{const a=LAC;if(!a)return;fade(a,0,.2,()=>{a.pause();a.currentTime=0;a.volume=.8})}catch(e){}}
-function laMenu(){LAW=0;try{const a=LAC;if(!a||a.paused)return;a.loop=true;fade(a,.6,.05)}catch(e){}}
+function laMenu(){LAW=0;try{
+  /* tema Gamelan: lagu loading (putar-dadumu) mengecil pelan sampai berhenti, gamelan masuk pelan (crossfade ±2 detik) */
+  if(GMLon()&&MUS){const a=LAC;LAC=null;if(a&&!a.paused)fade(a,0,.025,()=>{a.pause()});
+   GML.vol(0,.01);GML.start(1);setTimeout(()=>{try{GML.vol(VOL*MS*(DUCK?.3:1)*1.6,.7)}catch(e){}},60);return}
+  const a=LAC;if(!a||a.paused)return;a.loop=true;fade(a,.6,.05)}catch(e){}}
 function mtUI(){const b=$('mus');if(b)b.textContent=(typeof MUS!=='undefined'&&!MUS)?'🔇':'🔊'}
 /* ===== tema musik (daftar tema ada di gamelan.js: GML.themes()) ===== */
 function mthCur(){try{const t=GML.themes().find(x=>x.id===GML.theme());return t||{e:'🎼',n:''}}catch(e){return{e:'🎼',n:''}}}
