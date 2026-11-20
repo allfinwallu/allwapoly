@@ -164,3 +164,12 @@ body.lud-on #fw{z-index:67!important}
  82%{opacity:1;transform:translate(-50%,-50%) scale(1)}
  100%{opacity:0;transform:translate(-50%,-64%) scale(.94)}}
 @media(prefers-reduced-motion:reduce){.lud-pop.on{animation:none;opacity:1;transform:translate(-50%,-50%)}}
+
+/* ===== tombol musik & perbaikan tata letak menu skill (tidak lagi tertutup chat online) ===== */
+.lud-menu.lud-mu{left:60px;font-size:20px}
+/* tombol ℹ️ skill pindah ke kiri-bawah: tombol chat (#ogcf) ada di kanan-bawah dan panel chat (#ogcp) mulai 68px dari bawah */
+.lud-sk{right:auto;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 80px)}
+/* panel chat dibuat lebih pendek di Ludo supaya papan, dadu & tombol skill pemain tidak ikut tertutup */
+body.lud-on #ogcp{height:min(34vh,240px)}
+/* bubble chat di bawah tombol menu/musik, tidak menutupi mereka */
+body.lud-on #ogbub{left:112px}

@@ -4,6 +4,9 @@
    Pasang: <link rel="stylesheet" href="ludo.css"> dan <script src="ludo.js"></script> + <script src="ludo-skill.js"></script> (skill kelas) di index.html. */
 (function(){
 'use strict';
+/* musik gamelan bersama (gamelan.js); dimuat otomatis bila belum ada di index.html */
+const GMLL=cb=>{if(window.GML)return cb(window.GML);let s=document.querySelector('script[data-gml]');if(!s){s=document.createElement('script');s.src='gamelan.js';s.dataset.gml='1';document.head.appendChild(s)}s.addEventListener('load',()=>{if(window.GML)cb(window.GML)})};
+const musOn=()=>{if(root&&!root.hidden)GMLL(g=>g.start())},musOff=()=>{if(window.GML)GML.stop()};
 
 /* ---------- konstanta papan ---------- */
 const COL=[
@@ -84,6 +87,7 @@ function build(){
  root.innerHTML=
  '<div class="lud-bw"><svg id="lud-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg></div>'+
  '<button class="lud-menu" data-l="menu" aria-label="Menu">🏠</button>'+
+ '<button class="lud-menu lud-mu" data-l="mu" aria-label="Musik">'+(window.GML?GML.label():'🔊')+'</button>'+
  '<div class="lud-sk" id="lud-sk" hidden></div>'+
  '<div class="lud-st" id="lud-st" hidden></div>';
  document.body.appendChild(root);
@@ -101,11 +105,11 @@ function dlg(html,btns){
 /* ---------- menu setup ---------- */
 function openSetup(){
  build();CFG=CFG||loadCfg();TK++;L=null;try{typeof celebrateStop==='function'&&celebrateStop()}catch(e){}
- root.hidden=false;$('lud-st').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('lud-on');setupUI()}
+ root.hidden=false;$('lud-st').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('lud-on');setupUI();musOn()}
 /* ---------- layar awal Ludo: pilih Offline atau Online ---------- */
 function openHub(){
  build();CFG=CFG||loadCfg();TK++;L=null;try{typeof celebrateStop==='function'&&celebrateStop()}catch(e){}
- root.hidden=false;$('lud-st').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('lud-on');hubUI()}
+ root.hidden=false;$('lud-st').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('lud-on');hubUI();musOn()}
 function hubUI(){
  const sv=!!loadSave();
  $('lud-st').innerHTML='<div class="lud-card"><img class="lud-logo" src="logo-ludo.webp" alt="Ludo"><p>Keluarkan 4 bidakmu dari markas dengan angka 6, lalu antar semuanya ke Home!</p>'+
@@ -468,7 +472,7 @@ async function endGame(rm){
  if(a===0)openSetup();else closeLudo()}
 
 function closeLudo(){
- TK++;L=null;if(window.LSK)LSK.ui();try{typeof celebrateStop==='function'&&celebrateStop()}catch(e){}
+ musOff();TK++;L=null;if(window.LSK)LSK.ui();try{typeof celebrateStop==='function'&&celebrateStop()}catch(e){}
  if(root)root.hidden=true;document.body.style.overflow='';document.body.classList.remove('lud-on');{const d=$('lud-dl');if(d){d.hidden=true;d.onclick=null}}
  try{window.gmUI&&window.gmUI()}catch(e){}}
 
@@ -498,6 +502,7 @@ function onClick(e){
  else if(a==='tok')pickToken(+t.dataset.k);
  else if(a==='cls')gachaClass(+t.dataset.k);
  else if(a==='gall')gachaAll();
+ else if(a==='mu'){GMLL(g=>{g.toggle();t.textContent=g.label();if(!g.muted())g.start()})}
  else if(a==='skill'){if(window.LSK)LSK.use(t.dataset.pi)}
  else if(a==='skinfo'){if(window.LSK)LSK.info()}
  else if(a==='resume')resumeGame();
@@ -542,7 +547,7 @@ function ogShow(st,seat){OGQ.length=0;OGB=0;
  build();TK++;CFG=CFG||loadCfg();setGeo(st.n);
  L={n:st.n,pl:st.pl.map(p=>({a:p.a,n:p.n,c:p.c,bot:false,tok:p.tok,tp:p.tp,cls:window.LSK&&LSK.has(p.cls)?p.cls:'',sk:window.LSK?LSK.san(p.sk):null,pcs:p.pcs.slice(),done:p.done?1:0,rank:p.rank|0})),t:st.t,d:st.d|0,sixes:st.sixes|0,ph:st.ph,busy:0,moves:null,order:[],log:(st.log||[]).slice(),over:0,gid:st.gid||''};
  L.order=(st.order||[]).map(i=>L.pl[i]).filter(Boolean);L.lastLog=L.log[L.log.length-1]||'';L.fx=st.fx||null;L.fxSeen=st.fx&&st.fx.id||'';
- root.hidden=false;$('lud-st').hidden=true;document.body.style.overflow='hidden';document.body.classList.add('lud-on');
+ root.hidden=false;$('lud-st').hidden=true;document.body.style.overflow='hidden';document.body.classList.add('lud-on');musOn();
  mountBoard();
  if(st.over){L.over=1;L.ph='over';ui();endGame(true);return}
  /* masuk lagi di tengah giliranku: pulihkan fase dari lemparan terakhir */
