@@ -5,8 +5,9 @@
 (function(){
 'use strict';
 /* musik gamelan bersama (gamelan.js); dimuat otomatis bila belum ada di index.html */
-const GMLL=cb=>{if(window.GML)return cb(window.GML);let s=document.querySelector('script[data-gml]');if(!s){s=document.createElement('script');s.src='gamelan.js';s.dataset.gml='1';document.head.appendChild(s)}s.addEventListener('load',()=>{if(window.GML)cb(window.GML)})};
-const musOn=()=>{if(root&&!root.hidden)GMLL(g=>g.start())},musOff=()=>{if(window.GML)GML.stop()};
+const GMLL=cb=>{if(window.GML)return cb(window.GML);let s=document.querySelector('script[data-gml]');if(!s){s=document.createElement('script');s.src='gamelan.js';s.dataset.gml='1';s.onerror=()=>console.warn('gamelan.js gagal dimuat: pastikan file ada di folder yang sama dengan ludo.js');document.head.appendChild(s)}s.addEventListener('load',()=>{if(window.GML)cb(window.GML)})};
+/* musik menu utama (mtStop milik index.html) dimatikan agar tidak menimpa gamelan, sama seperti WAUNO */
+const musOn=()=>{try{typeof mtStop==='function'&&mtStop()}catch(e){}if(root&&!root.hidden)GMLL(g=>g.start())},musOff=()=>{if(window.GML)GML.stop()};
 
 /* ---------- konstanta papan ---------- */
 const COL=[
