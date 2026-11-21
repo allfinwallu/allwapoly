@@ -59,3 +59,52 @@ Layar gacha, kartu hasil tarikan (panel skill di bawah kartu), dan Koleksi menam
 - `sw.js`: `skills.js` ditambahkan ke daftar cache dan versi cache dinaikkan ke `allwapoly-v29`, supaya perangkat yang sudah memasang game memuat versi baru. Bila `sw.js`-mu sudah berbeda dari versi di zip lama, cukup tambahkan `'skills.js'` ke `CORE` dan naikkan nomor cache.
 - Lawan bot offline tidak punya kelas, jadi tidak memakai skill; hanya pemain manusia yang punya skill.
 - ID kelas di room dikirim klien. Untuk game santai ini cukup, tetapi pemain curang secara teknis bisa mengirim ID kelas yang tidak dimilikinya.
+
+
+---
+
+# Update v8: Divine Godly, Suara Rakyat, dan kelas strata baru
+
+File yang berubah: `gacha.js`, `skills.js`, `gacha-art.js`, `gacha-fx.css`, `online.js`, `index.html` (teks tutorial), `sw.js` (cache `allwapoly-v61`).
+Tidak perlu mengubah SQL Supabase. Salin semua ke folder game (timpa), lalu deploy ulang.
+
+## Tier baru: Divine Godly (di atas Supreme)
+
+| Kelas | Rarity | Peluang | Uang awal | Pasif (gabungan) | Aktif (gabungan) · cooldown · maks pakai |
+|---|---|---|---|---|---|
+| **Elite Global** 🌐 | Divine Godly | **0,03%** (± 1 dari 3.300 tarikan, tanpa pity) | Rp50 jt | **Tatanan Dunia Baru**: Imunitas Negara (kebal pajak, cd 3) + Tameng Rakyat (properti kebal Nasionalisasi) + Hemat Rakyat (sewa -10%) + Iba Hati (uang < Rp1,2 jt → sewa -50%) + Uang Saku (+Rp100 rb tiap Mulai) | **Kuasa Global**: Tabungan Darurat (+Rp500 rb) + Mengemis Massal (Rp80 rb dari tiap lawan) + Proyek Desa (upgrade berikutnya -50%) + Nasionalisasi (bila berdiri di properti lawan, setengah harga; boleh dilewati) · 8 · 3× |
+
+Duplikat Divine dikembalikan 🪙2.500. Tampilan: peti & kartu berbingkai pelangi berputar, konfeti warna-warni.
+
+## Kelas baru
+
+| Kelas | Rarity | Peluang | Pasif | Aktif · cooldown · maks pakai |
+|---|---|---|---|---|
+| Gubernur 🗺️ | Legend | 0,8% | Otonomi Daerah: +Rp150 rb tiap Mulai & biaya upgrade -15% | Pajak Daerah: Rp120 rb dari tiap lawan · 7 · 3× |
+| Menteri 🗂️ | Legend | 0,6% | Kebijakan Fiskal: pajak petak & denda kartu -40% | Realokasi Anggaran: +Rp300 rb & beli berikutnya diskon 50% · 7 · 3× |
+| Jenderal 🎖️ | Legend | 0,5% | Komando Lapangan: sewa diterima +15% & kebal penjara (cd 4) | Operasi Gabungan: rebut Rp400 rb dari terkaya & sewa berikutnya gratis · 8 · 3× |
+| Konglomerat 💎 | Legend | 0,4% | Kerajaan Bisnis: sewa diterima +15% & cashback 10% tiap beli | Suntik Modal: +Rp1 jt & upgrade berikutnya diskon 40% · 9 · 2× |
+| **Suara Rakyat** 🗳️ | Supreme | 0,15% | **Kedaulatan Rakyat**: menetralkan Imunitas Negara Presiden (selama Suara Rakyat masih main) · properti kebal Nasionalisasi · sewa -10% · Hak Angket: sekali tiap 3 giliran sewa dipotong 50% | **Reformasi**: melengserkan Presiden (pasif dicabut 3 giliran, skill aktif dikunci cooldown penuh, Rp300 rb disita) + donasi Rp50 rb dari tiap lawan + sewa berikutnya gratis · **10 · 2×** |
+| Wakil Presiden 🎩 | Supreme | 0,1% | Pendamping Negara: pajak & denda -60%, +Rp200 rb tiap Mulai, sewa -10% | Kunjungan Kenegaraan: melaju ke Mulai + Rp500 rb · 9 · 2× |
+| Ketua MK ⚖️ | Supreme | 0,1% | Putusan Final: kebal penjara (cd 3), properti kebal Nasionalisasi, pajak & denda -50% | Putusan Sela: 2 sewa berikutnya gratis & bebas penjara · 10 · 2× |
+
+Strata (bawah → atas): Warga/Pengemis/KKN → Preman/Aktivis/Buzzer → Pedagang/Buruh → **Legend** (DPR, Kepala BGN, Pemilik Dapur MBG, Gubernur, Menteri, Jenderal, Konglomerat) → **Supreme** (Presiden, Suara Rakyat, Wakil Presiden, Ketua MK) → **Divine Godly** (Elite Global).
+
+Peluang total tetap 100% (Common 58,57 · Uncommon 26 · Rare 10 · Legend 4,9 · Supreme 0,5 · Divine 0,03). Pity Rare/Legend tidak berubah; Supreme & Divine tetap tanpa pity.
+
+## Cara kerja Suara Rakyat melawan Presiden
+
+1. **Pasif** — selama Suara Rakyat masih di permainan dan belum bangkrut, Imunitas Negara (kebal pajak) milik Presiden / Elite Global tidak berlaku, jadi mereka tetap bayar pajak.
+2. **Pasif** — properti milik Suara Rakyat (juga Elite Global dan Ketua MK) tidak bisa dinasionalisasi. Tombol Nasionalisasi akan menampilkan alasan "Dilindungi ...".
+3. **Aktif (Reformasi)** — pemain bergaya Presiden (punya pasif kebal pajak atau aktif Nasionalisasi) disegel 3 giliran miliknya: seluruh pasifnya mati, skill aktifnya langsung cooldown penuh, dan Rp300 rb disita. Bila tidak ada Presiden, Reformasi tetap bisa dipakai untuk bagian donasi + sewa gratis.
+4. Cooldown disamakan dengan Presiden: pasif 3 giliran, aktif 10 giliran, maks 2× per game.
+
+## Skill gabungan (fitur engine baru)
+
+Skill di `gacha.js` boleh memakai `parts:[{name,type,value,cooldown?,opt?},...]`:
+
+- **Pasif**: tiap bagian bekerja sendiri dan punya cooldown sendiri (`cooldown` di bagian itu).
+- **Aktif**: semua bagian yang bisa jalan dieksekusi sekaligus dan dihitung satu kali pakai. Bagian bertanda `opt:true` boleh dilewati (mis. Nasionalisasi di Elite Global hanya jalan kalau berdiri di properti lawan; pemain ditanya mau ikut atau tidak). Skill bisa dipakai bila ada minimal satu bagian wajib yang bisa jalan.
+- `description` pada skill tetap teks bebas untuk tampilan; angka efek diambil dari `parts`.
+
+Tipe baru: pasif `antiImmune`, `natShield`, `rentVeto`, `jailImmune`; aktif `counterPres`. Tipe lama tetap bekerja persis seperti sebelumnya.

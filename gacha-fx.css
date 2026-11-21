@@ -8,6 +8,7 @@
 .gstage.s-rare{--tc:#2a7de1;--cb:#4a9cf2;--cs:#1f56a8;--cg:#d6ebff}
 .gstage.s-legend{--tc:#f4a300;--cb:#ffc83a;--cs:#e8841a;--cg:#fff6c8}
 .gstage.s-supreme{--tc:#d4163c;--cb:#e0243f;--cs:#ffd34d;--cg:#fff3b0}
+.gstage.s-divine{--tc:#b06bff;--cb:#3b1d8f;--cs:#ffd34d;--cg:#6ee7ff}
 .gchest{position:relative;z-index:2;width:190px;transform-origin:50% 100%;filter:drop-shadow(0 0 0 transparent);transition:filter .3s}
 .gchest .cb{fill:var(--cb);transition:fill .25s}
 .gchest .cs{fill:var(--cs);transition:fill .25s}
@@ -163,3 +164,30 @@
 @media (prefers-reduced-motion:reduce){
   .gc.t-supreme .gin::before,.gc.t-supreme.flip .gfront,.gc.t-supreme .gback .gq::after,.gtitle-supreme{animation:none!important}
 }
+
+
+/* ===== DIVINE GODLY (Elite Global): bingkai pelangi berputar, tanpa pity ===== */
+.gstage.s-divine .gglow{background:radial-gradient(circle,#fff 0,#b06bff 30%,transparent 66%);animation:ghue 2.4s linear infinite,gpulse .6s ease-in-out infinite alternate}
+.gstage.s-divine .grays{background:repeating-conic-gradient(from 0deg,#ffd9f0 0 9deg,#d9fff0 9deg 14deg,#d9ecff 14deg 20deg,transparent 20deg 24deg)}
+@keyframes ghue{to{filter:hue-rotate(360deg)}}
+.gc.t-divine{--tc:#b06bff;--fr:linear-gradient(135deg,#ff5ea8,#ffd34d 20%,#5dffb0 40%,#4ab3ff 60%,#b06bff 80%,#ff5ea8);--pn:radial-gradient(circle at 50% 40%,#ffffff,#e6dcff 55%,#9d7bff);--pl:#3a1f8a}
+.gc.t-divine .gframe{padding:7.5cqw;background-size:300% 300%;animation:gprism 3.2s ease-in-out infinite alternate}
+@keyframes gprism{from{background-position:0 0}to{background-position:100% 100%}}
+.gc.t-divine .gback .gq::after{animation:gpingd 1s ease-out infinite}
+@keyframes gpingd{to{box-shadow:0 0 0 9px #b06bff00;transform:scale(1.2)}}
+.gc.t-divine .gin::before{opacity:.9;background:repeating-conic-gradient(rgba(255,255,255,.7) 0 6deg,rgba(176,107,255,.25) 6deg 12deg,transparent 12deg 24deg);animation:gspin 10s linear infinite}
+.gc.t-divine .gframe u{display:block}
+.gc.t-divine .gframe::before{content:"";position:absolute;inset:2cqw;border:2px dotted #fff;border-radius:8px;opacity:.9;pointer-events:none}
+.gc.t-divine .gshine{display:block}
+.gc.t-divine .gshine::after{background:linear-gradient(105deg,transparent 28%,rgba(255,255,255,.95) 42%,rgba(190,230,255,.7) 50%,transparent 64%);mix-blend-mode:normal;opacity:.8;animation-duration:1.8s}
+.gc.t-divine .gsp{display:block}
+.gc.t-divine.flip .gfront{animation:gaurad 1.6s linear infinite .9s}
+@keyframes gaurad{0%,100%{box-shadow:0 3px 0 #3b2314,0 0 26px 9px #ff5ea8cc}25%{box-shadow:0 3px 0 #3b2314,0 0 26px 9px #ffd34dcc}50%{box-shadow:0 3px 0 #3b2314,0 0 26px 9px #5dffb0cc}75%{box-shadow:0 3px 0 #3b2314,0 0 26px 9px #4ab3ffcc}}
+.gtitle-divine{animation:gtld 1.6s linear infinite;color:#7b2ff7}
+@keyframes gtld{0%,100%{text-shadow:0 0 16px #ff5ea8;transform:scale(1.08)}33%{text-shadow:0 0 16px #ffd34d;transform:scale(1.12)}66%{text-shadow:0 0 16px #4ab3ff;transform:scale(1.08)}}
+.grow.t-divine .gmini{background:radial-gradient(circle,#fff,#d9c8ff);box-shadow:0 0 12px #b06bffcc}
+@media (prefers-reduced-motion:reduce){
+  .gc.t-divine .gframe,.gc.t-divine .gin::before,.gc.t-divine.flip .gfront,.gc.t-divine .gback .gq::after,.gtitle-divine,.gstage.s-divine .gglow{animation:none!important}
+}
+
+.gplate b.gl,.gc.big .gplate b.gl{font-size:max(8.2cqw,7px)}

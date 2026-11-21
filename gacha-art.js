@@ -110,9 +110,70 @@ presiden:()=>fig({sk:S2,top:'#23232b',
   hair:P('M54 72Q54 36 100 32Q146 36 146 72Q100 60 54 72Z','#17171c',4.5)+Pn('M56 67Q100 55 144 67','#ffd34d',3.5)+star(100,46,6,'#ffd34d'),
   eyes:'n',mouth:'smile',
   front:L(40,208,40,136,O,7)+L(40,208,40,136,'#c9a24a',3.5)+R(40,136,40,12,2,'#d62d20',4)+R(40,148,40,12,2,'#fff',4)+star(30,100,6,'#ffe27a')+star(176,150,7,'#fff')+star(168,84,5,'#ffd34d')})
+,
+/* ===== kelas baru: Legend (strata pejabat & elite ekonomi) ===== */
+gubernur:()=>fig({sk:S2,top:'#c9a35a',
+  tor:P('M86 126L100 142L114 126Z','#a88338',3.5)+L(100,142,100,206,O,3)+C(100,160,3.5,'#ffd34d',2)+C(100,180,3.5,'#ffd34d',2)+R(114,152,20,12,3,'#fff6d6',3)+P('M60 134L76 126L80 140Z','#ffd34d',3)+P('M140 134L124 126L120 140Z','#ffd34d',3),
+  arms:arm(62,148,52,178,'#c9a35a',S2)+arm(138,146,150,172,'#c9a35a',S2),
+  hair:P('M52 80Q46 38 100 36Q154 38 148 80Q140 58 100 56Q60 58 52 80Z','#1f1a18')+P('M60 60Q100 44 140 60L138 66Q100 52 62 66Z','#b8892a',3.5),
+  eyes:'n',mouth:'smirk',
+  front:R(140,160,44,34,4,'#f2e4c8',4.5)+Pn('M148 172H176M148 180H168','#b98a54',3)+C(168,170,6,'#d62d20',3)+L(168,176,168,184,O,3)+star(34,128,6,'#ffe27a')+star(182,136,6,'#fff')}),
+menteri:()=>fig({sk:S1,top:'#2b6e8f',
+  tor:P('M86 126L100 144L114 126Z','#fff',3.5)+[[78,154],[122,154],[86,176],[114,176],[100,164]].map(p=>P(`M${p[0]} ${p[1]-6}l6 6l-6 6l-6 -6z`,'#f4c542',2.5)).join('')+P('M95 142H105L107 158L100 188L93 158Z','#d62d20',3.5),
+  arms:arm(62,148,52,178,'#2b6e8f',S1)+arm(138,146,150,128,'#2b6e8f',S1),
+  hair:P('M52 80Q46 38 100 36Q154 38 148 80Q140 60 108 56Q76 54 52 80Z','#8a8680'),
+  eyes:'g',mouth:'smile',
+  front:R(134,100,54,44,5,'#fff6d6',4.5)+L(144,134,144,118,'#2f9e8f',7)+L(156,134,156,110,'#e8651a',7)+L(168,134,168,122,'#f4c542',7)+Pn('M142 112L162 102L178 108','#d62d20',3)+R(24,170,40,28,5,'#5a3420',4.5)+Pn('M36 170V164Q36 160 40 160H48Q52 160 52 164V170',O,4)+R(40,180,8,7,2,'#ffd34d',2.5)}),
+jenderal:()=>fig({sk:S3,top:'#4f6b3a',
+  tor:P('M86 126L100 146L114 126Z','#3b5228',3.5)+R(76,152,18,10,2,'#d62d20',2.5)+R(96,152,18,10,2,'#f4c542',2.5)+R(116,152,18,10,2,'#2a7de1',2.5)+R(76,166,18,10,2,'#f4c542',2.5)+R(96,166,18,10,2,'#fff',2.5)+star(66,134,6,'#ffd34d')+star(78,130,5,'#ffd34d')+star(122,130,5,'#ffd34d')+star(134,134,6,'#ffd34d'),
+  arms:arm(62,148,52,180,'#4f6b3a',S3)+arm(138,146,128,98,'#4f6b3a',S3),
+  hair:P('M50 76Q52 34 100 32Q148 34 150 76L150 82Q100 64 50 82Z','#3b5228',4.5)+R(46,72,108,12,5,'#2b3a1c',4)+star(100,50,8,'#ffd34d'),
+  eyes:'n',brow:'mad',mouth:'smirk',
+  front:star(34,100,7,'#ffd34d')+star(170,178,6,'#fff')}),
+konglomerat:()=>fig({sk:S2,top:'#17171c',
+  tor:P('M82 126L100 150L118 126Z','#fff',3.5)+P('M72 134L88 128L96 188L74 188Z','#ffd34d',3.5)+P('M128 134L112 128L104 188L126 188Z','#ffd34d',3.5)+Pn('M78 138Q100 190 122 138','#ffd34d',5)+C(100,174,8,'#6ee7ff',3.5)+Pn('M96 174L100 170L104 174','#fff',2),
+  arms:arm(62,148,52,178,'#17171c',S2)+arm(138,146,156,168,'#17171c',S2),
+  hair:P('M52 82Q48 56 100 54Q152 56 148 82Q130 66 100 66Q70 66 52 82Z','#b8b8c0')+R(66,16,68,40,6,'#17171c',4.5)+E(100,56,56,9,'#17171c',4.5)+R(66,42,68,9,0,'#ffd34d',0)+L(66,42,134,42,O,2.5),
+  eyes:'h',mouth:'grin',
+  front:P('M148 168Q130 176 134 196Q140 208 164 208Q188 208 190 196Q192 176 172 168Q176 156 168 156Q160 160 156 156Q150 160 148 168Z','#2f9e5b',4.5)+Pn('M154 170H170',O,3.5)+C(160,188,8,'#ffd34d',3)+Pn('M160 183V193M156 186H164',O,2.5)+C(36,198,9,'#ffd34d',3.5)+C(52,200,9,'#ffd34d',3.5)+C(44,188,9,'#ffe27a',3.5)+star(30,150,6,'#fff')}),
+/* ===== kelas baru: Supreme ===== */
+suara:()=>fig({sk:S3,top:'#f4f4f8',
+  back:Pn('M20 110Q10 60 40 36','#d62d20',6)+Pn('M180 110Q190 60 160 36','#fff',6)+star(100,16,8,'#ffd34d'),
+  tor:P('M84 126L100 148L116 126Z','#d62d20',3.5)+Pn('M72 160H128','#d62d20',6)+Pn('M72 176H128','#d62d20',6)+star(100,196,6,'#ffd34d'),
+  arms:arm(62,142,38,92,'#f4f4f8',S3,12)+arm(138,148,148,178,'#f4f4f8',S3),
+  hair:P('M50 82Q42 36 100 34Q158 36 150 82Q140 58 100 56Q60 58 50 82Z','#17171c')+Pn('M52 66Q100 48 148 66','#d62d20',9)+Pn('M52 66Q100 48 148 66','#fff',3.5).replace('stroke-linecap="round"','stroke-linecap="butt" stroke-dasharray="9 9"'),
+  eyes:'n',brow:'mad',mouth:'shout',
+  front:C(38,86,7,'#6a3be0',3)+L(30,78,24,70,'#ffd34d',3.5)+L(46,74,50,64,'#ffd34d',3.5)+L(26,90,16,92,'#ffd34d',3.5)+R(124,164,60,44,6,'#d62d20',4.5)+R(144,170,20,5,2,O,0)+R(138,142,32,36,2,'#fff',3.5)+Pn('M144 160L151 168L164 150','#2e9e57',4)+star(182,134,6,'#fff')}),
+wapres:()=>fig({sk:S2,top:'#1f2a44',
+  tor:P('M72 134L90 128L98 160L80 192Z','#2c3a5e',3.5)+P('M128 134L110 128L102 160L120 192Z','#2c3a5e',3.5)+P('M84 126L100 156L116 126Z','#fff',4)+P('M95 142H105L108 160L100 192L92 160Z','#2a7de1',4)+star(80,152,6,'#ffd34d')+C(120,152,5,'#ffd34d',2.5),
+  arms:arm(62,148,52,178,'#1f2a44',S2)+arm(138,146,150,126,'#1f2a44',S2,10),
+  hair:P('M58 70Q58 38 100 36Q142 38 142 70Q100 58 58 70Z','#17171c',4.5)+R(58,56,84,12,4,'#17171c',4.5)+Pn('M60 62H140','#ffd34d',2.5)+star(100,48,5,'#ffd34d'),
+  eyes:'n',mouth:'smile',
+  front:L(172,208,172,120,O,6)+L(172,208,172,120,'#c9a24a',3)+P('M172 120L196 126L172 140Z','#d62d20',3.5)+P('M172 140L196 146L172 130Z','#fff',3.5)+star(30,110,6,'#ffe27a')+star(34,168,5,'#fff')}),
+ketuamk:()=>fig({sk:S1,top:'#1f1f26',
+  tor:P('M88 126L100 154L112 126Z','#fff',3.5)+P('M92 134L100 160L108 134Z','#e8e8ee',2.5)+L(100,150,100,206,'#ffd34d',3.5)+P('M62 140L80 128L88 206H66Z','#2d2d36',3.5)+P('M138 140L120 128L112 206H134Z','#2d2d36',3.5),
+  arms:arm(62,148,52,176,'#1f1f26',S1)+arm(138,146,150,120,'#1f1f26',S1,10),
+  hair:P('M52 80Q46 38 100 36Q154 38 148 80Q140 62 100 60Q60 62 52 80Z','#c4c4cc'),
+  eyes:'n',mouth:'smirk',
+  front:C(80,92,15,'#ffffff40',4.5)+C(120,92,15,'#ffffff40',4.5)+L(95,92,105,92,O,4.5)+L(138,120,168,86,'#7a4a1e',6)+R(154,70,28,16,4,'#a8794f',4.5)+R(26,176,64,10,3,'#ffd34d',4)+L(58,176,58,146,O,5)+Pn('M30 150H86','#ffd34d',4)+Pn('M32 150L28 164H44Z','#ffd34d',3)+Pn('M84 150L80 164H96Z','#ffd34d',3)+star(180,150,6,'#fff')}),
+/* ===== DIVINE GODLY ===== */
+elite:()=>fig({sk:S2,top:'#101018',
+  back:`<defs><linearGradient id="egd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5ea8"/><stop offset=".25" stop-color="#ffd34d"/><stop offset=".5" stop-color="#5dffb0"/><stop offset=".75" stop-color="#4ab3ff"/><stop offset="1" stop-color="#b06bff"/></linearGradient></defs>`+
+    [0,30,60,90,120,150].map(a=>`<line x1="100" y1="100" x2="${(100+120*Math.cos(a*Math.PI/180)).toFixed(1)}" y2="${(100+120*Math.sin(a*Math.PI/180)).toFixed(1)}" stroke="url(#egd)" stroke-width="5" stroke-linecap="round" opacity=".55"/><line x1="100" y1="100" x2="${(100-120*Math.cos(a*Math.PI/180)).toFixed(1)}" y2="${(100-120*Math.sin(a*Math.PI/180)).toFixed(1)}" stroke="url(#egd)" stroke-width="5" stroke-linecap="round" opacity=".55"/>`).join('')+
+    `<path d="M40 128Q22 170 34 210H166Q178 170 160 128Q130 150 100 150Q70 150 40 128Z" fill="#2a1c5a" ${sa(5)}/>`,
+  tor:P('M72 134L90 128L98 160L80 192Z','#1b1b28',3.5)+P('M128 134L110 128L102 160L120 192Z','#1b1b28',3.5)+P('M84 126L100 156L116 126Z','#fff',4)+P('M95 142H105L108 160L100 192L92 160Z','url(#egd)',4)+star(80,152,6,'#ffd34d')+star(120,152,6,'#ffd34d')+C(100,172,6,'#6ee7ff',3),
+  arms:arm(62,148,52,176,'#101018',S2)+arm(138,146,152,124,'#101018',S2,10),
+  hair:P('M52 80Q44 34 100 30Q156 34 148 80Q140 58 100 54Q60 58 52 80Z','#f4f4ff')+Pn('M60 62Q100 40 140 62','#ffd34d',3),
+  eyes:'s',mouth:'smirk',
+  front:`<ellipse cx="100" cy="22" rx="42" ry="10" fill="none" stroke="url(#egd)" stroke-width="7"/><ellipse cx="100" cy="22" rx="42" ry="10" fill="none" stroke="${O}" stroke-width="2"/>`+
+    P('M76 40L84 22L92 34L100 16L108 34L116 22L124 40Z','#ffd34d',3.5)+
+    C(158,106,22,'#2a7de1',4.5)+P('M148 96Q158 90 164 98Q160 108 150 112Q142 106 148 96Z','#5fae5b',2.5)+P('M162 114Q172 112 174 120Q168 128 160 124Z','#5fae5b',2.5)+Pn('M136 106H180M158 84Q146 106 158 128M158 84Q170 106 158 128','#fff',1.8).replace('stroke="#fff"','stroke="#ffffffaa"')+
+    E(158,106,32,8,'none',3).replace('fill="none"','fill="none" transform="rotate(-18 158 106)"')+
+    star(30,120,7,'#fff')+star(40,176,6,'#ffd34d')+star(176,176,7,'#fff')+star(18,70,5,'#ffd34d')})
+
 };
 
-const NAMA={warga:'Warga Biasa',pengemis:'Pengemis',kkn:'Mahasiswa KKN',preman:'Preman',aktivis:'Aktivis',buzzer:'Buzzer',pedagang:'Pedagang',buruh:'Buruh Kantoran',dpr:'DPR',bgn:'Kepala BGN',mbg:'Pemilik Dapur MBG',presiden:'Presiden'};
+const NAMA={warga:'Warga Biasa',pengemis:'Pengemis',kkn:'Mahasiswa KKN',preman:'Preman',aktivis:'Aktivis',buzzer:'Buzzer',pedagang:'Pedagang',buruh:'Buruh Kantoran',dpr:'DPR',bgn:'Kepala BGN',mbg:'Pemilik Dapur MBG',presiden:'Presiden',gubernur:'Gubernur',menteri:'Menteri',jenderal:'Jenderal',konglomerat:'Konglomerat',suara:'Suara Rakyat',wapres:'Wakil Presiden',ketuamk:'Ketua MK',elite:'Elite Global'};
 function svg(id){
   const f=ART[id];if(!f)return '';
   return `<svg class="gsvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" role="img" aria-label="${NAMA[id]||id}" preserveAspectRatio="xMidYMid meet">${f()}</svg>`}
