@@ -62,7 +62,15 @@ buruh:{pn:'Gaji Tetap',pd:'Setelah naik tangga, maju 1 petak lagi.',p:{t:'ladder
 dpr:{pn:'Tunjangan DPR',pd:'Kebal ular dan kartu bertema pajak/anggaran (PPN, Efisiensi, Studi Banding).',p:{t:'taxImmune',v:1},an:'Studi Banding',ad:'Langsung maju 10 petak.',a:{t:'jump',v:10,cd:8,max:3}},
 bgn:{pn:'Anggaran Dapur',pd:'Kartu isu buruk dibatalkan 1× per game.',p:{t:'cardShield',v:1},an:'Proyek Strategis',ad:'Langsung ke tangga terdekat di depan dan menaikinya.',a:{t:'ladderNow',v:1,cd:7,max:3}},
 mbg:{pn:'Pesanan Tak Sepi',pd:'Setelah naik tangga, maju 3 petak lagi.',p:{t:'ladderBonus',v:3},an:'Pesanan Raksasa',ad:'Dapat giliran tambahan setelah giliran ini.',a:{t:'extraTurn',v:1,cd:8,max:3}},
-presiden:{pn:'Imunitas Negara',pd:'Ular pertama tiap 3 giliran dibatalkan.',p:{t:'cycle',v:3},an:'Nasionalisasi',ad:'Tukar posisi dengan pemain terdepan.',a:{t:'swapLeader',v:1,cd:10,max:2}}
+presiden:{pn:'Imunitas Negara',pd:'Ular pertama tiap 3 giliran dibatalkan.',p:{t:'cycle',v:3},an:'Nasionalisasi',ad:'Tukar posisi dengan pemain terdepan.',a:{t:'swapLeader',v:1,cd:10,max:2}},
+gubernur:{pn:'Otonomi Daerah',pd:'Setelah naik tangga, maju 4 petak lagi.',p:{t:'ladderBonus',v:4},an:'Pajak Daerah',ad:'Langsung ke tangga terdekat di depan dan menaikinya.',a:{t:'ladderNow',v:1,cd:6,max:3}},
+menteri:{pn:'Kebijakan Fiskal',pd:'Gigitan ular dipotong 40%.',p:{t:'snakeCut',v:.4},an:'Realokasi Anggaran',ad:'Pilih sendiri angka dadu berikutnya.',a:{t:'safe',v:1,cd:6,max:3}},
+jenderal:{pn:'Komando Lapangan',pd:'Mendarat di petak lawan: lawan mundur 4 petak.',p:{t:'bump',v:4},an:'Operasi Gabungan',ad:'Pemain terdepan mundur 8 petak.',a:{t:'push',v:8,cd:5,max:3}},
+konglomerat:{pn:'Kerajaan Bisnis',pd:'Setelah naik tangga, maju 5 petak lagi.',p:{t:'ladderBonus',v:5},an:'Suntik Modal',ad:'Dapat giliran tambahan setelah giliran ini.',a:{t:'extraTurn',v:1,cd:7,max:3}},
+suara:{pn:'Kedaulatan Rakyat',pd:'Kartu isu buruk dibatalkan 2× per game.',p:{t:'cardShield',v:2},an:'Reformasi',ad:'Ular berikutnya dibatalkan.',a:{t:'cancelSnake',v:1,cd:5,max:3}},
+wapres:{pn:'Pendamping Negara',pd:'Gigitan ular dipotong 60%.',p:{t:'snakeCut',v:.6},an:'Kunjungan Kenegaraan',ad:'Langsung maju 12 petak.',a:{t:'jump',v:12,cd:7,max:3}},
+ketuamk:{pn:'Putusan Final',pd:'Kebal ular dan kartu bertema pajak/anggaran (isu pajak).',p:{t:'taxImmune',v:1},an:'Putusan Sela',ad:'Ular berikutnya dibatalkan.',a:{t:'cancelSnake',v:1,cd:4,max:4}},
+elite:{pn:'Tatanan Dunia Baru',pd:'Ular pertama tiap 2 giliran dibatalkan.',p:{t:'cycle',v:2},an:'Kuasa Global',ad:'Tukar posisi dengan pemain terdepan.',a:{t:'swapLeader',v:1,cd:8,max:3}}
 };
 
 /* gaya tubuh ular per isu: o = garis tepi, c = warna badan, c2 = corak, w = tebal, da = pola corak, pw = tebal corak, e = ikon di sepanjang badan, hc = warna kepala, fx = animasi */

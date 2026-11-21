@@ -52,7 +52,31 @@ const DEF={
   A:{name:'Pesanan Raksasa',t:'exitAll',v:2,cd:8,max:3,desc:'Keluarkan hingga 2 bidak dari markas sekaligus.'}},
  presiden:{
   P:{name:'Imunitas Negara',t:'armorCd',v:1,cd:3,desc:'Tiap 3 giliran, satu bidakmu yang akan dimakan otomatis selamat.'},
-  A:{name:'Nasionalisasi',t:'sendBack',v:1,cd:10,max:2,desc:'Bidak lawan yang paling jauh di lintasan (bukan di petak aman) dikembalikan ke markas.'}}
+  A:{name:'Nasionalisasi',t:'sendBack',v:1,cd:10,max:2,desc:'Bidak lawan yang paling jauh di lintasan (bukan di petak aman) dikembalikan ke markas.'}},
+ gubernur:{
+  P:{name:'Otonomi Daerah',t:'homeStretch',v:8,desc:'Bidak di 8 petak terakhir sebelum jalur Home tidak bisa dimakan.'},
+  A:{name:'Pajak Daerah',t:'leap',v:5,cd:6,max:3,desc:'Pilih 1 bidakmu, langsung maju 5 langkah (sebelum melempar dadu).'}},
+ menteri:{
+  P:{name:'Kebijakan Fiskal',t:'reroll1',v:1,desc:'Dapat angka 1? Dadu otomatis dilempar ulang.'},
+  A:{name:'Realokasi Anggaran',t:'extraTurn',v:1,cd:6,max:3,desc:'Dapat lemparan bonus setelah gerakan di giliran ini.'}},
+ jenderal:{
+  P:{name:'Komando Lapangan',t:'armor',v:2,desc:'2× per game: saat bidakmu akan dimakan, bidak itu selamat.'},
+  A:{name:'Operasi Gabungan',t:'capture',v:18,cd:5,max:3,desc:'Satu bidakmu langsung melompat memakan bidak lawan terdekat di depannya (maks. 18 petak).'}},
+ konglomerat:{
+  P:{name:'Kerajaan Bisnis',t:'luckyOut',v:4,desc:'Bidak yang keluar dari markas langsung maju 4 langkah ekstra.'},
+  A:{name:'Suntik Modal',t:'exitAll',v:3,cd:7,max:3,desc:'Keluarkan hingga 3 bidak dari markas sekaligus.'}},
+ suara:{
+  P:{name:'Kedaulatan Rakyat',t:'armorCd',v:1,cd:2,desc:'Tiap 2 giliran, satu bidakmu yang akan dimakan otomatis selamat.'},
+  A:{name:'Reformasi',t:'freeze',v:1,cd:5,max:3,desc:'Pemain giliran berikutnya hangus 1 giliran (tidak bisa melempar dadu).'}},
+ wapres:{
+  P:{name:'Pendamping Negara',t:'exitOn5',v:1,desc:'Angka 5 juga bisa mengeluarkan bidak dari markas (selain angka 6).'},
+  A:{name:'Kunjungan Kenegaraan',t:'warp',v:1,cd:5,max:4,desc:'Pilih 1 bidak: langsung pindah ke petak aman (⭐ / start) terdekat di depannya.'}},
+ ketuamk:{
+  P:{name:'Putusan Final',t:'armor',v:3,desc:'3× per game: saat bidakmu akan dimakan, bidak itu selamat.'},
+  A:{name:'Putusan Sela',t:'shield',v:3,cd:6,max:3,desc:'Semua bidakmu kebal dimakan selama 3 putaran giliran.'}},
+ elite:{
+  P:{name:'Tatanan Dunia Baru',t:'armorCd',v:1,cd:2,desc:'Tiap 2 giliran, satu bidakmu yang akan dimakan otomatis selamat.'},
+  A:{name:'Kuasa Global',t:'sendBack',v:1,cd:6,max:4,desc:'Bidak lawan yang paling jauh di lintasan (bukan di petak aman) dikembalikan ke markas.'}}
 };
 
 /* ---------- util status ---------- */
