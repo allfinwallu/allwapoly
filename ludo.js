@@ -543,7 +543,8 @@ async function endGame(rm){
  /* hadiah koin offline: pemain manusia pertama (akun login), wajib ada lawan bot; online dibayar oleh online-game.js */
  let rw='';
  if(!OX()&&L.gid&&L.pl.some(q=>q.bot)){const me=L.pl.find(q=>!q.bot);
-  if(me&&me.rank>0){try{rw=window.GCH&&GCH.rankHtml?GCH.rankHtml({id:L.gid,rank:me.rank}):''}catch(e){}}}
+  if(me&&me.rank>0){try{rw=window.GCH&&GCH.rankHtml?GCH.rankHtml({id:L.gid,rank:me.rank}):''}catch(e){}}
+  if(me){try{window.AWD&&AWD.rec({id:L.gid,game:'ludo',rank:me.rank>0?me.rank:L.pl.length,n:L.pl.length,online:0})}catch(e){}}}   /* v7.4 */
  const a=await dlg('<h3>🏆 Permainan Selesai!</h3>'+L.order.map((q,i)=>'<div class="lud-rk" style="border-left-color:'+COL[q.c].c+'"><span>'+(med[i]||(i+1)+'.')+'</span><b>👑 '+esc(q.n)+'</b></div>').join('')+rw,OX()?['🌐 Keluar Ruang']:['🔁 Main Lagi','Menu Utama']);
  try{typeof celebrateStop==='function'&&celebrateStop()}catch(e){}
  if(OX()){OX().exit();return}

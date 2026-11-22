@@ -264,6 +264,7 @@ function payout(st){
     try{if(st.gid&&JSON.parse(localStorage.getItem('aw_left')||'null')===st.gid){ON.paid=1;return}}catch(e){}
     ON.paid=1;
     const rank=seatRank(st,ON.seat);
+    try{window.AWD&&AWD.rec({id:('og'+ON.code+(st.gid||'')).slice(0,24),game:st.g,rank,n:(st.pl||[]).length,online:1})}catch(e){}   /* v7.4 */
     const r=GCH.rewardRank({id:('og'+ON.code+(st.gid||'')).slice(0,24),rank});
     if(r.st==='ok')coinToast(r.n,rank===1,false,rank);
     else if(r.st==='nologin')coinToast(0,false,true)}catch(e){}}

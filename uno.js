@@ -109,6 +109,7 @@ function fin(w){over=true;W=w;sync(true);showEnd(w)}
 function showEnd(w){if(ENDED||!ROOT||!$('unoe'))return;ENDED=1;call('sfx','win');fxGo();const win=w===ME,me=P[ME].h.length;
 const rank=win?1:1+P.filter((q,k)=>k!==ME&&q.h.length<me).length;let rw='';
 if(UNO_COIN&&!ONX()){try{rw=window.GCH&&GCH.rankHtml?GCH.rankHtml({id:GID,rank}):''}catch(e){}}
+if(!ONX()){try{window.AWD&&AWD.rec({id:GID,game:'uno',rank,n:P.length,online:0})}catch(e){}}   /* v7.4 */
 $('unoet').innerHTML=`<h2>${win?'🎉 Kamu menang!':'🏁 '+E(P[w].n)+' menang'}</h2><p>Peringkatmu: ${rank} dari ${P.length}</p>${rw}`;$('unoe').style.display='flex'}
 /* ===== Petasan kemenangan (milik WAUNO sendiri, hanya hidup di dalam #uno, otomatis berhenti) ===== */
 let FX=null,FR=0;

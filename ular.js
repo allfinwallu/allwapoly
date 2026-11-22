@@ -3,7 +3,7 @@
    Skill pasif + aktif diambil dari kelas gacha (GCH) milik pemain. Semua angka bisa diubah di bagian DATA.
    Dibuka dari tombol "Ular Tangga Nusantara" di menu utama (data-ut="open"). */
 (()=>{
-const UT_COIN=false;   /* true = beri koin gacha seperti lawan bot di Allwapoly (GCH.finish). Default mati selama masa uji. */
+/* CATATAN: hadiah koin offline selalu aktif (lihat win() -> GCH.rankHtml). Konstanta UT_COIN lama dihapus karena tidak pernah dipakai. */
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rnd=n=>1+Math.floor(Math.random()*n);
@@ -257,7 +257,8 @@ let rw='';
 /* hadiah koin offline: pemain manusia pertama (akun login), wajib ada lawan bot. Juara 1 = pemenang (500 koin), sisanya urut posisi petak. Online dibayar oleh online-game.js */
 if(!ONX()&&U.pl.some(q=>q.bot)){const mi=U.pl.findIndex(q=>!q.bot);
  if(mi>=0){const w=U.pl.indexOf(p),rank=w===mi?1:1+U.pl.filter((q,k)=>k!==mi&&(k===w||q.pos>U.pl[mi].pos)).length;
-  try{rw=window.GCH&&GCH.rankHtml?GCH.rankHtml({id:U.gid,rank}):''}catch(e){}}}
+  try{rw=window.GCH&&GCH.rankHtml?GCH.rankHtml({id:U.gid,rank}):''}catch(e){}
+  try{window.AWD&&AWD.rec({id:U.gid,game:'ut',rank,n:U.pl.length,online:0})}catch(e){}}}   /* v7.4 */
 U.busy=0;render();
 const x=await modal(`<h3>🎉🏆 ${E(p.n)} menang!</h3><p>Dia sampai di petak 100, Jakarta!</p>${rw}`,ONX()?['🌐 Keluar Ruang']:['🔁 Main Lagi','🏠 Menu Utama'],null);
 call('celebrateStop');if(ONX()){ONX().exit();return}if(x===0)showMenu();else exit()}

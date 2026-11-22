@@ -79,6 +79,8 @@ function san(o){
   if(!g.own.warga)g.own.warga=1;
   if(typeof o.cls==='string'&&g.own[o.cls])g.cls=o.cls;
   if(Array.isArray(o.done))g.done=o.done.filter(x=>typeof x==='string'&&x.length<=24).slice(-30);
+  /* v7.4: data misi harian (dm), streak (sk), statistik (st) dari harian.js. Diteruskan utuh supaya tidak hilang walau harian.js belum termuat; divalidasi harian.js saat dibaca. */
+  ['dm','sk','st'].forEach(k=>{try{if(o[k]&&typeof o[k]==='object'&&JSON.stringify(o[k]).length<3000)g[k]=JSON.parse(JSON.stringify(o[k]))}catch(e){}});
   return g}
 let G=null,GU=null,syncT=0;
 function readLocal(u){try{return san(JSON.parse(localStorage.getItem(key(u))||'null'))}catch(e){return null}}
@@ -140,6 +142,7 @@ function finish(S,winner){
   const gid=S.gid||('x'+S.pl.length+'-'+Date.now().toString(36));
   if(g.done.indexOf(gid)>=0)return '';
   const won=S.pl.indexOf(winner)===seat;
+  try{window.AWD&&AWD.rec({id:gid,game:'mono',rank:won?1:0,n:S.pl.length,online:0})}catch(e){}   /* v7.4: misi harian & statistik (peringkat tak diketahui bila kalah) */
   const r=on?RW.on:RW.bot,cnt=on?humans-2:bots-1;
   const n=won?Math.min(r.cap,r.win+r.extra*Math.max(0,cnt)):r.lose;
   g.coins=Math.min(1e7,g.coins+n);g.done.push(gid);if(g.done.length>30)g.done.shift();
@@ -259,6 +262,7 @@ function podium(S){
   if(!info&&S.mode==='time'){const sx=S.pl.findIndex(p=>!p.bot);info={code:'',seat:sx<0?0:sx,off:1}}   // offline / lawan bot: koin untuk pemain manusia pertama (akun yang login)
   if(!info)return Promise.resolve('menu');
   const rows=rankMatch(S),me=rows.find(r=>r.k===info.seat);
+  try{const onl=!!(O().on&&O().on());if(me&&(onl||S.pl.some(p=>p.bot)))window.AWD&&AWD.rec({id:'mp'+S.gid,game:'mono',rank:me.rank,n:S.pl.length,online:onl?1:0})}catch(e){}   /* v7.4 */
   /* pemain lain yang sudah tidak ada di room (keluar/terputus) ditandai & tidak ditampilkan dapat koin */
   rows.forEach(r=>{r.away=r.k!==info.seat&&!!(O().absent&&O().absent(r.k));r.rw=r.away?{base:0,win:0,lap:0,total:0}:mrCalc(r.rank,r.laps,S.mode)});
   const g=ld(),before=g?g.coins:0;
@@ -334,6 +338,8 @@ function rewardRank(o){
   const rank=Math.min(Math.max(1,o.rank|0),TM.length),n=TM[rank-1];
   g.coins=Math.min(1e7,g.coins+n);g.done.push(o.id);if(g.done.length>30)g.done.shift();
   save();coinsEvt(g);return{st:'ok',n,rank}}
+/* v7.4: tambah koin dari fitur lain (misi harian, streak). n boleh negatif. Mengembalikan saldo baru. */
+function addCoins(n){const g=ld();if(!g)return 0;n=Math.floor(+n)||0;g.coins=Math.min(1e7,Math.max(0,g.coins+n));save();coinsEvt(g);return g.coins}
 const medalTxt=r=>r===1?'🥇':r===2?'🥈':r===3?'🥉':r+'.';
 /* HTML ringkas hadiah untuk dialog akhir permainan (offline) */
 function rankHtml(o){
@@ -342,7 +348,7 @@ function rankHtml(o){
   if(r.st==='nologin')return '<p class="gwin">⚠️ Masuk dengan akun Google dulu agar koin hadiah tersimpan.</p>';
   return ''}
 
-window.GCH={rewardOG,rewardRank,rankHtml,rewardTable:TM.slice(),CL,T:TIERS,get,pf,fx,skillHtml,ld,pull,equip,finish,apply,sync:push,podium,rankMatch,mrCalc,
+window.GCH={addCoins,save:()=>save(),rewardOG,rewardRank,rankHtml,rewardTable:TM.slice(),CL,T:TIERS,get,pf,fx,skillHtml,ld,pull,equip,finish,apply,sync:push,podium,rankMatch,mrCalc,
   skillCd:SKILL_CD,cost:{one:PULL_COST,ten:PULL10_COST},pity:{rare:PITY_RARE,legend:PITY_LEGEND},base:BASE_CASH,
   cfg:o=>{try{if(o.priceK!=null)PRICE_K=+o.priceK;RW.bot.win=+o.botWin;RW.bot.extra=+o.botExtra;RW.bot.cap=+o.botCap;RW.bot.lose=+o.botLose;RW.on.win=+o.onWin;RW.on.extra=+o.onExtra;RW.on.cap=+o.onCap;RW.on.lose=+o.onLose}catch(e){}},
   cur:()=>{const g=ld();return g?get(g.cls):null},
