@@ -68,7 +68,7 @@ function onIn(d){
 function onCmd(d){
   if(!d)return;
   if(d.c==='restart'&&mode==='gameplay'&&restartFn)restartFn();
-  else if(d.c==='next'&&mode==='result'&&nextFn&&!(stage===9&&ended))nextFn()}   /* layar tamat: keluar lewat tombol Menu */
+  else if(d.c==='next'&&mode==='result'&&nextFn&&!(stage>=9&&ended))nextFn()}   /* layar tamat: keluar lewat tombol Menu */
 
 /* ---------- GUEST ---------- */
 function sendIn(q){net('in',{n:++inN,l:+q[0],r:+q[1],j:+q[2]})}
@@ -112,7 +112,7 @@ function onSnap(s){
     else for(const e of s.ev)if(e[0]>S.lastEv){S.lastEv=e[0];sfx(e[1])}}
   if(s.m&&mode!=='result'){
     show('result');stopShadowMusic();
-    if(stage===9){textChange('resultTitle',tr(ended?'avice.title':'shadow.transition'));textChange('resultText',tr(ended?'avice.ending':'avice.arrival',{time:format(elapsed)}));textChange('next',tr(ended?'avice.menu':'avice.continue'));if(ended)syncBantenMusic()}
+    if(stage>=9){textChange('resultTitle',tr(ended?'avice.title':'shadow.transition'));textChange('resultText',tr(ended?'avice.ending':'avice.arrival',{time:format(elapsed)}));textChange('next',tr(ended?'avice.menu':'avice.continue'));if(ended)syncBantenMusic()}
     else{textChange('resultTitle',tr(stage===8?'shadow.transition':'result.title'));textChange('resultText',tr(stage===8?'shadow.victory':'pram.victory',{time:format(elapsed)}))}}
   else if(!s.m&&mode==='result')show('gameplay')}
 function guestStep(dt){
@@ -160,7 +160,7 @@ function begin(cfg){
       cpY:Array.isArray(st.cpY)?[st.cpY[0]===330?330:500,st.cpY[1]===330?330:500]:[500,500]});
     build();select(O.seat);
     restartFn=qs('#restart').onclick;nextFn=qs('#next').onclick;
-    if(O.host){const nf=nextFn;nextFn=()=>{if(!(stage===9&&ended))nf()};qs('#next').onclick=nextFn}   /* layar tamat: tombol ini tidak dipakai online */
+    if(O.host){const nf=nextFn;nextFn=()=>{if(!(stage>=9&&ended))nf()};qs('#next').onclick=nextFn}   /* layar tamat: tombol ini tidak dipakai online */
     if(O.host){waiting=true;waitT=now();R.t=now()}
     else{qs('#restart').onclick=()=>net('cmd',{c:'restart'});qs('#next').onclick=()=>net('cmd',{c:'next'})}
     start();

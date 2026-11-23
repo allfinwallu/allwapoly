@@ -1,4 +1,4 @@
-const CACHE = 'allwapoly-v74';
+const CACHE = 'allwapoly-v76';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'center.jpg', 'art.js', 'loading.mp3', 'putar-dadumu.mp3', 'bg-malam.jpg', 'online.js', 'gacha.js', 'skills.js', 'gacha-art.js', 'harian.js', 'gacha-fx.css', 'voice.js', 'bot-ai.js', 'supabase-config.js', 'admin.js', 'tk0.webp', 'tk1.webp', 'tk2.webp', 'tk3.webp', 'tk4.webp', 'tk5.webp', 'tk6.webp', 'tk7.webp', 'ular.js', 'ular.css', 'uno.js', 'uno.css', 'gamelan.js', 'ludo.js', 'ludo-skill.js', 'ludo.css', 'logo-monopoli.webp', 'logo-ludo.webp', 'logo-ulartangga.webp', 'logo-wauno.webp', 'logo-wano-allwa.webp', 'wano.js', 'wao-online.js', 'wano-allwa.html', 'online-game.js', 'ut-peta.webp'];
 const MUSIK = new URL('dadu-dan-tahta.mp3', self.registration.scope).pathname;
 
@@ -8,6 +8,8 @@ self.addEventListener('install', e => {
       await c.addAll(CORE);
       // musik besar: kalau gagal, jangan gagalkan instalasi
       await c.add('dadu-dan-tahta.mp3').catch(() => {});
+      // audio Wano & Allwa: kalau ada yang belum diunggah, jangan gagalkan instalasi
+      await Promise.all(["aduh-fall-upload", "avice-banten-epic", "avice-emerald-ending", "checkpoint", "emerald-isles-music", "golem-dread-roar", "golem-stone-impact", "human-jump-hup", "shadow-ravine-tension", "switch", "win"].map(n => c.add('wano-audio/' + n + '.mp3').catch(() => {})));
     })
   );
   self.skipWaiting();
