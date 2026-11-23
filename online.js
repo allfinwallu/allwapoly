@@ -665,7 +665,7 @@ async function joinRoom(){
       const {data,error}=await sb.from('rooms').select('*').eq('code',code).maybeSingle();
       if(error)return menu('Gagal: '+error.message);
       if(!data)return menu('Ruang '+code+' tidak ditemukan.');
-      if(data.players&&data.players[0]&&data.players[0].g)return menu('Kode ini ruang '+(data.players[0].g==='ludo'?'Ludo':'Ular Tangga')+'. Gabung lewat menu game itu (tombol 🌐 Main Online).');
+      if(data.players&&data.players[0]&&data.players[0].g)return menu('Kode ini ruang '+({ludo:'Ludo',ut:'Ular Tangga',uno:'WAUNO',wano:'Wano & Allwa'}[data.players[0].g]||'game lain')+'. Gabung lewat menu game itu (tombol 🌐 Main Online).');
       let pl=data.players||[];let seat=pl.findIndex(p=>p.id===CID);
       if(seat>=0)return enter(code,seat,seat===0,data);
       if(data.status!=='lobby')return menu('Permainan di ruang ini sudah dimulai.');

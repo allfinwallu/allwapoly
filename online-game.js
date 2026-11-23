@@ -19,11 +19,12 @@ const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)|
 const GM={
   ludo:{n:'Ludo',e:'🎲',max:6,mod:()=>window.LUDO&&window.LUDO.og},
   ut:{n:'Ular Tangga Nusantara',e:'🐍',max:8,mod:()=>window.UT&&window.UT.og},
-  uno:{n:'WAUNO',e:'🦅',max:8,mod:()=>window.UNO&&window.UNO.og}};
+  uno:{n:'WAUNO',e:'🦅',max:8,mod:()=>window.UNO&&window.UNO.og},
+  wano:{n:'Wano & Allwa',e:'🧭',max:2,mod:()=>window.WANO&&window.WANO.og}};
 const IDLE_MS=30000;                     /* tombol "Lewati Giliran" muncul bila tak ada gerakan selama ini */
 const O=()=>window.ONL;
 const rc=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
-let ON=null,ch=null,poll=0,skT=0,GAME='ludo';
+let ON=null,ch=null,poll=0,skT=0,GAME='ludo',WAH=null;   /* WAH: penerima pesan real-time (Wano & Allwa) */
 const MOD=()=>ON&&GM[ON.game]&&GM[ON.game].mod();
 const SB=()=>O().sb();
 const CID=()=>O().cid();
@@ -114,7 +115,7 @@ async function join(){
 
 /* ---------- koneksi ---------- */
 function leaveNet(){
-  chStop();
+  chStop();WAH=null;
   try{if(ch&&SB())SB().removeChannel(ch)}catch(e){}ch=null;
   clearInterval(poll);poll=0;clearInterval(skT);skT=0;
   if(ON){clearTimeout(ON.tmD)}ON=null;
@@ -130,6 +131,7 @@ function enter(code,seat,host,row){
       onRow(p.new)})
     .on('presence',{event:'sync'},()=>{if(ON&&ON.code===code&&ch){try{ON.pres=new Set(Object.keys(ch.presenceState()))}catch(e){}}})
     .on('broadcast',{event:'gs'},m=>{const p=m&&m.payload;if(ON&&p&&p.s!==ON.seat)recv(p.st)})
+    .on('broadcast',{event:'wa'},m=>{const p=m&&m.payload;if(ON&&p&&p.s!==ON.seat&&WAH){try{WAH(p.d,p.s)}catch(e){}}})   /* aliran cepat: tombol & snapshot Wano & Allwa (tidak masuk tabel) */
     .subscribe(st=>{if(ON&&ON.code===code){ON.rt=(st==='SUBSCRIBED');if(ON.rt){try{ch.track({t:Date.now()})}catch(e){}}}});
   skT=setInterval(skipCheck,1000);
   let tick=0;
@@ -253,6 +255,7 @@ function seatRank(st,k){
       if(k===w)return 1;
       const me=pl[k]?pl[k].pos|0:0;
       return 1+pl.filter((p,i)=>i!==k&&(i===w||(p.pos|0)>me||((p.pos|0)===me&&i<k))).length}
+    if(st.g==='wano')return 1;   /* co-op: selesai bersama = keduanya juara 1 */
     if(st.g==='uno'){const w=st.win,me=pl[k]?pl[k].h.length:99;if(k===w)return 1;
       return 1+pl.filter((p,i)=>i!==k&&(i===w||p.h.length<me||(p.h.length===me&&i<k))).length}
     return winSeat(st)===k?1:2}catch(e){return 2}}
@@ -418,6 +421,9 @@ const OGX=window.OGX={on:false,seat:-1,
   /* dipakai voice.js (bentuknya sama dengan ONL.info milik Monopoli) */
   info:()=>(ON&&ON.started)?{code:ON.code,seat:ON.seat,cid:CID(),name:((ON.players||[])[ON.seat]||{}).name}:null,
   sb:()=>SB(),
+  /* Wano & Allwa: kirim/terima pesan real-time lewat channel ruang yang sama (hanya broadcast, tanpa tulis tabel) */
+  net:d=>{try{if(ch&&ON&&ON.rt){const r=ch.send({type:'broadcast',event:'wa',payload:{s:ON.seat,d}});if(r&&r.catch)r.catch(()=>{})}}catch(e){}},
+  sub:fn=>{WAH=typeof fn==='function'?fn:null},
   push,exit:exitGame};
 window.OGAME={open,exit:exitGame};
 setTimeout(autoRejoin,1200);
