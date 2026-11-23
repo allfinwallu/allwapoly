@@ -8,6 +8,7 @@
    meneruskan pesan antara iframe <-> OGX lewat postMessage:
      iframe -> induk : {src:'wao', k:'ready'|'net'|'coarse'|'status', ...}
      induk -> iframe : {src:'wao-in', ev:'start'|'in'|'snap'|'cmd', d:...}
+   Layar lebar (landscape) didukung: bingkai memenuhi lebar layar bila rasio layar > 1,15 (sama dengan game).
    Modul untuk online-game.js tersedia di WANO.og (init / show / apply / skip / stop). */
 (()=>{
 const $=id=>document.getElementById(id);
@@ -32,6 +33,13 @@ body.wano-on #vc.og button{padding:6px 9px;font-size:13px}
 body.wano-on #vc.og .vl{max-height:16vh}
 body.wano-on #ogcf{top:calc(8px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
 body.wano-on #ogcp{top:calc(64px + env(safe-area-inset-top,0px))!important;bottom:auto!important;height:min(40vh,300px)!important}
+@media (min-aspect-ratio:23/20){
+#wano .wnf{width:100vw}
+#wano .wnb{left:calc(50% - 112px);top:max(8px,env(safe-area-inset-top))}
+#wano .wnb.wno{left:calc(50% + 4px);top:max(8px,env(safe-area-inset-top))}
+#wano .wnn{left:50%;transform:translateX(-50%);max-width:60%;text-align:center}
+body.wano-on #vc.fx.og{right:50%!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;transform:translateX(50%)}
+}
 `;
 document.head.appendChild(st);
 
