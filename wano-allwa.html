@@ -923,6 +923,15 @@ function audioBytes(encoded){const binary=atob(encoded),bytes=new Uint8Array(bin
 function unlock(){if(!audioStarted){audioStarted=true;try{audio=new(window.AudioContext||window.webkitAudioContext)();for(const k in audioURLs){const u=audioURLs[k];if(u.startsWith('data:')){const binary=atob(u.slice(u.indexOf(',')+1)),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);audio.decodeAudioData(bytes.buffer).catch(e=>{if(k==='jump')return audio.decodeAudioData(audioBytes(jumpOfflineBytes));if(voiceOfflineBytes[k])return audio.decodeAudioData(audioBytes(voiceOfflineBytes[k]));throw e}).then(b=>buffers[k]=b).catch(()=>{})}}}catch(e){}}if(audio){if(muted||mode==='overlay'||mode==='paused')audio.suspend();else audio.resume().catch(()=>{})}music.muted=muted;if(stage===8){music.pause();syncShadowMusic()}if(stage!==8&&!muted&&mode!=='overlay'&&mode!=='paused'&&!document.hidden&&music.src.startsWith('data:'))music.play().catch(()=>{});document.querySelector('.sound-toggle').style.opacity=muted?'.55':'1';document.querySelector('.sound-toggle').setAttribute('aria-label',tr(muted?'unmute':'mute'))}
 function sfx(k){if(muted||!audio||!buffers[k]||clock-(recent[k]||-99)<.07)return;recent[k]=clock;let n=audio.createBufferSource(),g=audio.createGain();g.gain.value=.35;n.buffer=buffers[k];n.connect(g);g.connect(audio.destination);n.start()}
 addEventListener('visibilitychange',()=>{if(document.hidden){stopShadowMusic();audio?.suspend();music.pause();for(let k in keys)keys[k]=false;touch.left=touch.right=touch.jump=false}else{last=performance.now();if(audioStarted)unlock()}});
+/* penjaga suara: AudioContext bisa 'suspended'/'interrupted' (ganti tab, layar mati, iOS) dan buffer bisa gagal didekode */
+(function(){const busy=new Set();
+function fix(){if(!audioStarted||!audio)return;
+if(audio.state!=='running'&&!muted&&!document.hidden&&mode!=='paused'&&mode!=='overlay')audio.resume().catch(()=>{});
+for(const k in audioURLs){if(buffers[k]||busy.has(k))continue;const u=audioURLs[k];if(typeof u!=='string'||!u.startsWith('data:'))continue;busy.add(k);
+try{const bin=atob(u.slice(u.indexOf(',')+1)),by=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);
+audio.decodeAudioData(by.buffer).then(b=>{buffers[k]=b}).catch(()=>{}).then(()=>setTimeout(()=>busy.delete(k),2000))}catch(e){busy.delete(k)}}}
+setInterval(fix,500);
+for(const e of['pointerdown','touchstart','keydown'])addEventListener(e,()=>{if(audio&&audio.state!=='running'&&!muted)audio.resume().catch(()=>{})},{passive:true,capture:true})})();
 
 
 let guidePage=0,guideReturn='title',startKey='start';

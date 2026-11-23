@@ -8,7 +8,7 @@
 const W=window,O={on:false,host:false,seat:0};
 const R={l:0,r:0,j:0,pulse:0,t:0,n:-1};            /* input pemain jauh (dipakai di host) */
 const S={t:0,n:-1,pl:null,fresh:true,mv:[false,false]};              /* snapshot terakhir (dipakai di guest) */
-let evs=[],snN=0,sendT=0,coarseT=0,coarseK='',waiting=false,waitT=0,acc2=0,lastIn='',inN=0,status='',started=false,restartFn=null,nextFn=null;
+let evs=[],evId=0,snN=0,sendT=0,coarseT=0,coarseK='',waiting=false,waitT=0,acc2=0,lastIn='',inN=0,status='',started=false,restartFn=null,nextFn=null;
 const now=()=>performance.now();
 const post=m=>{try{parent.postMessage(Object.assign({src:'wao'},m),'*')}catch(e){}};
 const net=(ev,d)=>post({k:'net',ev,d});
@@ -26,7 +26,7 @@ const API=W.WAO={
     if(now()-R.t>1500)return [false,false,false];       /* teman tak terdengar: berhenti, jangan lari terus */
     const j=!!(R.j||R.pulse);R.pulse=0;
     return [!!R.l,!!R.r,j]},
-  ev(k){if(evs.length<12)evs.push(k)},                  /* efek suara yang terjadi di host, diputar juga di guest */
+  ev(k){evs.push([++evId,k,now()]);if(evs.length>24)evs.shift()},   /* dikirim berulang ±0,8 dtk supaya paket yang hilang tidak membuat suara lenyap */                  /* efek suara yang terjadi di host, diputar juga di guest */
   step(dt){O.host?hostStep(dt):guestStep(dt)}
 };
 
@@ -39,7 +39,7 @@ function sendSnap(){
     pl:players.map(p=>[r1(p.x),r1(p.y),Math.round(p.vx),Math.round(p.vy),+p.ground,p.face,r2(Math.max(0,p.flash)),p.cp,p.cpY]),
     bl:dyn,po:plates.map(p=>+!!p.on),
     sq:[seqStep|0,r1(seqTimer),r2(seqFlash)],sh:[+!!shadowSolved,r1(shadowTimer),r2(shadowFlash)],
-    tk:twinKeys.map(k=>[+!!k.carried,+!!k.secured,+!!k.unlocked]),ev:evs.splice(0)})}
+    tk:twinKeys.map(k=>[+!!k.carried,+!!k.secured,+!!k.unlocked]),ev:(evs=evs.filter(e=>now()-e[2]<800)).map(e=>[e[0],e[1]])})}
 /* progres kasar (stage, checkpoint, gerbang) disimpan ke tabel rooms lewat halaman induk -> untuk masuk lagi & hadiah koin */
 function coarse(){
   const c={stage,ss:r2(stageStart),cp:players.map(p=>p.cp),cpY:players.map(p=>p.cpY),gate:!!gate,liftAuto:!!liftAuto,wallOpen:!!wallOpen,
@@ -95,7 +95,9 @@ function onSnap(s){
     const b=blocks[d[0]];if(!b)continue;
     b._tx=d[1];b._ty=d[2];b.t=d[3];b.drop=d[4];
     if(rebuild){b.x=d[1];b.y=d[2]}}
-  for(const k of s.ev||[])sfx(k);
+  if(s.ev){                                                            /* putar tiap suara sekali (berdasar nomor urut) */
+    if(S.lastEv===undefined){S.lastEv=s.ev.reduce((m,e)=>Math.max(m,e[0]),0)}
+    else for(const e of s.ev)if(e[0]>S.lastEv){S.lastEv=e[0];sfx(e[1])}}
   if(s.m&&mode!=='result'){
     ended=true;show('result');
     textChange('resultTitle',tr('shadow.transition'));textChange('resultText',tr('shadow.victory',{time:format(elapsed)}));textChange('next',tr('replay'));stopShadowMusic()}
