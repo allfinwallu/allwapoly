@@ -72,8 +72,8 @@ function closeUI(full){
 const PATCHES=[
   ["j=keys[i?'ArrowUp':'KeyW']||(selected===i&&touch.jump);if(j&&!p.held)p.buffer=.14;",
    "j=keys[i?'ArrowUp':'KeyW']||(selected===i&&touch.jump);if(window.WAO&&WAO.on){const q=WAO.inp(i);l=q[0];r=q[1];j=q[2]}if(j&&!p.held)p.buffer=.14;",'tombol'],
-  ["function sfx(k){if(muted||!audio||!buffers[k]||clock-(recent[k]||-99)<.07)return;",
-   "function sfx(k){if(window.WAO&&WAO.on&&WAO.host)WAO.ev(k);if(muted||!audio||!buffers[k]||clock-(recent[k]||-99)<.07)return;",'suara'],
+  ["function sfx(k){if(muted||!audio||!buffers[k]||clock-(recent[k]??-99)<(k==='fall'?.65:.07))return;",
+   "function sfx(k){if(window.WAO&&WAO.on&&WAO.host)WAO.ev(k);if(muted||!audio||!buffers[k]||clock-(recent[k]??-99)<(k==='fall'?.65:.07))return;",'suara'],
   ["if(!document.hidden&&mode==='gameplay'){acc+=dt;while(acc>=1/120){update(1/120);acc-=1/120;if(mode!=='gameplay')break}}",
    "if(!document.hidden&&mode==='gameplay'){if(window.WAO&&WAO.on)WAO.step(dt);else{acc+=dt;while(acc>=1/120){update(1/120);acc-=1/120;if(mode!=='gameplay')break}}}",'loop']
 ];
