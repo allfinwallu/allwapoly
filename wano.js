@@ -52,6 +52,47 @@ function closeUI(full){
     call('menuMus')}
 }
 
+
+/* ---------- pemasang tambalan online (supaya HTML dari Mable Studio tidak perlu diubah) ----------
+   Mode online memuat wano-allwa.html apa adanya, memasang 3 tambalan kecil + wao-online.js, lalu menampilkannya.
+   Bila HTML sudah bertambalan (ada id="wao-online"), dipakai langsung. Bila kode game berubah sehingga tambalan
+   tidak cocok, mode online dimatikan dengan pesan jelas (mode offline tetap jalan). */
+const PATCHES=[
+  ["j=keys[i?'ArrowUp':'KeyW']||(selected===i&&touch.jump);if(j&&!p.held)p.buffer=.14;",
+   "j=keys[i?'ArrowUp':'KeyW']||(selected===i&&touch.jump);if(window.WAO&&WAO.on){const q=WAO.inp(i);l=q[0];r=q[1];j=q[2]}if(j&&!p.held)p.buffer=.14;",'tombol'],
+  ["function sfx(k){if(muted||!audio||!buffers[k]||clock-(recent[k]||-99)<.07)return;",
+   "function sfx(k){if(window.WAO&&WAO.on&&WAO.host)WAO.ev(k);if(muted||!audio||!buffers[k]||clock-(recent[k]||-99)<.07)return;",'suara'],
+  ["if(!document.hidden&&mode==='gameplay'){acc+=dt;while(acc>=1/120){update(1/120);acc-=1/120;if(mode!=='gameplay')break}}",
+   "if(!document.hidden&&mode==='gameplay'){if(window.WAO&&WAO.on)WAO.step(dt);else{acc+=dt;while(acc>=1/120){update(1/120);acc-=1/120;if(mode!=='gameplay')break}}}",'loop']
+];
+const cnt=(s,x)=>s.split(x).length-1;
+function patchHtml(h,wao){
+  if(h.indexOf('id="wao-online"')>=0)return {html:h};
+  let s=h;
+  for(const [a,b,name] of PATCHES){
+    if(cnt(s,a)!==1)return {err:'bagian "'+name+'" di game tidak cocok'};
+    s=s.split(a).join(b);
+  }
+  if(cnt(s,'</body>')<1)return {err:'penutup halaman tidak ditemukan'};
+  const i=s.indexOf('</body>');
+  return {html:s.slice(0,i)+'<script id="wao-online">\n'+wao+'\n</script>'+s.slice(i)};
+}
+async function loadOnline(fr){
+  try{
+    const [h,w]=await Promise.all([
+      fetch('wano-allwa.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}),
+      fetch('wao-online.js',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()})]);
+    const o=patchHtml(h,w);
+    if(o.err)return fail('Mode online belum cocok dengan versi game ini ('+o.err+'). Kirim HTML terbaru untuk disesuaikan.');
+    if(fr===FR)fr.srcdoc=o.html;
+  }catch(e){fail('Gagal memuat game untuk mode online. Periksa koneksi lalu coba lagi.')}
+}
+function fail(msg){
+  const b=ROOT&&ROOT.querySelector('.wnn');
+  if(b){b.textContent='⚠️ '+msg;b.style.maxWidth='88%';b.hidden=false}
+  const l=ROOT&&ROOT.querySelector('.wnl');if(l)l.hidden=true;
+}
+
 /* ---------- OFFLINE (1 perangkat) ---------- */
 function open(){
   if(ROOT)return;
@@ -127,7 +168,7 @@ const og={
     if(window.OGX&&window.OGX.sub)window.OGX.sub(d=>{    /* pesan dari teman -> iframe */
       if(FR&&FR.contentWindow&&d&&d.e)try{FR.contentWindow.postMessage({src:'wao-in',ev:d.e,d:d.d},'*')}catch(x){}
     });
-    FR.src='wano-allwa.html?online=1';
+    loadOnline(FR);                                      /* memuat game + memasang tambalan online */
   },
   /* snapshot kasar dari tabel/broadcast (progres + tanda selesai); gerakan harian lewat OGX.net */
   apply(state){CUR=Object.assign({},CUR,state||{})},
@@ -137,5 +178,5 @@ const og={
     closeUI(true);CUR=null;
   }
 };
-window.WANO={open,exit,openOnline,og};
+window.WANO={open,exit,openOnline,og,patch:patchHtml};
 })();
