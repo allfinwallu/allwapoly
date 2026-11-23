@@ -37,11 +37,15 @@ function sendSnap(){
   net('snap',{n:++snN,st:stage,ss:r2(stageStart),el:r2(elapsed),ck:r2(clock),br:r2(bridge),
     g:+gate,la:+liftAuto,wo:+wallOpen,sw:[+switches[0],+switches[1]],ts:templeSteps,m:mode==='result'?1:0,
     pl:players.map(p=>[r1(p.x),r1(p.y),Math.round(p.vx),Math.round(p.vy),+p.ground,p.face,r2(Math.max(0,p.flash)),p.cp,p.cpY]),
-    bl:dyn,po:plates.map(p=>+!!p.on),ev:evs.splice(0)})}
+    bl:dyn,po:plates.map(p=>+!!p.on),
+    sq:[seqStep|0,r1(seqTimer),r2(seqFlash)],sh:[+!!shadowSolved,r1(shadowTimer),r2(shadowFlash)],
+    tk:twinKeys.map(k=>[+!!k.carried,+!!k.secured,+!!k.unlocked]),ev:evs.splice(0)})}
 /* progres kasar (stage, checkpoint, gerbang) disimpan ke tabel rooms lewat halaman induk -> untuk masuk lagi & hadiah koin */
 function coarse(){
   const c={stage,ss:r2(stageStart),cp:players.map(p=>p.cp),cpY:players.map(p=>p.cpY),gate:!!gate,liftAuto:!!liftAuto,wallOpen:!!wallOpen,
-    sw:switches.map(Boolean),ts:templeSteps|0,over:(stage===LEVEL_LENGTHS.length-1&&ended)?1:0};
+    sw:switches.map(Boolean),ts:templeSteps|0,
+    ks:twinKeys.length?twinKeys.map(k=>!!k.secured):[false,false],kl:twinKeys.length?twinKeys.map(k=>!!k.unlocked):[false,false],sh:!!shadowSolved,
+    over:(stage===LEVEL_LENGTHS.length-1&&ended)?1:0};
   if(c.over)c.el=Math.round(elapsed);
   const k=JSON.stringify(c);if(k===coarseK)return;coarseK=k;post({k:'coarse',st:c})}
 function hostStep(dt){
@@ -73,12 +77,16 @@ function onSnap(s){
   if(rebuild){
     S.fresh=false;
     saveState=Object.assign(fresh(s.st,s.ss),{gate:!!s.g,liftAuto:!!s.la,wallOpen:!!s.wo,switches:[!!s.sw[0],!!s.sw[1]],templeSteps:s.ts|0,
+      keySaved:[0,1].map(i=>!!(s.tk&&s.tk[i]&&s.tk[i][1])),keyLocks:[0,1].map(i=>!!(s.tk&&s.tk[i]&&s.tk[i][2])),shadowSolved:!!(s.sh&&s.sh[0]),
       cp:[s.pl[0][7],s.pl[1][7]],cpY:[s.pl[0][8],s.pl[1][8]]});
     build();
     players.forEach((p,i)=>{p.x=s.pl[i][0];p.y=s.pl[i][1]});
     select(O.seat)}
   elapsed=s.el;stageStart=s.ss;bridge=s.br;gate=!!s.g;liftAuto=!!s.la;wallOpen=!!s.wo;
   switches=[!!s.sw[0],!!s.sw[1]];templeSteps=s.ts|0;
+  if(s.sq){seqStep=s.sq[0]|0;seqTimer=+s.sq[1]||0;seqFlash=+s.sq[2]||0}
+  if(s.sh){shadowSolved=!!s.sh[0];shadowTimer=+s.sh[1]||0;shadowFlash=+s.sh[2]||0}
+  if(s.tk)twinKeys.forEach((k,i)=>{const d=s.tk[i];if(d){k.carried=!!d[0];k.secured=!!d[1];k.unlocked=!!d[2]}});
   if(Math.abs(clock-s.ck)>.3)clock=s.ck;
   plates.forEach((p,i)=>{p.on=!!(s.po&&s.po[i])});
   if(stage===0&&gate){const w=blocks.find(b=>b.x===380);if(w){w.y=430;w.h=70}}
@@ -90,7 +98,7 @@ function onSnap(s){
   for(const k of s.ev||[])sfx(k);
   if(s.m&&mode!=='result'){
     ended=true;show('result');
-    textChange('resultTitle',tr('result.title'));textChange('resultText',tr('result.text',{time:format(elapsed)}));textChange('next',tr('replay'))}
+    textChange('resultTitle',tr('shadow.transition'));textChange('resultText',tr('shadow.victory',{time:format(elapsed)}));textChange('next',tr('replay'));stopShadowMusic()}
   else if(!s.m&&mode==='result')show('gameplay')}
 function guestStep(dt){
   const t=now();
@@ -106,6 +114,9 @@ function guestStep(dt){
   for(const b of blocks){
     if(b._tx!==undefined){b.x+=(b._tx-b.x)*f;b.y+=(b._ty-b.y)*f}
     if(b.drop>0)b.drop=Math.max(0,b.drop-dt)}
+  if(stage===8){shadowBeat-=dt;if(shadowBeat<=0){shadowBeat=.25;syncShadowMusic()}      /* musik tahap bayangan ikut berjalan di guest */
+    if(!shadowSolved&&shadowTimer>0)shadowTimer=Math.max(0,shadowTimer-dt);shadowFlash=Math.max(0,shadowFlash-dt)}
+  if(stage===6){seqFlash=Math.max(0,seqFlash-dt);if(!gate&&seqStep>0)seqTimer=Math.max(0,seqTimer-dt)}
   followCamera(dt);updateHUD();
   stat(t-S.t>3000?'lost':'ok')}
 
@@ -119,12 +130,14 @@ function begin(cfg){
   const ld=qs('#loading');let n=0;
   const go=()=>{
     O.on=true;O.seat=cfg.seat|0;O.host=!!cfg.host;
+    try{if(persist){persist.dispose();persist=null}}catch(e){}   /* progres online jangan menimpa simpanan mode offline (localStorage yang sama) */
     document.documentElement.classList.add('wao');
     const sel=W.select;W.select=function(){sel(O.seat)};   /* tiap perangkat hanya memegang 1 pahlawan */
     const st=cfg.state||{};
     saveState=Object.assign(fresh(st.stage|0,+st.ss||0),{
       gate:!!st.gate,liftAuto:!!st.liftAuto,wallOpen:!!st.wallOpen,
       switches:Array.isArray(st.sw)?[!!st.sw[0],!!st.sw[1]]:[false,false],templeSteps:st.ts|0,
+      keySaved:Array.isArray(st.ks)?[!!st.ks[0],!!st.ks[1]]:[false,false],keyLocks:Array.isArray(st.kl)?[!!st.kl[0],!!st.kl[1]]:[false,false],shadowSolved:!!st.sh,
       cp:Array.isArray(st.cp)?[+st.cp[0]||70,+st.cp[1]||116]:[70,116],
       cpY:Array.isArray(st.cpY)?[st.cpY[0]===330?330:500,st.cpY[1]===330?330:500]:[500,500]});
     build();select(O.seat);
@@ -137,7 +150,7 @@ function begin(cfg){
   (function w(){if(!ld||ld.hidden||++n>300)go();else setTimeout(w,50)})()}
 
 const css=document.createElement('style');
-css.textContent='.wao #swap,.wao #help{display:none!important}';
+css.textContent='.wao #swap,.wao #help,.wao #pause{display:none!important}';
 document.head.appendChild(css);
 
 addEventListener('message',e=>{
