@@ -38,7 +38,6 @@ body.wano-on #ogcp{top:calc(64px + env(safe-area-inset-top,0px))!important;botto
 #wano .wnb{left:calc(50% - 112px);top:max(8px,env(safe-area-inset-top))}
 #wano .wnb.wno{left:calc(50% + 4px);top:max(8px,env(safe-area-inset-top))}
 #wano .wnn{left:50%;transform:translateX(-50%);max-width:60%;text-align:center}
-body.wano-on #vc.fx.og{right:50%!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;transform:translateX(50%)}
 }
 `;
 document.head.appendChild(st);
