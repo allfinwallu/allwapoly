@@ -1,0 +1,227 @@
+{
+  "judul": "ALLWA & WANO: 99 Malam",
+  "entry": "index.html",
+  "sourceBuild": "2b95d334151fdb0dad59aed63af467a75d0767e1969121e34d0b51de6166a188",
+  "asetLokal": [
+    "assets/media/23e03c8ce3ee2ab6fc8135a26e43619acaa135bdb328d91dcafe9c143befca48/allwa-kuntilanak-amplop.glb",
+    "assets/media/283bd9776b1a1a66513daac48ec8b8f81c3c10f567337df4b7f8b5579a7d920b/allwa-bambu-patah.m2a",
+    "assets/media/2fcfd1632616a7103092326e3800ef53f0efc956b9fd173366ef86f2e3491589/allwa-genderuwo-proyek.glb",
+    "assets/media/554e9468c1c99bab52967b4707bf09de6c2a18248c1ae7f27f867707ed727c30/u3d_b18d88dec29ebca13040bdff1c5b41e62bd2ee241e9bd235db898a513dd0-554e9468c1c99bab52967b4707bf09de6c2a18248c1ae7f27f867707ed727c30.glb",
+    "assets/media/5f75076762ee1f0f5d12ae3f0ad40da26a505e08087deb5f27edfc93729fdd7e/allwa-tuyul-lari-v2.glb",
+    "assets/media/a8b6f5f96f32408f60c07031d467021151772a5063073a13d8209324d84295d9/allwa-kantong-koin.m2a",
+    "assets/media/af92ae330beb6f63c5272d607afdb284855f4610eb7006e31ecb4e4cc2fbe353/allwa-langkah-berat.m2a",
+    "assets/media/b4809a8fe44f4ade55afa31567179a22ca0fd2fe642ddb472bf6021176e354b6/allwa-pungut.m2a",
+    "assets/media/baef560e6893336e8c60898e45b281ea53bbd1621c5f8d720d78586934df3051/wano-ambil-bahan-v2.glb",
+    "assets/media/bddfb600809f7119e9153453efb791af70cc275429c9adaf0ea5ca8c7a11e667/allwa-idle-santai.glb",
+    "assets/media/eeb04dc9c65737ed4ab5f4ccf2dae43093747cf35fe6a0e198a69d90f9aa8a35/allwa-hutan.m2a",
+    "assets/media/f5e5eeef9241cb0c92e3ab4105bed3dbbb8dcb6ae2ac19a1421813a1af7be386/allwa-bisik-amplop.m2a",
+    "assets/ui/allwa-portrait.png",
+    "assets/ui/wano-portrait.png"
+  ],
+  "files": {
+    "JALANKAN.py": {
+      "bytes": 601,
+      "sha256": "948cec72dc40f337218e5ff892020a66741b989ec54e0b505d55b7f6c6a0de50"
+    },
+    "PETUNJUK.md": {
+      "bytes": 3820,
+      "sha256": "5bd203237b63ae9ee0ed5e4a12237bb8ab9b45fce2c611a6baee7ae9e1eedd55"
+    },
+    "PWA.md": {
+      "bytes": 1995,
+      "sha256": "337bc545a14b54411acc7e7b6d193d8308d6a26ddcb72f264e4c716b420be332"
+    },
+    "assets/media/23e03c8ce3ee2ab6fc8135a26e43619acaa135bdb328d91dcafe9c143befca48/allwa-kuntilanak-amplop.glb": {
+      "bytes": 4981772,
+      "sha256": "23e03c8ce3ee2ab6fc8135a26e43619acaa135bdb328d91dcafe9c143befca48"
+    },
+    "assets/media/283bd9776b1a1a66513daac48ec8b8f81c3c10f567337df4b7f8b5579a7d920b/allwa-bambu-patah.m2a": {
+      "bytes": 18852,
+      "sha256": "283bd9776b1a1a66513daac48ec8b8f81c3c10f567337df4b7f8b5579a7d920b"
+    },
+    "assets/media/2fcfd1632616a7103092326e3800ef53f0efc956b9fd173366ef86f2e3491589/allwa-genderuwo-proyek.glb": {
+      "bytes": 5748868,
+      "sha256": "2fcfd1632616a7103092326e3800ef53f0efc956b9fd173366ef86f2e3491589"
+    },
+    "assets/media/554e9468c1c99bab52967b4707bf09de6c2a18248c1ae7f27f867707ed727c30/u3d_b18d88dec29ebca13040bdff1c5b41e62bd2ee241e9bd235db898a513dd0-554e9468c1c99bab52967b4707bf09de6c2a18248c1ae7f27f867707ed727c30.glb": {
+      "bytes": 1126628,
+      "sha256": "554e9468c1c99bab52967b4707bf09de6c2a18248c1ae7f27f867707ed727c30"
+    },
+    "assets/media/5f75076762ee1f0f5d12ae3f0ad40da26a505e08087deb5f27edfc93729fdd7e/allwa-tuyul-lari-v2.glb": {
+      "bytes": 3854348,
+      "sha256": "5f75076762ee1f0f5d12ae3f0ad40da26a505e08087deb5f27edfc93729fdd7e"
+    },
+    "assets/media/a8b6f5f96f32408f60c07031d467021151772a5063073a13d8209324d84295d9/allwa-kantong-koin.m2a": {
+      "bytes": 15508,
+      "sha256": "a8b6f5f96f32408f60c07031d467021151772a5063073a13d8209324d84295d9"
+    },
+    "assets/media/af92ae330beb6f63c5272d607afdb284855f4610eb7006e31ecb4e4cc2fbe353/allwa-langkah-berat.m2a": {
+      "bytes": 14672,
+      "sha256": "af92ae330beb6f63c5272d607afdb284855f4610eb7006e31ecb4e4cc2fbe353"
+    },
+    "assets/media/b4809a8fe44f4ade55afa31567179a22ca0fd2fe642ddb472bf6021176e354b6/allwa-pungut.m2a": {
+      "bytes": 11328,
+      "sha256": "b4809a8fe44f4ade55afa31567179a22ca0fd2fe642ddb472bf6021176e354b6"
+    },
+    "assets/media/baef560e6893336e8c60898e45b281ea53bbd1621c5f8d720d78586934df3051/wano-ambil-bahan-v2.glb": {
+      "bytes": 5854788,
+      "sha256": "baef560e6893336e8c60898e45b281ea53bbd1621c5f8d720d78586934df3051"
+    },
+    "assets/media/bddfb600809f7119e9153453efb791af70cc275429c9adaf0ea5ca8c7a11e667/allwa-idle-santai.glb": {
+      "bytes": 14201176,
+      "sha256": "bddfb600809f7119e9153453efb791af70cc275429c9adaf0ea5ca8c7a11e667"
+    },
+    "assets/media/eeb04dc9c65737ed4ab5f4ccf2dae43093747cf35fe6a0e198a69d90f9aa8a35/allwa-hutan.m2a": {
+      "bytes": 720666,
+      "sha256": "eeb04dc9c65737ed4ab5f4ccf2dae43093747cf35fe6a0e198a69d90f9aa8a35"
+    },
+    "assets/media/f5e5eeef9241cb0c92e3ab4105bed3dbbb8dcb6ae2ac19a1421813a1af7be386/allwa-bisik-amplop.m2a": {
+      "bytes": 29719,
+      "sha256": "f5e5eeef9241cb0c92e3ab4105bed3dbbb8dcb6ae2ac19a1421813a1af7be386"
+    },
+    "assets/ui/allwa-portrait.png": {
+      "bytes": 58651,
+      "sha256": "07a95275a10c688fa18884bcdce5276a0bfd528e2ee4245eba6e83a8237649b6"
+    },
+    "assets/ui/wano-portrait.png": {
+      "bytes": 55007,
+      "sha256": "81527ab66c04a89c4f5225c0fc1fddbd9d5d88cd288fea72429ea59bd3f2f29c"
+    },
+    "audio.json": {
+      "bytes": 708,
+      "sha256": "8f7258bbefaea29c517a3b4010b249a327ea77539462364a526d9b7742cdbfcf"
+    },
+    "boot.js": {
+      "bytes": 741,
+      "sha256": "681c6c1a500b17a92151fef158f6f4a459f76c432cea73a3995a946a53cfbf2e"
+    },
+    "characters/allwa-pickup.json": {
+      "bytes": 201826,
+      "sha256": "32193b387747666d735ba1e6975cdab0d8c3039ed7969594b396e16f8d6c653f"
+    },
+    "characters/explorer.js": {
+      "bytes": 9220,
+      "sha256": "90710ce031d4805c80cfcb827cbca3b97870ac1cd69c1630dbd41490320e3a24"
+    },
+    "characters/explorer.json": {
+      "bytes": 519,
+      "sha256": "26530d009e2ab88feda1ed3791b901b194213a416e4a3d88106ccffea16aa082"
+    },
+    "characters/night.js": {
+      "bytes": 14395,
+      "sha256": "c64f15057affe7b8b4423e997b5d96886e1527a1acd0a632aa72b24239bcbf45"
+    },
+    "characters/night.json": {
+      "bytes": 1227,
+      "sha256": "65f82e25163060fa547009acf093ecf8133c08bd2094745b45251c92c4b71e50"
+    },
+    "characters/toon.js": {
+      "bytes": 5969,
+      "sha256": "8da6120df18766f72c958bbeb002b432d306d9f86ee4ac066efd804f433540db"
+    },
+    "characters/wano-pickup.json": {
+      "bytes": 347295,
+      "sha256": "cba4dd185f84d97065612cb56b9fc138a582ac9071fadf24802a32efda31563f"
+    },
+    "characters/wano-walk.json": {
+      "bytes": 98108,
+      "sha256": "9ffd78ac7c2c2ba95a1861b2bed156751832afdb45bc3476965ca0ebe7229b10"
+    },
+    "characters/wano.json": {
+      "bytes": 477,
+      "sha256": "0751ab7ffb68e32ebff99a2049798cdc0a8bcb6a45408e1bc2f74de6c8d9ec41"
+    },
+    "engine/scene-objectives.js": {
+      "bytes": 894,
+      "sha256": "73b1fbfe26a7704029eed1d260d66ed6cf3cea14dc4c4c1a55fa5f278f3419e0"
+    },
+    "game-params.json": {
+      "bytes": 1208,
+      "sha256": "cb15c4b806e2826c02c8df9ac18ec7ecb7c33cf8c00132f2414fc10574d11ae6"
+    },
+    "icons/icon-180.png": {
+      "bytes": 13094,
+      "sha256": "2335f9ccf6f64bfd643e7eea78d74a3b2b3c7a8b13a45ff8f307c54b26c4dd83"
+    },
+    "icons/icon-192.png": {
+      "bytes": 14379,
+      "sha256": "2dcf22bac7fa5a7be959c688e40702ad36493a372db9cb1679fa75de8b7304e5"
+    },
+    "icons/icon-512.png": {
+      "bytes": 45762,
+      "sha256": "cbefd84c8a26f76c6476c46ebfd638c9d634c3ba68fd80b3f7e7172f362914fd"
+    },
+    "icons/maskable-512.png": {
+      "bytes": 37921,
+      "sha256": "200c89ccc0ef987cd330685385515c95edf774d427da86cd8a02c561e827ffdd"
+    },
+    "index.html": {
+      "bytes": 3954,
+      "sha256": "6b862574dfd8d09bd6c0ac1bb25e384027ad998b1707e51fd66403c150e276f6"
+    },
+    "mable-assets.js": {
+      "bytes": 2436,
+      "sha256": "9249712a98f7ff0d8a6a50156dbdd540afe31cac8892eaf6b578759b5a24ba22"
+    },
+    "main.js": {
+      "bytes": 34241,
+      "sha256": "51486468bb1350267195cdc690fe22e216a06fe852e557036768badfacf0d761"
+    },
+    "manifest.webmanifest": {
+      "bytes": 658,
+      "sha256": "eecb0b33c8bbd6bf226576a0f5901cb095b46e0fd08aa4767c1101c8370581ff"
+    },
+    "register.js": {
+      "bytes": 383,
+      "sha256": "af9fbcf39b7b42777054950aaf4841e03414d6a1d297ab7b2f5c5b981568cfbd"
+    },
+    "style.css": {
+      "bytes": 11176,
+      "sha256": "515e32b356abdaee9b04f6a94e6a08f9d415502b7945332ee4d5a3a418b01676"
+    },
+    "sw.js": {
+      "bytes": 3608,
+      "sha256": "46960f1aeb7b31f503c93e06badb663df5c39953593a92d7c30e31708ae69147"
+    },
+    "vendor/DRACO-LICENSE.txt": {
+      "bytes": 13898,
+      "sha256": "d3709b0fb4b8a94bbb1d02b8a2e484f258b0d9c5c5a01f940391f3fe662cd1a4"
+    },
+    "vendor/mable-draco.js": {
+      "bytes": 317558,
+      "sha256": "3323e062625f4f1cdd2057051bb93c71f1bcd8aae1bf7695cbdf93a5014d6f3f"
+    },
+    "vendor/rapier/LICENSE": {
+      "bytes": 11343,
+      "sha256": "4c05555705e3efde601fb1252ae48f1d63992af8a8fb8947745b7fa834e8f519"
+    },
+    "vendor/rapier/rapier.mjs": {
+      "bytes": 4340292,
+      "sha256": "02dc6a4e2fffc013bab08fbb44fa68f501d8303615e9afe4c7d89ad4eedda0d0"
+    },
+    "vendor/three/LICENSE": {
+      "bytes": 1081,
+      "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"
+    },
+    "vendor/three/addons/loaders/DRACOLoader.js": {
+      "bytes": 16801,
+      "sha256": "c33fb6d339b14674aa877a009e0dbbff8bc501b3b548d9cbf418cad5b5b59edc"
+    },
+    "vendor/three/addons/loaders/GLTFLoader.js": {
+      "bytes": 114759,
+      "sha256": "010a8c951743eb55c1e26e1c71e43162c5d49c571909fe8ea02ac7cb88c7a077"
+    },
+    "vendor/three/addons/utils/BufferGeometryUtils.js": {
+      "bytes": 35559,
+      "sha256": "a3c7f0ca98f311efc1909cb44268394ddc91ed7e026a2bf57e1e47b7f0c75e4a"
+    },
+    "vendor/three/three.core.min.js": {
+      "bytes": 381124,
+      "sha256": "61ba0df005b05991361d040d8ff670e1aadfd0ce7aeebd1fdb0725957a8957de"
+    },
+    "vendor/three/three.module.min.js": {
+      "bytes": 338908,
+      "sha256": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6"
+    }
+  }
+}

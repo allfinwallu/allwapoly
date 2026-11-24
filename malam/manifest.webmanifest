@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "ALLWA & WANO: 99 Malam",
+  "short_name": "ALLWA & WANO",
+  "description": "Bertahan hidup selama 99 malam di hutan dan Gedung Rakyat yang angker.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14251f",
+  "theme_color": "#344c39",
+  "categories": ["games"],
+  "icons": [
+    {"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

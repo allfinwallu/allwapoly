@@ -1,0 +1,24 @@
+{
+  "id": "allwa-idle-santai",
+  "path": "assets/media/bddfb600809f7119e9153453efb791af70cc275429c9adaf0ea5ca8c7a11e667/allwa-idle-santai.glb",
+  "height": 2.05,
+  "forward": "+Z",
+  "headBone": "bone_5",
+  "rootTracks": [
+    "bone_0.position"
+  ],
+  "rootAnchor": [
+    0.0018550932873040438,
+    0.49220573902130127,
+    0.0274114478379488
+  ],
+  "walkSpeed": 4.5,
+  "clips": {
+    "Idle": "IdleRelaxed"
+  },
+  "relaxedIdle": true,
+  "name": "ALLWA",
+  "extraAnimations": [
+    "./characters/allwa-pickup.json"
+  ]
+}
