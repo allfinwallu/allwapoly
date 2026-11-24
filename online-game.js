@@ -20,7 +20,8 @@ const GM={
   ludo:{n:'Ludo',e:'🎲',max:6,mod:()=>window.LUDO&&window.LUDO.og},
   ut:{n:'Ular Tangga Nusantara',e:'🐍',max:8,mod:()=>window.UT&&window.UT.og},
   uno:{n:'WAUNO',e:'🦅',max:8,mod:()=>window.UNO&&window.UNO.og},
-  wano:{n:'Wano & Allwa',e:'🧭',max:2,mod:()=>window.WANO&&window.WANO.og}};
+  wano:{n:'Wano & Allwa',e:'🧭',max:2,mod:()=>window.WANO&&window.WANO.og},
+  malam:{n:'99 Malam di Gedung Angker',e:'🕯️',max:3,mod:()=>window.MALAM&&window.MALAM.og}};
 const IDLE_MS=30000;                     /* tombol "Lewati Giliran" muncul bila tak ada gerakan selama ini */
 const O=()=>window.ONL;
 const rc=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
@@ -256,6 +257,7 @@ function seatRank(st,k){
       const me=pl[k]?pl[k].pos|0:0;
       return 1+pl.filter((p,i)=>i!==k&&(i===w||(p.pos|0)>me||((p.pos|0)===me&&i<k))).length}
     if(st.g==='wano')return 1;   /* co-op: selesai bersama = keduanya juara 1 */
+    if(st.g==='malam')return st.win?1:3;   /* co-op: bertahan sampai malam ke-99 = semua juara 1 */
     if(st.g==='uno'){const w=st.win,me=pl[k]?pl[k].h.length:99;if(k===w)return 1;
       return 1+pl.filter((p,i)=>i!==k&&(i===w||p.h.length<me||(p.h.length===me&&i<k))).length}
     return winSeat(st)===k?1:2}catch(e){return 2}}
