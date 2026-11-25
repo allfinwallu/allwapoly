@@ -172,6 +172,7 @@ async function onClick(e){
   if(k==='close')hideP();
   else if(k==='google'){try{await O().google()}catch(x){note=msgOf(x);loginView()}}
   else if(k==='saveuser')saveUser();
+  else if(k==='retry'){booted='';open({game})}
   else if(k==='t'){tab=v;note='';res=undefined;render()}
   else if(k==='g'){game=v;try{localStorage.setItem('aw_fgame',v)}catch(x){}render()}
   else if(k==='find')find();
@@ -209,7 +210,7 @@ async function open(o){
   body('<h3>👥 Teman</h3><p>Memuat…</p>');
   for(let i=0;i<50&&booting;i++)await new Promise(r=>setTimeout(r,100));
   const ok=await boot();if(!isOpen)return;
-  if(!ok){uid=null;return render()}
+  if(!ok){if(O().user()){body(`<h3>👥 Teman</h3><div class="frn">${E(note||'Gagal memuat data teman.')}</div><button data-f="retry" style="width:100%;margin-top:8px">🔄 Coba Lagi</button><button class="sec" data-f="close" style="width:100%;margin-top:8px">Tutup</button>`);return}uid=null;return render()}
   await refresh();render()}
 
 /* ---------- jaga tetap sinkron ---------- */
