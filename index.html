@@ -596,7 +596,6 @@ html:has(#game:not([hidden])) body{background:transparent}
 <button data-ut="open" class="big gcard" aria-label="Ular Tangga"><img src="logo-ulartangga.webp" alt="Ular Tangga"><span class="gtap" aria-hidden="true">👆</span></button>
 <button data-uno="open" class="big gcard" aria-label="WAUNO"><img src="logo-wauno.webp" alt="WAUNO"><span class="gtap" aria-hidden="true">👆</span></button>
 <button data-wano="open" class="big gcard" aria-label="Wano &amp; Allwa"><img src="logo-wano-allwa.webp" alt="Wano &amp; Allwa Co-op Adventure"><span class="gtap" aria-hidden="true">👆</span></button>
-<button data-malam="open" class="big gcard" aria-label="99 Malam di Gedung Angker"><img src="logo-99malam.webp" alt="99 Malam di Gedung Angker"><span class="gtap" aria-hidden="true">👆</span></button>
 </div>
 <div id="mph" hidden><div class="mphc"><img class="mphl" src="logo-monopoli.webp" alt="Allwapoly">
 <div class="mpms">
@@ -1218,7 +1217,7 @@ try{$('mlogo').src=document.querySelector('.ldl').src;$('tlogo').src=$('mlogo').
 setupUI();(()=>{const L=$('ld'),K=$('ldtap'),H=document.documentElement;L.hidden=false;H.classList.add('ldon');K.hidden=false;
 const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);K.hidden=true;loading(LD_FIRST,Promise.all([imgReady('icon-512.png'),imgReady('center.jpg')]),null,true).then(()=>{try{window.AWTUT&&AWTUT.auto()}catch(e){}})};
 addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)})();
-</script><script src="supabase-config.js"></script><script src="admin.js"></script><script src="gacha.js"></script><script src="skills.js"></script><script src="gacha-art.js"></script><script src="harian.js"></script><script src="online.js"></script><script src="online-game.js"></script><script src="bot-ai.js"></script><script src="voice.js"></script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><style>
+</script><script src="supabase-config.js"></script><script src="admin.js"></script><script src="gacha.js"></script><script src="skills.js"></script><script src="gacha-art.js"></script><script src="harian.js"></script><script src="online.js"></script><script src="online-game.js"></script><script src="friends.js"></script><script src="bot-ai.js"></script><script src="voice.js"></script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><style>
 #crm,#bcm{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#000a;padding:14px}
 .crc{width:min(92vw,420px);max-height:80vh;overflow-y:auto;background:linear-gradient(#fff6dc,#f9e2b0);color:#3b2314;border:4px solid #3b2314;border-radius:18px;padding:16px;font:600 14px/1.35 'Fredoka',system-ui,sans-serif;text-align:center;box-shadow:0 5px 0 #1e0f07}
 .crc h3{margin:0 0 10px}.crc h4{margin:12px 0 6px;font-size:13px;letter-spacing:.08em;color:#7a5230}
@@ -1359,7 +1358,6 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#of
 <script src="ular.js"></script>
 <script src="uno.js"></script>
 <script src="wano.js"></script>
-<script src="malam.js"></script>
 <script>
 /* ===== DONASI — ISI DATA DI SINI ===== */
 (function(){

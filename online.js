@@ -72,6 +72,7 @@ function loginScreen(msg){
 async function openOnline(){
   try{await syncUser()}catch(e){return loginScreen(e.message)}
   if(!USER)return loginScreen();
+  if(window.FRD&&FRD.open)return FRD.open({game:'mono'});
   menu()}
 
 /* ---------- overlay ---------- */
@@ -145,8 +146,8 @@ function lobby(){
   if(!ON||ON.started)return;
   PFOPEN=0;LBF=1;
   const pl=ON.players||[],tk=(typeof TK!=='undefined'?TK:[]),md=(pl[0]&&pl[0].mode)==='time'?'time':'n';
-  show(`<h3>🌐 Ruang Online</h3><p>Bagikan kode ini ke temanmu:</p><div class="code">${ON.code}</div>
-  <button class="sec" data-o="copy" style="width:auto;padding:6px 12px">📋 Salin kode</button>
+  show(`<h3>🌐 Ruang Online</h3><p>Ajak temanmu langsung dari daftar teman:</p>
+  <button data-o="finv">👥 Undang Teman</button>
   <div class="pls">${pl.map((p,k)=>`<div>${avTag(p,k)} ${E(p.name)}${gcl(p.cls)}${k==0?' (host)':''}${p.id===CID?' — kamu':''}</div>`).join('')}</div>
   ${ON.host?`<div class="gmo" style="display:flex;gap:6px;margin:6px 0"><button class="sec ${md=='n'?'on':''}" data-o="gmode" data-m="n" style="flex:1;${md=='n'?'outline:3px solid #d4163c':''}">🎲 Normal</button><button class="sec ${md=='time'?'on':''}" data-o="gmode" data-m="time" style="flex:1;${md=='time'?'outline:3px solid #d4163c':''}">⏱ Durasi ${roomDur(pl)} Menit</button></div>${md=='time'?`<div class="gdo" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center;margin:4px 0;font-size:13px"><span>Lama main (menit):</span>${[10,15,20,30,45,60,90].map(v=>`<button class="sec" data-o="gdur" data-v="${v}" style="width:auto;padding:5px 9px;${roomDur(pl)==v?'outline:3px solid #d4163c':''}">${v}</button>`).join('')}<label>Atur sendiri <input id="gdoi" type="number" min="5" max="180" step="1" inputmode="numeric" value="${roomDur(pl)}" style="width:60px;text-align:center"> menit</label></div>`:''}`:`<p>Mode: <b>${md=='time'?'⏱ Durasi '+roomDur(pl)+' Menit (aset terbanyak juara)':'🎲 Normal'}</b></p>`}
   ${ON.host?`<button data-o="start" ${pl.length<2?'disabled':''}>▶ Mulai Main (${pl.length} pemain)</button>`:'<p>Menunggu host memulai permainan…</p>'}
@@ -405,6 +406,8 @@ window.ONL={
   on:()=>!!ON&&!!ON.started,
   info:()=>(ON&&ON.started)?{code:ON.code,seat:ON.seat,cid:CID,name:((ON.players||[])[ON.seat]||{}).name}:null,
   sb:()=>sb,
+  hostQuick,joinQuick,out:()=>leaveLobby(),
+  state:()=>ON?{game:'mono',code:ON.code,started:!!ON.started,host:!!ON.host}:null,
   /* dipakai online-game.js (Ludo & Ular Tangga) */
   client:()=>client(),syncUser:()=>syncUser(),user:()=>USER,cid:()=>CID,configured:()=>configured(),google:()=>googleLogin(),
   me:()=>({id:CID,name:(nm()||gName()||'Pemain').slice(0,12),av:myAv(),ph:myPh(),cls:(()=>{try{const c=window.GCH&&GCH.cur();return c?c.id:undefined}catch(e){return undefined}})()}),
@@ -665,7 +668,7 @@ async function joinRoom(){
       const {data,error}=await sb.from('rooms').select('*').eq('code',code).maybeSingle();
       if(error)return menu('Gagal: '+error.message);
       if(!data)return menu('Ruang '+code+' tidak ditemukan.');
-      if(data.players&&data.players[0]&&data.players[0].g)return menu('Kode ini ruang '+({ludo:'Ludo',ut:'Ular Tangga',uno:'WAUNO',wano:'Wano & Allwa',malam:'99 Malam'}[data.players[0].g]||'game lain')+'. Gabung lewat menu game itu (tombol 🌐 Main Online).');
+      if(data.players&&data.players[0]&&data.players[0].g)return menu('Kode ini ruang '+({ludo:'Ludo',ut:'Ular Tangga',uno:'WAUNO',wano:'Wano & Allwa'}[data.players[0].g]||'game lain')+'. Gabung lewat menu game itu (tombol 🌐 Main Online).');
       let pl=data.players||[];let seat=pl.findIndex(p=>p.id===CID);
       if(seat>=0)return enter(code,seat,seat===0,data);
       if(data.status!=='lobby')return menu('Permainan di ruang ini sudah dimulai.');
@@ -676,6 +679,31 @@ async function joinRoom(){
       if(u&&u.length)return enter(code,pl.length-1,false,u[0])}
     menu('Ruang sedang ramai, coba lagi.')}
   catch(e){menu(e.message)}}
+async function hostQuick(){
+  if(!USER)throw new Error('Masuk dulu dengan Google.');
+  const name=(nm()||gName()||'Pemain').slice(0,12);
+  await client();let code,err=null;
+  for(let i=0;i<6;i++){code=rc();const {error}=await sb.from('rooms').insert({code,status:'lobby',players:[mkMe(name,myAv())],ver:0});err=error;if(!error)break;if(error.code!=='23505')break}
+  if(err)throw err;
+  await enter(code,0,true,{ver:0,players:[mkMe(name,myAv())],status:'lobby'});return code}
+async function joinQuick(code){
+  if(!USER)throw new Error('Masuk dulu dengan Google.');
+  const name=(nm()||gName()||'Pemain').slice(0,12);code=String(code||'').toUpperCase();
+  await client();
+  for(let i=0;i<5;i++){
+    const {data,error}=await sb.from('rooms').select('*').eq('code',code).maybeSingle();
+    if(error)throw error;
+    if(!data)throw new Error('Ruang sudah ditutup.');
+    if(data.players&&data.players[0]&&data.players[0].g)throw new Error('Undangan ini untuk game lain.');
+    let pl=data.players||[];const seat=pl.findIndex(p=>p.id===CID);
+    if(seat>=0){await enter(code,seat,seat===0,data);return}
+    if(data.status!=='lobby')throw new Error('Permainan di ruang ini sudah dimulai.');
+    if(pl.length>=8)throw new Error('Ruang penuh (maks. 8 pemain).');
+    pl=[...pl,mkMe(name,freeAv(pl,myAv()))];
+    const {data:u,error:e2}=await sb.from('rooms').update({players:pl,ver:data.ver+1}).eq('code',code).eq('ver',data.ver).select();
+    if(e2)throw e2;
+    if(u&&u.length){await enter(code,pl.length-1,false,u[0]);return}}
+  throw new Error('Ruang sedang ramai, coba lagi.')}
 async function startRoom(){
   if(!ON||!ON.host)return;
   try{for(let i=0;i<5;i++){
@@ -732,6 +760,7 @@ document.addEventListener('click',async e=>{
   else if(k=='start')startRoom();
   else if(k=='out')leaveLobby();
   else if(k=='av'){const ix=ON.players.findIndex(p=>p.id===CID),tk2=ON.players.filter((p,i)=>i!==ix&&p.av!=null).map(p=>p.av);avPick(ix>=0&&ON.players[ix].av!=null?ON.players[ix].av:ix,tk2,changeAv)}
+  else if(k=='finv'){if(window.FRD)FRD.open({invite:1})}
   else if(k=='copy'){try{await navigator.clipboard.writeText(ON.code);o.textContent='✅ Tersalin'}catch(x){o.textContent='Kode: '+ON.code}}
 });
 })();

@@ -20,8 +20,7 @@ const GM={
   ludo:{n:'Ludo',e:'🎲',max:6,mod:()=>window.LUDO&&window.LUDO.og},
   ut:{n:'Ular Tangga Nusantara',e:'🐍',max:8,mod:()=>window.UT&&window.UT.og},
   uno:{n:'WAUNO',e:'🦅',max:8,mod:()=>window.UNO&&window.UNO.og},
-  wano:{n:'Wano & Allwa',e:'🧭',max:2,mod:()=>window.WANO&&window.WANO.og},
-  malam:{n:'99 Malam di Gedung Angker',e:'🕯️',max:3,mod:()=>window.MALAM&&window.MALAM.og}};
+  wano:{n:'Wano & Allwa',e:'🧭',max:2,mod:()=>window.WANO&&window.WANO.og}};
 const IDLE_MS=30000;                     /* tombol "Lewati Giliran" muncul bila tak ada gerakan selama ini */
 const O=()=>window.ONL;
 const rc=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
@@ -65,6 +64,7 @@ function hide(){const e=$('og');if(e)e.hidden=true}
 /* ---------- menu: masuk / buat / gabung ---------- */
 async function open(game){
   if(!GM[game])return;GAME=game;
+  if(window.FRD&&FRD.open)return FRD.open({game});
   if(!O()||!O().configured||!O().configured())
     return show('<h3>🌐 Main Online belum aktif</h3><p>Isi <b>supabase-config.js</b> dengan Project URL dan anon key Supabase, lalu jalankan <b>supabase-setup.sql</b>. Panduan ada di PETUNJUK-ONLINE.md.</p><button class="sec" data-g="close">OK</button>');
   try{await O().syncUser()}catch(e){return loginScreen(e&&e.message)}
@@ -114,6 +114,31 @@ async function join(){
     menu(GAME,'Ruang sedang ramai, coba lagi.')}
   catch(e){menu(GAME,e&&e.message)}}
 
+async function hostQuick(game){
+  if(!GM[game])throw new Error('Game tidak dikenal');GAME=game;
+  await O().client();const me=mk();me.g=GAME;let code,err=null;
+  for(let i=0;i<6;i++){code=rc();const {error}=await SB().from('rooms').insert({code,status:'lobby',players:[me],ver:0});err=error;if(!error)break;if(error.code!=='23505')break}
+  if(err)throw err;
+  enter(code,0,true,{ver:0,status:'lobby',players:[me]});return code}
+async function joinQuick(game,code){
+  if(!GM[game])throw new Error('Game tidak dikenal');GAME=game;code=String(code||'').toUpperCase();
+  await O().client();const me=mk(),g=GM[game];
+  for(let i=0;i<5;i++){
+    const {data,error}=await SB().from('rooms').select('*').eq('code',code).maybeSingle();
+    if(error)throw error;
+    if(!data)throw new Error('Ruang sudah ditutup.');
+    if(kindOf(data)!==game)throw new Error('Undangan ini untuk game lain.');
+    let pl=data.players||[];const seat=pl.findIndex(p=>p.id===me.id);
+    if(seat>=0)return enter(code,seat,seat===0,data);
+    if(data.status!=='lobby')throw new Error('Permainan di ruang ini sudah dimulai.');
+    if(pl.length>=g.max)throw new Error('Ruang penuh (maks. '+g.max+' pemain).');
+    const used=new Set(pl.map(p=>p.av));let a=Number.isInteger(me.av)?me.av:0;if(used.has(a)){a=0;while(used.has(a))a++}me.av=a;
+    pl=[...pl,me];
+    const {data:u,error:e2}=await SB().from('rooms').update({players:pl,ver:data.ver+1}).eq('code',code).eq('ver',data.ver).select();
+    if(e2)throw e2;
+    if(u&&u.length)return enter(code,pl.length-1,false,u[0])}
+  throw new Error('Ruang sedang ramai, coba lagi.')}
+
 /* ---------- koneksi ---------- */
 function leaveNet(){
   chStop();WAH=null;
@@ -159,8 +184,8 @@ const tk=(p,k)=>{const a=p.av!=null?p.av:k;
 function lobby(){
   if(!ON||ON.started)return;
   const g=GM[ON.game],pl=ON.players||[],me=CID();
-  show(`<h3>${g.e} Ruang ${E(g.n)}</h3><p>Bagikan kode ini ke temanmu:</p><div class="code">${E(ON.code)}</div>
-  <button class="sec" data-g="copy" style="width:auto;display:inline-block;padding:6px 12px">📋 Salin kode</button>
+  show(`<h3>${g.e} Ruang ${E(g.n)}</h3><p>Ajak temanmu langsung dari daftar teman:</p>
+  <button data-g="finv">👥 Undang Teman</button>
   <div class="pls">${pl.map((p,k)=>`<div><span class="tkb${p.id===me?' me':''}"${p.id===me?' data-g="av" title="Ganti gambar token"':''}>${tk(p,k)}</span><span>${E(p.name)}${k===0?' (host)':''}${p.id===me?' — kamu':''}</span></div>`).join('')}</div>
   <p style="font-size:12px;margin:6px 0 0">${pl.length}/${g.max} pemain · ketuk gambar tokenmu untuk menggantinya</p>
   ${ON.host?`<button data-g="start" ${pl.length<2?'disabled':''}>▶ Mulai Main (${pl.length} pemain)</button>`:'<p style="margin-top:10px">Menunggu host memulai permainan…</p>'}
@@ -257,7 +282,6 @@ function seatRank(st,k){
       const me=pl[k]?pl[k].pos|0:0;
       return 1+pl.filter((p,i)=>i!==k&&(i===w||(p.pos|0)>me||((p.pos|0)===me&&i<k))).length}
     if(st.g==='wano')return 1;   /* co-op: selesai bersama = keduanya juara 1 */
-    if(st.g==='malam')return st.win?1:3;   /* co-op: bertahan sampai malam ke-99 = semua juara 1 */
     if(st.g==='uno'){const w=st.win,me=pl[k]?pl[k].h.length:99;if(k===w)return 1;
       return 1+pl.filter((p,i)=>i!==k&&(i===w||p.h.length<me||(p.h.length===me&&i<k))).length}
     return winSeat(st)===k?1:2}catch(e){return 2}}
@@ -330,6 +354,7 @@ async function onClick(e){
   else if(k==='join')join();
   else if(k==='start')startRoom();
   else if(k==='out')leaveLobby();
+  else if(k==='finv'){if(window.FRD)FRD.open({invite:1})}
   else if(k==='copy'){try{await navigator.clipboard.writeText(ON.code);o.textContent='✅ Tersalin'}catch(x){o.textContent='Kode: '+ON.code}}
   else if(k==='av'){
     if(!ON||typeof avPick!=='function')return;
@@ -427,6 +452,7 @@ const OGX=window.OGX={on:false,seat:-1,
   net:d=>{try{if(ch&&ON&&ON.rt){const r=ch.send({type:'broadcast',event:'wa',payload:{s:ON.seat,d}});if(r&&r.catch)r.catch(()=>{})}}catch(e){}},
   sub:fn=>{WAH=typeof fn==='function'?fn:null},
   push,exit:exitGame};
-window.OGAME={open,exit:exitGame};
+window.OGAME={open,exit:exitGame,hostQuick,joinQuick,out:()=>leaveLobby(),
+  state:()=>ON?{game:ON.game,code:ON.code,started:!!ON.started,host:!!ON.host}:null};
 setTimeout(autoRejoin,1200);
 })();
