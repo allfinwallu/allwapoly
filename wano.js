@@ -26,19 +26,21 @@ st.textContent=`
 #wano .wnb:active{transform:translateY(3px);box-shadow:0 0 0 #3b2314,inset 0 0 0 2px #f6b73c}
 #wano .wno{top:max(8px,env(safe-area-inset-top));left:calc(max(8px,env(safe-area-inset-left)) + 112px)}
 #wano .wnl{position:absolute;inset:0;display:grid;place-items:center;z-index:2;background:#fff0cd;color:#203e43;font:400 22px 'Lilita One','Fredoka',system-ui,sans-serif;pointer-events:none;transition:opacity .3s}
-#wano .wnn{position:absolute;left:max(8px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 96px);z-index:3;max-width:calc(100% - 220px);text-align:left;font:600 13px/1.25 'Fredoka',system-ui,sans-serif;color:#3b2314;background:#fff6dc;border:3px solid #3b2314;border-radius:12px;padding:5px 10px;box-shadow:0 3px 0 #3b2314;pointer-events:none}
+#wano .wnn{position:absolute;left:max(8px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 50px);z-index:3;max-width:calc(100% - 220px);text-align:left;font:600 13px/1.25 'Fredoka',system-ui,sans-serif;color:#3b2314;background:#fff6dc;border:3px solid #3b2314;border-radius:12px;padding:5px 10px;box-shadow:0 3px 0 #3b2314;pointer-events:none}
 #wano .wnn[hidden]{display:none}
 #wano .wnc{position:absolute;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;max-width:92%;padding:9px 16px;border-radius:16px;background:linear-gradient(#ffd75e,#f6b73c);color:#3b2314;border:3px solid #3b2314;box-shadow:0 5px 0 #1e0f07;font:400 17px 'Lilita One','Fredoka',system-ui,sans-serif;text-align:center;pointer-events:none}
 #wano .wnc[hidden]{display:none}
 #wano .wne{position:absolute;inset:0;z-index:5;display:grid;place-content:center;gap:10px;padding:24px;text-align:center;background:#102018ee;color:#fff6dc;font:400 22px/1.3 'Lilita One','Fredoka',system-ui,sans-serif}
 #wano .wne small{display:block;font:600 14px/1.3 'Fredoka',system-ui,sans-serif;opacity:.9}
-body.wano-on #vc.fx.og{left:auto!important;bottom:auto!important;right:calc(66px + env(safe-area-inset-right,0px))!important;top:calc(8px + env(safe-area-inset-top,0px))!important;max-width:150px!important}
+body.wano-on #vc.fx.og{left:auto!important;bottom:auto!important;right:calc(66px + env(safe-area-inset-right,0px))!important;top:calc(8px + env(safe-area-inset-top,0px))!important;max-width:min(150px,calc(100vw - 66px - 176px))!important}
 body.wano-on #vc.og .vb{justify-content:flex-end}
 body.wano-on #vc.og button{padding:6px 9px;font-size:13px}
 body.wano-on #vc.og .vl{max-height:16vh}
 body.wano-on #ogcf{top:calc(8px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
 body.wano-on #ogcp{top:calc(64px + env(safe-area-inset-top,0px))!important;bottom:auto!important;height:min(40vh,300px)!important}
-#wano .wnb.wnk-b{top:calc(max(8px,env(safe-area-inset-top)) + 50px);font-size:15px;padding:6px 12px}
+#wano .wnb.wnk-b{top:max(8px,env(safe-area-inset-top));left:calc(max(8px,env(safe-area-inset-left)) + 224px);font-size:15px;padding:7px 11px}
+body.wano-on #wano .wnb.wnk-b{left:calc(max(8px,env(safe-area-inset-left)) + 120px);padding:7px 10px}
+body.wano-on #wano .wnk-l{display:none}
 #wano .wnk{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:#0009}
 #wano .wnk-c{width:min(100%,360px);max-height:100%;overflow:auto;background:linear-gradient(#fff6dc,#f9e2b0);color:#3b2314;border:3px solid #3b2314;border-radius:16px;padding:14px 16px;box-shadow:0 5px 0 #1e0f07,inset 0 0 0 2px #f6b73c;font:600 14px/1.35 'Fredoka',system-ui,sans-serif}
 #wano .wnk-c h3{margin:0 0 8px;font:400 22px 'Lilita One','Fredoka',system-ui,sans-serif;text-align:center}
@@ -54,6 +56,8 @@ body.wano-on #ogcp{top:calc(64px + env(safe-area-inset-top,0px))!important;botto
 #wano .wnb{left:calc(50% - 112px);top:max(8px,env(safe-area-inset-top))}
 #wano .wnb.wno{left:calc(50% + 4px);top:max(8px,env(safe-area-inset-top))}
 #wano .wnb.wnk-b{left:calc(50% + 120px);top:max(8px,env(safe-area-inset-top))}
+body.wano-on #wano .wnb.wnk-b{left:calc(50% + 4px)}
+body.wano-on #wano .wnk-l{display:inline}
 #wano .wnn{left:50%;transform:translateX(-50%);max-width:60%;text-align:center}
 }
 `;
@@ -64,7 +68,7 @@ function mkRoot(onl){
   ROOT.innerHTML='<div class="wnf"><iframe title="Wano &amp; Allwa" allow="autoplay" tabindex="0"></iframe><div class="wnl">Menyiapkan petualangan...</div>'+
     '<button class="wnb" type="button" data-wano="exit" aria-label="Kembali ke menu">🏠 Menu</button>'+
     (onl?'':'<button class="wnb wno" type="button" data-wano="online" aria-label="Main online">🌐 Online</button>')+
-    '<button class="wnb wnk-b" type="button" data-wano="coin" aria-label="Info hadiah koin">🪙 Koin</button>'+
+    '<button class="wnb wnk-b" type="button" data-wano="coin" aria-label="Info hadiah koin">🪙<span class="wnk-l"> Koin</span></button>'+
     '<div class="wnn" hidden></div><div class="wnc" hidden></div></div>';
   document.body.appendChild(ROOT);
   FR=ROOT.querySelector('iframe');
