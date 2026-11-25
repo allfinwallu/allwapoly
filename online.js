@@ -146,8 +146,8 @@ function lobby(){
   if(!ON||ON.started)return;
   PFOPEN=0;LBF=1;
   const pl=ON.players||[],tk=(typeof TK!=='undefined'?TK:[]),md=(pl[0]&&pl[0].mode)==='time'?'time':'n';
-  show(`<h3>🌐 Ruang Online</h3><p>Ajak temanmu langsung dari daftar teman:</p>
-  <button data-o="finv">👥 Undang Teman</button>
+  show(`<h3>🌐 Ruang Online</h3><p>Bagikan kode ini ke temanmu, atau undang langsung dari daftar teman:</p><div class="code">${ON.code}</div>
+  <button class="sec" data-o="copy" style="width:auto;padding:6px 12px">📋 Salin kode</button> <button class="sec" data-o="finv" style="width:auto;padding:6px 12px">👥 Undang Teman</button>
   <div class="pls">${pl.map((p,k)=>`<div>${avTag(p,k)} ${E(p.name)}${gcl(p.cls)}${k==0?' (host)':''}${p.id===CID?' — kamu':''}</div>`).join('')}</div>
   ${ON.host?`<div class="gmo" style="display:flex;gap:6px;margin:6px 0"><button class="sec ${md=='n'?'on':''}" data-o="gmode" data-m="n" style="flex:1;${md=='n'?'outline:3px solid #d4163c':''}">🎲 Normal</button><button class="sec ${md=='time'?'on':''}" data-o="gmode" data-m="time" style="flex:1;${md=='time'?'outline:3px solid #d4163c':''}">⏱ Durasi ${roomDur(pl)} Menit</button></div>${md=='time'?`<div class="gdo" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center;margin:4px 0;font-size:13px"><span>Lama main (menit):</span>${[10,15,20,30,45,60,90].map(v=>`<button class="sec" data-o="gdur" data-v="${v}" style="width:auto;padding:5px 9px;${roomDur(pl)==v?'outline:3px solid #d4163c':''}">${v}</button>`).join('')}<label>Atur sendiri <input id="gdoi" type="number" min="5" max="180" step="1" inputmode="numeric" value="${roomDur(pl)}" style="width:60px;text-align:center"> menit</label></div>`:''}`:`<p>Mode: <b>${md=='time'?'⏱ Durasi '+roomDur(pl)+' Menit (aset terbanyak juara)':'🎲 Normal'}</b></p>`}
   ${ON.host?`<button data-o="start" ${pl.length<2?'disabled':''}>▶ Mulai Main (${pl.length} pemain)</button>`:'<p>Menunggu host memulai permainan…</p>'}
@@ -406,7 +406,7 @@ window.ONL={
   on:()=>!!ON&&!!ON.started,
   info:()=>(ON&&ON.started)?{code:ON.code,seat:ON.seat,cid:CID,name:((ON.players||[])[ON.seat]||{}).name}:null,
   sb:()=>sb,
-  hostQuick,joinQuick,out:()=>leaveLobby(),
+  hostQuick,joinQuick,out:()=>leaveLobby(),menu:m=>menu(m),
   state:()=>ON?{game:'mono',code:ON.code,started:!!ON.started,host:!!ON.host}:null,
   /* dipakai online-game.js (Ludo & Ular Tangga) */
   client:()=>client(),syncUser:()=>syncUser(),user:()=>USER,cid:()=>CID,configured:()=>configured(),google:()=>googleLogin(),
@@ -452,6 +452,7 @@ function profile(msg){
   ${c?'<button class="pfdel" data-o="pdel">🗑 Hapus foto saya</button>':''}
   <p style="font-size:12px;margin:8px 0 2px">Foto ini terlihat oleh pemain lain di ruangmu.</p>
   ${msg?`<div class="oerr"${ok?' style="color:#2d8a4e"':''}>${E(msg)}</div>`:''}
+  ${window.FRD&&FRD.mini?FRD.mini():''}<button data-o="ffr">👥 Kelola Teman</button>
   ${inRoom?'':'<button data-o="goonline">🌐 Main Online</button>'}
   <button class="sec" data-o="pback">${inRoom?'Kembali ke Ruang':'Tutup'}</button>
   <button class="pfdel" data-o="logout">Keluar dari akun</button>`)}
@@ -469,6 +470,7 @@ function hub(msg){
   <input id="hn" maxlength="12" placeholder="Username" value="${E(nm()||gName().slice(0,12))}">
   <button data-o="hname">💾 Simpan Username</button>
   <button data-o="profile">📷 Edit Foto Profil</button>
+  ${window.FRD&&FRD.mini?FRD.mini():''}<button data-o="ffr">👥 Kelola Teman</button>
   ${gachaBtn()}
   ${c?`<button class="gachab" data-o="gcol">🎭 Pilih Kelas<small>Dipakai: ${c.e} ${E(c.n)}</small></button>`:''}
   ${msg?`<div class="oerr"${ok?' style="color:#2d8a4e"':''}>${E(msg)}</div>`:''}
@@ -760,6 +762,7 @@ document.addEventListener('click',async e=>{
   else if(k=='start')startRoom();
   else if(k=='out')leaveLobby();
   else if(k=='av'){const ix=ON.players.findIndex(p=>p.id===CID),tk2=ON.players.filter((p,i)=>i!==ix&&p.av!=null).map(p=>p.av);avPick(ix>=0&&ON.players[ix].av!=null?ON.players[ix].av:ix,tk2,changeAv)}
+  else if(k=='ffr'){if(window.FRD)FRD.open({game:'mono'})}
   else if(k=='finv'){if(window.FRD)FRD.open({invite:1})}
   else if(k=='copy'){try{await navigator.clipboard.writeText(ON.code);o.textContent='✅ Tersalin'}catch(x){o.textContent='Kode: '+ON.code}}
 });

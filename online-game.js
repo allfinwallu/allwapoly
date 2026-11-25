@@ -184,8 +184,8 @@ const tk=(p,k)=>{const a=p.av!=null?p.av:k;
 function lobby(){
   if(!ON||ON.started)return;
   const g=GM[ON.game],pl=ON.players||[],me=CID();
-  show(`<h3>${g.e} Ruang ${E(g.n)}</h3><p>Ajak temanmu langsung dari daftar teman:</p>
-  <button data-g="finv">👥 Undang Teman</button>
+  show(`<h3>${g.e} Ruang ${E(g.n)}</h3><p>Bagikan kode ini ke temanmu, atau undang langsung dari daftar teman:</p><div class="code">${E(ON.code)}</div>
+  <button class="sec" data-g="copy" style="width:auto;display:inline-block;padding:6px 12px">📋 Salin kode</button> <button class="sec" data-g="finv" style="width:auto;display:inline-block;padding:6px 12px">👥 Undang Teman</button>
   <div class="pls">${pl.map((p,k)=>`<div><span class="tkb${p.id===me?' me':''}"${p.id===me?' data-g="av" title="Ganti gambar token"':''}>${tk(p,k)}</span><span>${E(p.name)}${k===0?' (host)':''}${p.id===me?' — kamu':''}</span></div>`).join('')}</div>
   <p style="font-size:12px;margin:6px 0 0">${pl.length}/${g.max} pemain · ketuk gambar tokenmu untuk menggantinya</p>
   ${ON.host?`<button data-g="start" ${pl.length<2?'disabled':''}>▶ Mulai Main (${pl.length} pemain)</button>`:'<p style="margin-top:10px">Menunggu host memulai permainan…</p>'}
@@ -452,7 +452,7 @@ const OGX=window.OGX={on:false,seat:-1,
   net:d=>{try{if(ch&&ON&&ON.rt){const r=ch.send({type:'broadcast',event:'wa',payload:{s:ON.seat,d}});if(r&&r.catch)r.catch(()=>{})}}catch(e){}},
   sub:fn=>{WAH=typeof fn==='function'?fn:null},
   push,exit:exitGame};
-window.OGAME={open,exit:exitGame,hostQuick,joinQuick,out:()=>leaveLobby(),
+window.OGAME={open,exit:exitGame,hostQuick,joinQuick,out:()=>leaveLobby(),menu:g=>menu(g),
   state:()=>ON?{game:ON.game,code:ON.code,started:!!ON.started,host:!!ON.host}:null};
 setTimeout(autoRejoin,1200);
 })();
