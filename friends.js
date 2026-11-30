@@ -6,7 +6,7 @@
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const O=()=>window.ONL;
-const G={mono:{n:'Monopoli',e:'🎩'},ludo:{n:'Ludo',e:'🎲'},ut:{n:'Ular Tangga',e:'🐍'},uno:{n:'WAUNO',e:'🦅'},wano:{n:'Wano & Allwa',e:'🧭'},cong:{n:'Congklawa',e:'🐚'}};
+const G={mono:{n:'Monopoli',e:'🎩'},ludo:{n:'Ludo',e:'🎲'},ut:{n:'Ular Tangga',e:'🐍'},uno:{n:'WAUNO',e:'🦅'},wano:{n:'Wano & Allwa',e:'🧭'},catur:{n:'Cawatur',e:'♟️'}};
 const TTL=180000;                       /* undangan berlaku 3 menit */
 let sb=null,uid=null,ME=null,FR=[],INV=[],PRES={},rch=null,pch=null;
 let tab='f',game='mono',res=undefined,note='',lock=0,busy=0,booted='',lastSt='',lastProf='',isOpen=0,booting=0;
