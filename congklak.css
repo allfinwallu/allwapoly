@@ -123,7 +123,7 @@ body.cg-on #fw{z-index:67!important}
 .cg-card h3{display:inline-block;margin:2px 0 10px;padding:4px 20px;font:400 22px 'Lilita One','Fredoka',system-ui,sans-serif;color:#fff;
  background:linear-gradient(#ffa02e,#e8651a 55%,#c0392b);border:3px solid #3b2314;border-radius:16px;box-shadow:0 4px 0 #1e0f07,inset 0 2px 0 #fff6;text-shadow:0 2px 0 #3b2314}
 .cg-card p{margin:0 0 10px;font-size:14px;line-height:1.35;color:#5a3a1a}
-.cg-logo{display:block;width:100%;height:auto;margin:0 auto 8px;mix-blend-mode:multiply;animation:cgfl 3.2s ease-in-out infinite;pointer-events:none}
+.cg-logo{display:block;width:100%;height:auto;margin:0 auto 8px;animation:cgfl 3.2s ease-in-out infinite;pointer-events:none}
 .cg-logo.sm{max-width:230px;animation:none}
 @keyframes cgfl{50%{transform:translateY(-5px) rotate(-.6deg)}}
 .cg-btn{display:block;width:100%;margin:8px 0 0;padding:11px 14px;font-size:16px;color:#fff;text-shadow:0 2px 0 #3b231488;border:3px solid #3b2314;border-radius:15px;
