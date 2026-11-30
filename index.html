@@ -541,9 +541,9 @@ html:has(#game:not([hidden])) body{background:transparent}
 <script src="art.js"></script>
 <script src="gamelan.js"></script>
 <link rel="stylesheet" href="ludo.css">
-<link rel="stylesheet" href="congklak.css">
 <link rel="stylesheet" href="ular.css">
 <link rel="stylesheet" href="uno.css">
+<link rel="stylesheet" href="catur.css">
 <style id="mfx">
 /* ===== animasi logo menu (petunjuk "ketuk logo = mulai main"), dadu melayang, ikon tutorial ===== */
 #dcfx{position:fixed;left:0;top:0;z-index:-1;pointer-events:none}
@@ -596,8 +596,8 @@ html:has(#game:not([hidden])) body{background:transparent}
 <button data-ludo="open" class="big gcard" aria-label="Ludo"><img src="logo-ludo.webp" alt="Ludo"><span class="gtap" aria-hidden="true">👆</span></button>
 <button data-ut="open" class="big gcard" aria-label="Ular Tangga"><img src="logo-ulartangga.webp" alt="Ular Tangga"><span class="gtap" aria-hidden="true">👆</span></button>
 <button data-uno="open" class="big gcard" aria-label="WAUNO"><img src="logo-wauno.webp" alt="WAUNO"><span class="gtap" aria-hidden="true">👆</span></button>
-<button data-cong="open" class="big gcard" aria-label="Congklawa"><img src="logo-congklawa.webp" alt="Congklawa Online &amp; Offline"><span class="gtap" aria-hidden="true">👆</span></button>
 <button data-wano="open" class="big gcard" aria-label="Wano &amp; Allwa"><img src="logo-wano-allwa.webp" alt="Wano &amp; Allwa Co-op Adventure"><span class="gtap" aria-hidden="true">👆</span></button>
+<button data-catur="open" class="big gcard" aria-label="Cawatur"><img src="logo-cawatur.webp" alt="Cawatur"><span class="gtap" aria-hidden="true">👆</span></button>
 </div>
 <div id="mph" hidden><div class="mphc"><img class="mphl" src="logo-monopoli.webp" alt="Allwapoly">
 <div class="mpms">
@@ -643,7 +643,9 @@ const SL=[
 {c:'#8e44ad',tag:'ULAR TANGGA · KARTU & SKILL',em:'🃏',wow:'KARTU!',ic:['❓','💰','🅿️','✨'],h:'Kartu, Parkir & Skill',s:['<b>❓ Kesempatan</b> dan <b>💰 Dana Umum</b>: ambil kartu isu nasional (maju, mundur, lewati giliran, tukar posisi). Ketuk <b>🃏 Kartu</b> untuk melihat semua isinya.','<b>🅿️ Parkir Bebas</b>: lemparan berikutnya kamu boleh <b>memilih angka dadu</b>.','<b>✨ Skill</b> mengikuti kelas gacha-mu. Pasif jalan otomatis, aktif lewat tombol <b>Gunakan Skill</b> sebelum melempar dadu.']},
 {c:'#1f6feb',tag:'ONLINE · LUDO & ULAR TANGGA',em:'🚀',wow:'ONLINE!',ic:['🌐','📋','🚀','👑'],h:'Main Online Ludo & Ular Tangga',s:['Di menu utama ketuk logo <b>Ludo</b> atau <b>Ular Tangga</b>, pilih <b>🌐 Online</b>, lalu masuk dengan <b>akun Google</b>.','<b>Buat ruang</b>, salin <b>kode ruang</b> 📋 dan kirim ke kawan. Kawan memilih <b>Gabung</b> dan memasukkan kode. Host menekan <b>Mulai</b> kalau semua sudah masuk.','Kawan terlalu lama jalan? Muncul tombol <b>⏭ Lewati Giliran</b>. Keluar di tengah permainan = <b>tanpa hadiah koin</b>, jadi tunggu sampai selesai ya.']},
 {c:'#ff2e88',tag:'KELAS & SKILL',em:'🎰',wow:'JACKPOT!',ic:['🎰','⭐','✨','📖'],h:'Cara Gacha',s:['Buka <b>🌐 Main Online → 🎰 Gacha Kelas</b> (perlu akun Google).','Tarik <b>1× (🪙100)</b> atau <b>10× (🪙900)</b>. Kelas dari Common sampai <b>Supreme</b>, bahkan ada <b>Divine Godly</b> (Elite Global) yang super langka: makin tinggi, makin besar uang awal.','Tiap kelas punya <b>skill pasif &amp; aktif</b>. Pakai skill aktif lewat tombol <b>✨ Gunakan Skill</b>. Pilih kelas di <b>📖 Koleksi</b>.']},
-{c:'#ffb800',tag:'KOIN GACHA',em:'🪙',wow:'CUAN!',ic:['🪙','🥇','🥈','🥉'],h:'Cara Dapat Koin',s:['Akun baru langsung dapat <b>🪙100 gratis</b>.','<b>Ludo &amp; Ular Tangga</b> (lawan bot &amp; online): 🥇 juara 1 = <b>🪙500</b>, 🥈 juara 2 = 🪙350, 🥉 juara 3 = 🪙250, lalu 🪙175, 🪙120, dst. Lawan bot syaratnya minimal 1 bot. Hadiah cair sekali per permainan.','<b>Allwapoly lawan bot</b>: menang dapat +40 koin (lebih banyak kalau botnya banyak), cuma ikut main tetap dapat +10.','<b>Allwapoly online</b> (≥ 2 pemain manusia): menang +100 koin, ikut main +30.','<b>Mode ⏱ Durasi</b> (offline, lawan bot &amp; online; lama main bebas kamu atur, 5–180 menit): saat waktu habis, aset terbanyak jadi juara. Koin: juara 1 🪙500, juara 2 🪙350, juara 3 🪙250, dst. menurun.']}
+{c:'#8d5524',tag:'CAWATUR · CATUR 3D',em:'♟️',wow:'SKAK!',ic:['♟️','📷','🤖','🌐'],h:'Cara Main Cawatur',s:['Ketuk logo <b>Cawatur</b>, lalu pilih <b>🤖 Lawan Bot</b> (4 level), <b>👥 2 Pemain</b> atau <b>🌐 Online</b>. Putih = Kerajaan <b>Jawa</b> (jalan duluan), hitam = Kerajaan <b>Minang</b>.','Ketuk bidakmu: <b>titik hijau</b> = bisa jalan, <b>kotak merah</b> = bisa memakan bidak lawan. Geser layar ke atas/bawah (atau ketuk <b>📷 Sudut</b>) untuk memutar sudut kamera 3D.','Aturan catur lengkap: <b>rokade, en passant, promosi pion</b>. Skakmat = menang. Pat, aturan 50 langkah, posisi berulang 3 kali, atau bidak tak cukup = <b>seri</b>.']},
+{c:'#8e44ad',tag:'CAWATUR · SKILL',em:'✨',wow:'SKILL!',ic:['⚡','🛡️','❄️','🔀'],h:'Skill Cawatur (Opsional)',s:['Nyalakan <b>✨ Skill</b> di menu Cawatur sebelum mulai. Tiap pemain boleh <b>1 skill per giliran</b>. Di online, pengaturan milik <b>host</b> yang dipakai.','<b>⚡ Langkah Ganda</b> (jalan 2×, langkah pertama tak boleh skak) · <b>🛡️ Perisai</b> (satu bidakmu kebal dimakan) · <b>❄️ Beku</b> (satu bidak lawan tak bisa jalan).','<b>🔀 Tukar Posisi</b> (tukar dua bidakmu, memakai giliran) dan <b>💡 Petunjuk</b> (3×, saran dari mesin catur). Tiap skill 1× per pemain.']},
+{c:'#ffb800',tag:'KOIN GACHA',em:'🪙',wow:'CUAN!',ic:['🪙','🥇','🥈','🥉'],h:'Cara Dapat Koin',s:['Akun baru langsung dapat <b>🪙100 gratis</b>.','<b>Ludo &amp; Ular Tangga</b> (lawan bot &amp; online): 🥇 juara 1 = <b>🪙500</b>, 🥈 juara 2 = 🪙350, 🥉 juara 3 = 🪙250, lalu 🪙175, 🪙120, dst. Lawan bot syaratnya minimal 1 bot. Hadiah cair sekali per permainan.','<b>Allwapoly lawan bot</b>: menang dapat +40 koin (lebih banyak kalau botnya banyak), cuma ikut main tetap dapat +10.','<b>Allwapoly online</b> (≥ 2 pemain manusia): menang +100 koin, ikut main +30.','<b>Mode ⏱ Durasi</b> (offline, lawan bot &amp; online; lama main bebas kamu atur, 5–180 menit): saat waktu habis, aset terbanyak jadi juara. Koin: juara 1 🪙500, juara 2 🪙350, juara 3 🪙250, dst. menurun.','<b>Cawatur</b>: menang lawan bot level <b>Sedang ke atas</b> = 🪙500 (level Mudah tanpa koin). Online: juara 1 🪙500, juara 2 🪙350.']}
 ];
 const pt=document.getElementById('pt'),tr=document.getElementById('ptt'),dt=document.getElementById('ptd'),nn=document.getElementById('ptn'),sw=pt.querySelector('.pts'),
 prev=pt.querySelector('[data-pt=prev]'),next=pt.querySelector('[data-pt=next]'),go_=pt.querySelector('.ptgo'),sk=pt.querySelector('.ptskip');
@@ -1357,10 +1359,11 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#of
 </script>
 <script src="ludo.js"></script>
 <script src="ludo-skill.js"></script>
-<script src="congklak.js"></script>
 <script src="ular.js"></script>
 <script src="uno.js"></script>
 <script src="wano.js"></script>
+<script src="catur-engine.js"></script>
+<script src="catur.js"></script>
 <script>
 /* ===== DONASI — ISI DATA DI SINI ===== */
 (function(){

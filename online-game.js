@@ -21,7 +21,7 @@ const GM={
   ut:{n:'Ular Tangga Nusantara',e:'🐍',max:8,mod:()=>window.UT&&window.UT.og},
   uno:{n:'WAUNO',e:'🦅',max:8,mod:()=>window.UNO&&window.UNO.og},
   wano:{n:'Wano & Allwa',e:'🧭',max:2,mod:()=>window.WANO&&window.WANO.og},
-  cong:{n:'Congklawa',e:'🐚',max:2,mod:()=>window.CONG&&window.CONG.og}};
+  catur:{n:'Cawatur',e:'♟️',max:2,mod:()=>window.CATUR&&window.CATUR.og}};
 const IDLE_MS=30000;                     /* tombol "Lewati Giliran" muncul bila tak ada gerakan selama ini */
 const O=()=>window.ONL;
 const rc=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
@@ -282,6 +282,7 @@ function seatRank(st,k){
       if(k===w)return 1;
       const me=pl[k]?pl[k].pos|0:0;
       return 1+pl.filter((p,i)=>i!==k&&(i===w||(p.pos|0)>me||((p.pos|0)===me&&i<k))).length}
+    if(st.g==='catur')return st.win===k?1:2;   /* catur: pemenang juara 1, lawan juara 2, seri = keduanya juara 2 */
     if(st.g==='wano')return 1;   /* co-op: selesai bersama = keduanya juara 1 */
     if(st.g==='uno'){const w=st.win,me=pl[k]?pl[k].h.length:99;if(k===w)return 1;
       return 1+pl.filter((p,i)=>i!==k&&(i===w||p.h.length<me||(p.h.length===me&&i<k))).length}
