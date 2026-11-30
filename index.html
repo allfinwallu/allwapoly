@@ -545,6 +545,7 @@ html:has(#game:not([hidden])) body{background:transparent}
 <link rel="stylesheet" href="uno.css">
 <link rel="stylesheet" href="catur.css">
 <link rel="stylesheet" href="congklak.css">
+<link rel="stylesheet" href="billiard.css">
 <style id="mfx">
 /* ===== animasi logo menu (petunjuk "ketuk logo = mulai main"), dadu melayang, ikon tutorial ===== */
 #dcfx{position:fixed;left:0;top:0;z-index:-1;pointer-events:none}
@@ -600,6 +601,7 @@ html:has(#game:not([hidden])) body{background:transparent}
 <button data-wano="open" class="big gcard" aria-label="Wano &amp; Allwa"><img src="logo-wano-allwa.webp" alt="Wano &amp; Allwa Co-op Adventure"><span class="gtap" aria-hidden="true">👆</span></button>
 <button data-catur="open" class="big gcard" aria-label="Cawatur"><img src="logo-cawatur.webp" alt="Cawatur"><span class="gtap" aria-hidden="true">👆</span></button>
 <button data-cong="open" class="big gcard" aria-label="Congklawa"><img src="logo-congklawa.webp" alt="Congklawa"><span class="gtap" aria-hidden="true">👆</span></button>
+<button data-bil="open" class="big gcard" aria-label="Walliard"><img src="logo-bilyard.webp" alt="Walliard"><span class="gtap" aria-hidden="true">👆</span></button>
 </div>
 <div id="mph" hidden><div class="mphc"><img class="mphl" src="logo-monopoli.webp" alt="Allwapoly">
 <div class="mpms">
@@ -1274,12 +1276,6 @@ addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)})();
 #setup .mphc button.mpb{display:block;width:100%;margin:0;padding:10px;font-size:16px;background:linear-gradient(#b07a45,#7a5230)}
 /* ---- tampilan ringkas (v2): logo stiker tanpa kartu, layar awal diperkecil ---- */
 #mgrid{gap:0;align-items:center}
-/* 7 game: Monopoli penuh di atas, sisanya 2 kolom supaya semua kartu (termasuk Congklawa) muat di layar HP tanpa scroll */
-#mgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}
-#mgrid .gcard{max-width:100%!important;margin:0!important;min-width:0}
-#mgrid .gcard:first-child{grid-column:1/-1}
-#mgrid .gcard:first-child img{max-height:74px}
-#mgrid .gcard:not(:first-child) img{max-height:64px}
 #setup button.gcard{display:block;width:auto;max-width:78%;margin:2px auto;padding:0;background:none!important;border:0!important;box-shadow:none!important;text-shadow:none;border-radius:0;transition:transform .12s}
 #setup button.gcard:active{transform:scale(.95)!important;box-shadow:none!important}
 #setup button.gcard img{display:block;margin:0 auto;width:auto;max-width:100%;max-height:74px;object-fit:contain;filter:drop-shadow(0 3px 3px #000b)}
@@ -1373,6 +1369,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#of
 <script src="catur-engine.js"></script>
 <script src="catur.js"></script>
 <script src="congklak.js"></script>
+<script src="billiard.js"></script>
 <script>
 /* ===== DONASI — ISI DATA DI SINI ===== */
 (function(){
