@@ -21,11 +21,13 @@ const GM={
   ut:{n:'Ular Tangga Nusantara',e:'🐍',max:8,mod:()=>window.UT&&window.UT.og},
   uno:{n:'WAUNO',e:'🦅',max:8,mod:()=>window.UNO&&window.UNO.og},
   wano:{n:'Wano & Allwa',e:'🧭',max:2,mod:()=>window.WANO&&window.WANO.og},
-  catur:{n:'Cawatur',e:'♟️',max:2,mod:()=>window.CATUR&&window.CATUR.og}};
+  catur:{n:'Cawatur',e:'♟️',max:2,mod:()=>window.CATUR&&window.CATUR.og},
+  cong:{n:'Congklawa',e:'🐚',max:2,mod:()=>window.CONG&&window.CONG.og},
+  bil:{n:'Walliard',e:'🎱',max:4,mod:()=>window.BIL&&window.BIL.og}};
 const IDLE_MS=30000;                     /* tombol "Lewati Giliran" muncul bila tak ada gerakan selama ini */
 const O=()=>window.ONL;
 const rc=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
-let ON=null,ch=null,poll=0,skT=0,GAME='ludo',WAH=null;   /* WAH: penerima pesan real-time (Wano & Allwa) */
+let ON=null,ch=null,poll=0,skT=0,GAME='ludo',WAH=null,PICKED=0;   /* PICKED: pemain sudah memilih sendiri (buka menu online / buat / gabung) -> autoRejoin tidak boleh menimpa */   /* WAH: penerima pesan real-time (Wano & Allwa) */
 const MOD=()=>ON&&GM[ON.game]&&GM[ON.game].mod();
 const SB=()=>O().sb();
 const CID=()=>O().cid();
@@ -64,7 +66,7 @@ function hide(){const e=$('og');if(e)e.hidden=true}
 
 /* ---------- menu: masuk / buat / gabung ---------- */
 async function open(game){
-  if(!GM[game])return;GAME=game;
+  if(!GM[game])return;GAME=game;PICKED=1;
   if(window.FRD&&FRD.open)return FRD.open({game});
   if(!O()||!O().configured||!O().configured())
     return show('<h3>🌐 Main Online belum aktif</h3><p>Isi <b>supabase-config.js</b> dengan Project URL dan anon key Supabase, lalu jalankan <b>supabase-setup.sql</b>. Panduan ada di PETUNJUK-ONLINE.md.</p><button class="sec" data-g="close">OK</button>');
@@ -84,7 +86,9 @@ function menu(game,msg){
   <button data-g="join">🚪 Gabung / Masuk Lagi</button>
   ${msg?`<div class="oerr">${E(msg)}</div>`:''}<button class="sec" data-g="close">Batal</button>`)}
 function mk(){const me=O().me(),v=(($('ogn')&&$('ogn').value)||'').trim();if(v)LS('aw_oname',v);
-  const o={id:me.id,name:v||me.name||'Pemain',av:me.av};if(me.ph)o.ph=me.ph;if(me.cls)o.cls=me.cls;return o}
+  const o={id:me.id,name:v||me.name||'Pemain',av:me.av};if(me.ph)o.ph=me.ph;if(me.cls)o.cls=me.cls;
+  if(GAME==='bil'){try{o.v=window.BIL.variant()}catch(e){}}   /* Walliard: aturan yang dipilih host (nine | team) */
+  return o}
 const getCode=()=>(($('ogc')&&$('ogc').value)||'').trim().toUpperCase();
 const kindOf=r=>{const g=r&&r.players&&r.players[0]&&r.players[0].g;return g||''};
 
@@ -116,13 +120,13 @@ async function join(){
   catch(e){menu(GAME,e&&e.message)}}
 
 async function hostQuick(game){
-  if(!GM[game])throw new Error('Game tidak dikenal');GAME=game;
+  if(!GM[game])throw new Error('Game tidak dikenal');GAME=game;PICKED=1;
   await O().client();const me=mk();me.g=GAME;let code,err=null;
   for(let i=0;i<6;i++){code=rc();const {error}=await SB().from('rooms').insert({code,status:'lobby',players:[me],ver:0});err=error;if(!error)break;if(error.code!=='23505')break}
   if(err)throw err;
   enter(code,0,true,{ver:0,status:'lobby',players:[me]});return code}
 async function joinQuick(game,code){
-  if(!GM[game])throw new Error('Game tidak dikenal');GAME=game;code=String(code||'').toUpperCase();
+  if(!GM[game])throw new Error('Game tidak dikenal');GAME=game;PICKED=1;code=String(code||'').toUpperCase();
   await O().client();const me=mk(),g=GM[game];
   for(let i=0;i<5;i++){
     const {data,error}=await SB().from('rooms').select('*').eq('code',code).maybeSingle();
@@ -188,9 +192,10 @@ function lobby(){
   show(`<h3>${g.e} Ruang ${E(g.n)}</h3><p>Bagikan kode ini ke temanmu, atau undang langsung dari daftar teman:</p><div class="code">${E(ON.code)}</div>
   <button class="sec" data-g="copy" style="width:auto;display:inline-block;padding:6px 12px">📋 Salin kode</button> <button class="sec" data-g="finv" style="width:auto;display:inline-block;padding:6px 12px">👥 Undang Teman</button>
   <div class="pls">${pl.map((p,k)=>`<div><span class="tkb${p.id===me?' me':''}"${p.id===me?' data-g="av" title="Ganti gambar token"':''}>${tk(p,k)}</span><span>${E(p.name)}${k===0?' (host)':''}${p.id===me?' — kamu':''}</span></div>`).join('')}</div>
-  <p style="font-size:12px;margin:6px 0 0">${pl.length}/${g.max} pemain · ketuk gambar tokenmu untuk menggantinya</p>
+  ${lobInfo(pl)}<p style="font-size:12px;margin:6px 0 0">${pl.length}/${g.max} pemain · ketuk gambar tokenmu untuk menggantinya</p>
   ${ON.host?`<button data-g="start" ${pl.length<2?'disabled':''}>▶ Mulai Main (${pl.length} pemain)</button>`:'<p style="margin-top:10px">Menunggu host memulai permainan…</p>'}
   <button class="sec" data-g="out">Keluar Ruang</button>`)}
+function lobInfo(pl){try{const m=MOD();return m&&m.info?'<p style="font-size:13px;margin:8px 0 0;line-height:1.4">'+m.info(pl)+'</p>':''}catch(e){return ''}}
 async function changeAv(a){
   if(!ON||ON.started)return;
   try{for(let i=0;i<4;i++){
@@ -282,6 +287,7 @@ function seatRank(st,k){
       if(k===w)return 1;
       const me=pl[k]?pl[k].pos|0:0;
       return 1+pl.filter((p,i)=>i!==k&&(i===w||(p.pos|0)>me||((p.pos|0)===me&&i<k))).length}
+    if(st.g==='bil'){if(st.v==='team'&&st.wt>=0)return (k%2)===st.wt?1:2;return st.win===k?1:2}   /* Walliard: tim pemenang sama-sama juara 1 */
     if(st.g==='catur')return st.win===k?1:2;   /* catur: pemenang juara 1, lawan juara 2, seri = keduanya juara 2 */
     if(st.g==='wano')return 1;   /* co-op: selesai bersama = keduanya juara 1 */
     if(st.g==='uno'){const w=st.win,me=pl[k]?pl[k].h.length:99;if(k===w)return 1;
@@ -338,10 +344,13 @@ function exitGame(){
   leaveNet();
   try{m&&m.stop()}catch(e){}
   hide()}
+/* sudah ada ruang aktif, atau layar menu/lobi online sedang terbuka = pemain sedang memilih sendiri -> jangan ditimpa */
+const busyNow=()=>{const e=$('og');return !!PICKED||!!ON||!!(e&&!e.hidden)};
 async function autoRejoin(){
-  const sv=LS('aw_og');if(!sv||!sv.playing||!O()||!O().configured||!O().configured())return;
-  try{await O().syncUser();if(!O().user())return;
+  const sv=LS('aw_og');if(!sv||!sv.playing||busyNow()||!O()||!O().configured||!O().configured())return;
+  try{await O().syncUser();if(busyNow()||!O().user())return;
     const {data}=await SB().from('rooms').select('*').eq('code',sv.code).maybeSingle();
+    if(busyNow())return;   /* selama menunggu jaringan, pemain mungkin sudah membuat/masuk ruang baru */
     if(!data||data.status!=='playing'||!data.state||data.state.over||kindOf(data)!==sv.game){LS('aw_og',null);return}
     const seat=(data.players||[]).findIndex(p=>p.id===CID());if(seat<0){LS('aw_og',null);return}
     GAME=sv.game;enter(sv.code,seat,seat===0,data)}
@@ -392,7 +401,17 @@ function chCss(){if($('ogchcss'))return;const s=document.createElement('style');
 #ogbub .bb{max-width:min(78vw,300px);background:#fff6dc;color:#3b2314;border:3px solid #1f6feb;border-radius:16px 16px 16px 4px;padding:5px 11px;font:600 14px/1.3 'Fredoka',system-ui,sans-serif;box-shadow:0 4px 14px #0004;word-break:break-word;transition:opacity 1.1s ease,transform 1.1s ease;animation:ogbbin .25s ease-out}
 #ogbub .bb.me{align-self:flex-end;border-radius:16px 16px 4px 16px}
 #ogbub .bb.out{opacity:0;transform:translateY(-8px)}
-@keyframes ogbbin{from{opacity:0;transform:scale(.85) translateY(8px)}}`;document.head.appendChild(s)}
+@keyframes ogbbin{from{opacity:0;transform:scale(.85) translateY(8px)}}
+/* DOCK: game (mis. Walliard) menyediakan baris sendiri -> chat tidak melayang di atas papan */
+#ogcf.dk{position:relative;right:auto;bottom:auto;z-index:auto;flex:none;width:42px;height:42px;font-size:20px;box-shadow:0 3px 0 #3b2314}
+#ogcp.dk{position:static;width:auto;height:min(32vh,220px);margin:0 10px 6px;z-index:auto;box-shadow:0 3px 0 #1e0f07;border-radius:14px;border-width:3px}
+#ogbub.dk{position:absolute;left:0;right:0;top:0;bottom:0;z-index:5;flex-direction:row;align-items:center;justify-content:center;gap:0;padding:0 58px 0 10px}
+#ogbub.dk .bb{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;padding:4px 10px;border-radius:12px}
+#ogbub.dk .bb:not(:last-child){display:none}
+#ogbub.dk .bb.me{align-self:center}`;document.head.appendChild(s)}
+/* pindahkan tombol chat, panel chat & bubble ke dock milik game yang sedang berjalan */
+function redock(){const m=MOD(),d=m&&m.dock&&m.dock();if(!d)return;
+  [['ogcf',d.c],['ogcp',d.p],['ogbub',d.b]].forEach(([id,host])=>{const e=$(id);if(e&&host){if(e.parentNode!==host)host.appendChild(e);e.classList.add('dk')}})}
 const chVis=()=>{const p=$('ogcp');return !!p&&!p.hidden};
 const chAv=s=>{const p=ON&&(ON.players||[])[s];return p&&s>=0&&s<8?`<span class="ogav">${tk(p,s)}</span>`:''};
 function chUI(){chCss();if($('ogcf'))return;
@@ -401,7 +420,7 @@ function chUI(){chCss();if($('ogcf'))return;
   p.innerHTML='<div class="ogh"><span>💬 Chat Ruang</span><button type="button" data-oc="tg" aria-label="Tutup chat">✕</button></div><div id="ogcl"></div><div class="chq">'+
     ['😂','😭','😜','😘','🤌🏻','✌🏻','👏','😡','💸','🔥','GG'].map(e=>`<button type="button" data-oc="q" data-e="${e}">${e}</button>`).join('')+
     '</div><div class="chi"><input id="ogci" maxlength="140" placeholder="Ketik pesan ke pemain lain…" autocomplete="off" enterkeyhint="send"><button type="button" data-oc="send">Kirim</button></div>';
-  document.body.appendChild(p);chDraw()}
+  document.body.appendChild(p);redock();chDraw()}
 function chDraw(){const l=$('ogcl');if(!l)return;
   l.innerHTML=CH.msgs.map(m=>`<div class="cm${ON&&m.seat===ON.seat?' me':''}">${chAv(m.seat)} <b style="color:${SEATC[m.seat]||'inherit'}">${E(m.name)}</b> ${E(m.msg)}</div>`).join('')||'<div class="ce">Belum ada pesan. Sapa temanmu!</div>';
   l.scrollTop=l.scrollHeight;const n=$('ogcb');if(n){n.hidden=!CH.unread;n.textContent=CH.unread>9?'9+':CH.unread}}
@@ -410,7 +429,7 @@ function chToggle(){const p=$('ogcp');if(!p)return;p.hidden=!p.hidden;
     const i=$('ogci');if(i&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))try{i.focus({preventScroll:true})}catch(e){}}
   else chDraw()}
 /* bubble chat: muncul di atas layar lalu memudar (saat panel chat tertutup) */
-function chBub(m){let c=$('ogbub');if(!c){c=document.createElement('div');c.id='ogbub';document.body.appendChild(c)}
+function chBub(m){let c=$('ogbub');if(!c){c=document.createElement('div');c.id='ogbub';document.body.appendChild(c);redock()}
   const col=SEATC[m.seat]||'#1f6feb',d=document.createElement('div');d.className='bb'+(ON&&m.seat===ON.seat?' me':'');d.style.borderColor=col;
   d.innerHTML=`${chAv(m.seat)} <b style="color:${col}">${E(m.name)}</b> ${E(m.msg)}`;
   c.appendChild(d);while(c.children.length>4)c.firstChild.remove();
@@ -453,6 +472,7 @@ const OGX=window.OGX={on:false,seat:-1,
   /* Wano & Allwa: kirim/terima pesan real-time lewat channel ruang yang sama (hanya broadcast, tanpa tulis tabel) */
   net:d=>{try{if(ch&&ON&&ON.rt){const r=ch.send({type:'broadcast',event:'wa',payload:{s:ON.seat,d}});if(r&&r.catch)r.catch(()=>{})}}catch(e){}},
   sub:fn=>{WAH=typeof fn==='function'?fn:null},
+  dock:()=>{try{const m=MOD();return m&&m.dock?m.dock():null}catch(e){return null}},redock,
   push,exit:exitGame};
 window.OGAME={open,exit:exitGame,hostQuick,joinQuick,out:()=>leaveLobby(),menu:g=>menu(g),
   state:()=>ON?{game:ON.game,code:ON.code,started:!!ON.started,host:!!ON.host}:null};

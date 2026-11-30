@@ -33,6 +33,7 @@ function getIce(){
 /* info ruang: Monopoli (ONL.info) atau Ludo/Ular Tangga online (OGX.info) */
 const INFO=()=>{const a=window.ONL&&ONL.info&&ONL.info();if(a)return a;try{return (window.OGX&&OGX.info&&OGX.info())||null}catch(e){return null}};
 const OGM=()=>!(window.ONL&&ONL.info&&ONL.info())&&!!INFO();
+const DK=()=>{try{return (window.OGX&&OGX.dock&&OGX.dock())||null}catch(e){return null}};   /* dock milik game (Walliard): voice menempel di bawah meja */
 const SBC=()=>(window.ONL&&ONL.sb&&ONL.sb())||(window.OGX&&OGX.sb&&OGX.sb())||null;
 const say=t=>{try{if(typeof showErr==='function')return showErr(t)}catch(e){}alert(t)};
 const send=(to,type,data,rs)=>{try{ch&&ch.send({type:'broadcast',event:'sig',payload:{from:me.cid,to,type,data,rs:rs?1:0}})}catch(e){}};
@@ -148,8 +149,19 @@ function css(){const s=document.createElement('style');s.textContent=`#xr{displa
 #vc.fx.og{left:8px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:100001;flex:none;min-width:0;max-width:min(210px,calc(100vw - 80px))}
 #vc.og button{padding:8px 10px;font-size:14px;border:2px solid #3b2314;box-shadow:0 3px 0 #3b2314}
 #vc.og .vl{font-size:12px;max-height:22vh;overflow:auto}
-#vc .vl{display:flex;flex-direction:column;gap:2px;background:#000a;color:#fff;border-radius:12px;padding:6px 10px;font-size:13px}`;document.head.appendChild(s)}
-function place(){const c=$$('vc'),x=$$('xt');if(!c)return;
+#vc .vl{display:flex;flex-direction:column;gap:2px;background:#000a;color:#fff;border-radius:12px;padding:6px 10px;font-size:13px}
+#vc.dk{position:static;flex:1;min-width:0;max-width:none;flex-direction:row;align-items:center;gap:6px}
+#vc.dk .vb{flex-wrap:nowrap;flex:none}
+#vc.dk button{padding:7px 10px;font-size:14px;border-radius:12px;border:2px solid #0b3a1d;box-shadow:0 3px 0 #0b3a1d;white-space:nowrap}
+#vc.dk .vb .tx,#vc.dk .vr .vt{display:none}
+#vc.dk .vr{flex:none;flex-wrap:nowrap;gap:3px;font-size:14px}
+#vc.dk .vr input{width:56px;min-width:0;flex:none}
+#vc.dk .vl{flex:1;min-width:0;flex-direction:row;align-items:center;gap:10px;overflow-x:auto;white-space:nowrap;padding:5px 10px;font-size:12px;max-height:none;scrollbar-width:none}
+#vc.dk .vl::-webkit-scrollbar{display:none}
+#vc.dk .vl>div{flex:none}`;document.head.appendChild(s)}
+function place(){const c=$$('vc'),x=$$('xt');if(!c)return;const dk=DK();
+  if(OGM()&&dk&&dk.v){c.classList.remove('fx','og');c.classList.add('dk');c.dataset.p='0';if(c.parentNode!==dk.v)dk.v.appendChild(c);return}   /* Walliard: di baris dock, tidak menutupi meja */
+  c.classList.remove('dk');
   if(OGM()){c.classList.add('fx','og');c.dataset.p='0';if(c.parentNode!==document.body)document.body.appendChild(c);return}   /* Ludo / Ular Tangga: melayang di kiri-bawah layar */
   c.classList.remove('og');
   if(x&&x.parentNode){let w=$$('xr');if(!w){w=document.createElement('div');w.id='xr';x.parentNode.insertBefore(w,x);w.appendChild(x)}
@@ -165,8 +177,8 @@ function ui(){const inf=INFO();let c=$$('vc');
   c.hidden=!inf;if(!inf){c.dataset.sig='';return}
   const sig=(joined?1:0)+'|'+(muted?1:0);
   if(c.dataset.sig!==sig){c.dataset.sig=sig;
-    c.innerHTML=`<div class="vb"><button data-v="j">${joined?'🎧 Keluar Voice':'🎤 Voice'}</button>${joined?`<button data-v="m">${muted?'🔇 Bisu':'🎙️ Aktif'}</button>`:''}</div>`+
-      (joined?`<label class="vr">🔊 Volume<input type="range" id="vv" min="0" max="100" value="${Math.round(VOL*100)}" aria-label="Volume suara pemain"></label><div class="vl" id="vlst"></div>`:'')}
+    c.innerHTML=`<div class="vb"><button data-v="j" aria-label="${joined?'Keluar voice':'Mulai voice'}">${joined?'🎧<span class="tx"> Keluar Voice</span>':'🎤 Voice'}</button>${joined?`<button data-v="m" aria-label="Bisukan mikrofon">${muted?'🔇':'🎙️'}<span class="tx"> ${muted?'Bisu':'Aktif'}</span></button>`:''}</div>`+
+      (joined?`<label class="vr">🔊<span class="vt"> Volume</span><input type="range" id="vv" min="0" max="100" value="${Math.round(VOL*100)}" aria-label="Volume suara pemain"></label><div class="vl" id="vlst"></div>`:'')}
   lst()}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='vv'){VOL=e.target.value/100;try{localStorage.setItem('aw_vvol',VOL)}catch(x){}applyVol()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v]');if(!b)return;
@@ -180,5 +192,5 @@ setInterval(()=>{const inf=INFO();
       if(P.st==='connected'){P.t=Date.now();return}
       if(Date.now()-P.t>(P.st==='failed'?8000:15000))retry(id)});
     if(tk%3===0&&me&&me.names)Object.keys(me.names).forEach(id=>{if(id!==me.cid&&!rdy[id])send(id,'VOICE_READY')})}
-  const c=$$('vc'),md=OGM()?'o':'m';if(c&&c.dataset.m!==md){c.dataset.m=md;place()}else if(c&&md==='m'&&c.dataset.p!=='1'&&$$('xt'))place();if(!c||c.hidden===!!inf)ui()},1000);
+  const c=$$('vc'),dk=DK(),md=OGM()?(dk&&dk.v?'d':'o'):'m';if(c&&c.dataset.m!==md){c.dataset.m=md;place()}else if(c&&md==='d'&&c.parentNode!==dk.v)place();else if(c&&md==='m'&&c.dataset.p!=='1'&&$$('xt'))place();if(!c||c.hidden===!!inf)ui()},1000);
 })();

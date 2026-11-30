@@ -1,6 +1,7 @@
-/* ===== BILYARWA — gaya overlay bilyard 9-Ball Nusantara ===== */
-#bl{position:fixed;inset:0;z-index:66;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#3b2210,#150b05 70%);color:#fff;font-family:'Fredoka','Baloo 2',Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;padding-top:env(safe-area-inset-top,0)}
+/* ===== WALLIARD — gaya overlay bilyard Nusantara (9-Ball & Tim 8-Ball) ===== */
+#bl{position:fixed;inset:0;z-index:66;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#3b2210,#150b05 70%);color:#fff;font-family:'Fredoka','Baloo 2',Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;padding-top:env(safe-area-inset-top,0)}
 #bl[hidden],#bl [hidden]{display:none!important}
+#bl input,#bl textarea{-webkit-user-select:text;user-select:text}
 body.bl-on #fw{z-index:67!important}
 #bl button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bl-top{display:flex;align-items:center;gap:8px;padding:8px 10px 4px}
@@ -21,24 +22,46 @@ body.bl-on #fw{z-index:67!important}
 .bl-bt.out{opacity:.18;filter:grayscale(.7);transform:scale(.8)}
 .bl-bt.nx{outline:2px solid #ffd75e;outline-offset:1px;animation:blp 1s ease-in-out infinite}
 @keyframes blp{50%{transform:scale(1.18)}}
+/* --- tray mode tim: dua kartu (Besar | Kecil), masing-masing 7 bola + bola 8 --- */
+.bl-tray.tm{align-items:stretch;gap:8px}
+.bl-tm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding:3px 6px 4px;border-radius:12px;background:#0005;border:2px solid #ffffff1a;opacity:.62;transition:.2s}
+.bl-tm.on,.bl-tm.win{opacity:1;border-color:var(--tc);box-shadow:0 0 12px var(--tc)}
+.bl-tn{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;line-height:1.2;min-height:20px}
+.bl-tn em{font-style:normal;font-weight:700;color:var(--tc);margin-right:2px}
+.bl-tn .mb{font-weight:600;font-size:11.5px;padding:1px 7px;border-radius:99px;background:#ffffff14;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl-tn .mb.on{background:#ffd75e;color:#3a2200;box-shadow:0 0 8px #ffd75e88}
+.bl-tm .bl-bs{padding:0;background:none;border:0;gap:2px;flex-wrap:nowrap;justify-content:space-between}
+.bl-tm .bl-bt{width:18px;height:18px;font-size:9px;line-height:18px;flex:none}
+.bl-tm .bl-bt.k8{opacity:.5;margin-left:3px;background:radial-gradient(circle at 35% 30%,#555,#000 70%)}
+.bl-tm .bl-bt.k8.nx{opacity:1}
+.bl-tm .bl-bt.k8.out{opacity:.18}
 .bl-stage{position:relative;min-height:0;overflow:hidden}
 #bl-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-.bl-bot{display:flex;align-items:center;gap:6px;min-width:0;justify-content:center;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0));min-height:62px}
-.bl-hint{font-size:13px;opacity:.85;text-align:center;flex:1}
-.bl-ab{flex:none;width:42px;height:46px;border-radius:14px;border:2px solid #e9c46a;background:#4a2b0f;color:#ffe9a8;font-size:18px;box-shadow:0 3px 0 #1d1006;touch-action:none}
+/* --- baris kontrol: tanpa tombol power & tombol pukul (tarik & lepas stik di meja) --- */
+.bl-bot{display:flex;align-items:center;gap:6px;min-width:0;justify-content:center;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0));min-height:54px}
+#bl.bl-net .bl-bot{padding-bottom:4px}
+.bl-hint{font-size:13px;opacity:.9;text-align:center;flex:1;line-height:1.25}
+.bl-hint b{color:#ffd75e}
+.bl-ab{flex:none;width:42px;height:42px;border-radius:14px;border:2px solid #e9c46a;background:#4a2b0f;color:#ffe9a8;font-size:18px;box-shadow:0 3px 0 #1d1006;touch-action:none}
 .bl-ab:active{transform:translateY(2px);box-shadow:0 1px 0 #1d1006}
-.bl-pw{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:#0007;border:1px solid #e9c46a66;border-radius:14px;padding:6px 8px}
-.bl-pw b{flex:none;width:36px;text-align:right;font-size:13px;color:#ffd75e}
-.bl-pw input{flex:1;min-width:0;height:26px;accent-color:#ffb300}
 .bl-go{flex:none;border:3px solid #fff;border-radius:16px;background:linear-gradient(#3ddc84,#12a150);color:#fff;font-size:15px;font-weight:700;padding:11px 12px;box-shadow:0 4px 0 #0a6b34;text-shadow:0 1px 2px #0006;letter-spacing:.02em}
 .bl-go:active{transform:translateY(3px);box-shadow:0 1px 0 #0a6b34}
 .bl-go.big{width:100%;font-size:19px;padding:13px;margin-top:10px}
+/* --- DOCK online: chat & voice menempel di bawah meja (bukan melayang di atas papan) --- */
+.bl-chatrow{min-width:0}
+.bl-soc{display:none;position:relative;align-items:center;gap:8px;min-width:0;padding:2px 10px calc(8px + env(safe-area-inset-bottom,0));min-height:46px}
+#bl.bl-net .bl-soc{display:flex}
+.bl-sv{flex:1;min-width:0;display:flex;align-items:center}
+.bl-sc{flex:none;display:flex;align-items:center}
+/* --- hub --- */
 .bl-hub{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;background:radial-gradient(120% 90% at 50% 0%,#3b2210,#150b05 70%)}
 .bl-hc{width:min(440px,100%);margin:auto;text-align:center}
-.bl-lg{width:min(330px,88%);margin:0 auto;padding:10px 12px 6px;background:linear-gradient(#fffdf5,#fff0cc);border:3px solid #e9c46a;border-radius:18px;box-shadow:0 4px 0 #1d1006,0 8px 18px #000a;animation:blf 3s ease-in-out infinite}
-.bl-logo{width:100%;height:auto;display:block}
+/* logo Walliard (PNG transparan): LIST PUTIH tebal mengikuti bentuk logo, di hub & kartu menu utama */
+.bl-lg{width:min(340px,90%);margin:0 auto;padding:6px 8px 4px;animation:blf 3s ease-in-out infinite}
+.bl-logo,#mgrid [data-bil] img,.gcard[data-bil] img{width:100%;height:auto;display:block;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(2px 2px 0 #fff) drop-shadow(-2px -2px 0 #fff) drop-shadow(0 4px 8px #000a)}
 @keyframes blf{50%{transform:translateY(-4px)}}
-.bl-sub{font-size:12px;letter-spacing:.14em;color:#e9c46a;margin:2px 0 8px}
+.bl-sub{font-size:12px;letter-spacing:.14em;color:#e9c46a;margin:6px 0 8px}
+.bl-inf{margin:8px auto 0;max-width:380px;font-size:12.5px;line-height:1.35;color:#ffe9a8;background:#0005;border:1px solid #e9c46a44;border-radius:10px;padding:6px 10px}
 .bl-row{display:flex;flex-direction:column;gap:5px;align-items:center;margin-top:10px}
 .bl-row>b{font-size:12px;color:#ffe9a8aa;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .bl-row>div,.bl-hr{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
@@ -54,4 +77,4 @@ body.bl-on #fw{z-index:67!important}
 .bl-db{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 .bl-db button{border:2px solid #7a4a1c;border-radius:12px;background:#ffd75e;color:#3a2200;font-size:15px;font-weight:700;padding:9px 16px;box-shadow:0 3px 0 #7a4a1c}
 .bl-db button:active{transform:translateY(2px);box-shadow:0 1px 0 #7a4a1c}
-@media (max-height:520px){.bl-top{padding:4px 10px 2px}.bl-bot{min-height:54px;padding-top:2px}.bl-lg{width:170px;padding:6px 8px 3px}}
+@media (max-height:520px){.bl-top{padding:4px 10px 2px}.bl-bot{min-height:46px;padding-top:2px}.bl-lg{width:170px;padding:6px 8px 3px}.bl-soc{min-height:40px;padding-bottom:4px}}
