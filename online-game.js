@@ -229,7 +229,7 @@ function begin(r){
   if(!ON||ON.started)return;const m=MOD();
   if(!m||!r.state)return;
   ON.started=1;const st=r.state;ON.ep=st.ep|0;ON.seq=st.seq|0;ON.lastT=st.t;ON.lastJs=key(st);ON.act=Date.now();
-  if(st.over)ON.over=1;
+  if(st.over){ON.over=1;ON.fin=st}
   if(st.over)setTimeout(()=>payout(st),400);
   hide();OGX.on=true;OGX.seat=ON.seat;LS('aw_og',{code:ON.code,game:ON.game,playing:1});
   m.show(st,ON.seat)}
@@ -238,7 +238,7 @@ function begin(r){
 function recv(st){
   if(!ON||!ON.started||!newer(st))return;const m=MOD();if(!m)return;
   ON.ep=st.ep|0;ON.seq=st.seq|0;ON.act=Date.now();ON.lastT=st.t;ON.lastJs=key(st);
-  if(st.over)ON.over=1;
+  if(st.over){ON.over=1;ON.fin=st}
   try{m.apply(st)}catch(e){try{console.warn('OG apply',e)}catch(x){}}
   if(st.over)setTimeout(()=>payout(st),1500);
   skipCheck()}
@@ -248,7 +248,7 @@ function push(st,now){
   if(!ON||!ON.started||!st)return;
   const js=key(st);if(js===ON.lastJs)return;
   ON.lastJs=js;st.ep=ON.ep;st.seq=++ON.seq;ON.cur=st;ON.act=Date.now();
-  const imp=!!now||st.t!==ON.lastT||!!st.over;ON.lastT=st.t;if(st.over)ON.over=1;
+  const imp=!!now||st.t!==ON.lastT||!!st.over;ON.lastT=st.t;if(st.over){ON.over=1;ON.fin=st}
   try{if(ch&&ON.rt){const r=ch.send({type:'broadcast',event:'gs',payload:{s:ON.seat,st}});if(r&&r.catch)r.catch(()=>{})}}catch(e){}
   if(st.over)setTimeout(()=>payout(st),1500);
   clearTimeout(ON.tmD);ON.tmD=setTimeout(dbw,imp?0:300)}
@@ -340,6 +340,7 @@ async function skipTurn(){
 
 /* ---------- keluar & masuk lagi ---------- */
 function exitGame(){
+  try{if(ON&&ON.fin&&!ON.paid)payout(ON.fin)}catch(e){}   /* keluar cepat setelah menang: klaim hadiah dulu (sebelumnya tertunda 1,5 dtk lalu batal) */
   const m=MOD();LS('aw_og',null);OGX.on=false;OGX.seat=-1;
   leaveNet();
   try{m&&m.stop()}catch(e){}

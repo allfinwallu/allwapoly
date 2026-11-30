@@ -251,10 +251,17 @@ const winNames=()=>G.variant==='team'?G.names.filter((x,i)=>tmOf(i)===G.wt).map(
 async function finish(){
  if(!G||!G.over||G.endShown)return;G.endShown=1;
  S_('win');try{typeof celebrate==='function'&&celebrate()}catch(e){}
+ /* hadiah koin offline: hanya lawan Bot (seperti game lain). Menang = juara 1, kalah = juara 2. Online ditangani online-game.js */
+ let rw='';
+ if(!G.on&&CFG&&CFG.mode==='bot'){
+  const rank=(G.variant==='team'?G.wt===0:G.win===0)?1:2,id=('bl'+G.gid).slice(0,24);
+  try{window.AWD&&AWD.rec({id,game:'bil',rank,n:2,online:0})}catch(e){}
+  try{rw=(window.GCH&&GCH.rankHtml)?GCH.rankHtml({id,rank}):''}catch(e){}
+ }
  if(!root)return;
  const tk=TK;await sl(900);if(tk!==TK||!G)return;
  const why=G.variant==='team'?'':'Bola 9 masuk lewat tembakan sah.';
- const body='<h3>🏆 '+winTitle()+'</h3>'+(winNames()?'<p style="text-align:center"><b>'+winNames()+'</b></p>':'')+'<p style="text-align:center">'+esc(G.why||why)+'</p>';
+ const body='<h3>🏆 '+winTitle()+'</h3>'+(winNames()?'<p style="text-align:center"><b>'+winNames()+'</b></p>':'')+'<p style="text-align:center">'+esc(G.why||why)+'</p>'+rw;
  const online=!!G.on;
  const x=await dlg(body,online?['Selesai']:['Menu','🎱 Main Lagi']);
  try{typeof celebrateStop==='function'&&celebrateStop()}catch(e){}
