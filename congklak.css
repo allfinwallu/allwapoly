@@ -155,4 +155,17 @@ body.cg-on #fw{z-index:67!important}
 .cg-rk em{font-style:normal;font:400 22px 'Lilita One',system-ui,sans-serif;color:#c0392b}
 .cg-skc{margin:8px 0;padding:8px 10px;text-align:left;font-size:13px;line-height:1.35;background:#fffdf5;border:3px solid #3b2314;border-radius:14px}
 .cg-skc b{color:#7a2fd6}
+/* ---------- papan bergambar (aktif otomatis bila papan-congklak.png berhasil dimuat; kelas .img dipasang congklak.js) ---------- */
+.cg-art{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;transform:translateZ(-1px);filter:drop-shadow(0 8px 6px #000a)}
+#cg.img .cg-lay,#cg.img .cg-shadow{display:none}
+#cg.img .cg-top3d{background:none;border:0;box-shadow:none}
+#cg.img .cg-st{border-radius:50%}
+#cg.img .cg-bg{background:none;box-shadow:none}
+#cg.img .cg-h.can .cg-bg{box-shadow:0 0 0 4px #ffd75e,0 0 20px 4px #ffd75ecc}
+#cg.img .cg-h.tgt .cg-bg{box-shadow:0 0 0 4px #ff5d5d,0 0 22px 5px #ff5d5dcc}
+#cg.img .cg-h.hit .cg-bg{box-shadow:0 0 0 5px #6ee77a,0 0 24px 6px #6ee77add}
+#cg.img .cg-st.turn .cg-bg{box-shadow:0 0 0 4px #6ee77a,0 0 22px 4px #6ee77acc}
+#cg.img .cg-av{width:calc(var(--hs)*.8);height:calc(var(--hs)*.8);border-width:2px;font-size:calc(var(--hs)*.44)}
+#cg.img .cg-nm{display:none}
+#cg.img .cg-ct{font-size:calc(var(--hs)*.46);border-width:2px}
 @media (prefers-reduced-motion:reduce){.cg-logo,.cg-h.can .cg-bg,.cg-st.turn .cg-av{animation:none}.cg-plane{transition:none}}

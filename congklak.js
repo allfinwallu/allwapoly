@@ -193,9 +193,61 @@ const rel=i=>(i-8*L.view+16)%16;           /* indeks logis -> indeks relatif tam
 const isStore=i=>i===7||i===15;
 const U={pad:.5,p:1.25,pw:2,sh:1.6,gap:.25};
 
+/* ---------- GAMBAR PAPAN (papan-congklak.png) ----------
+   Gambar asli (latar putih, mendatar) dipotong, latar putihnya dibuat transparan, lalu diputar untuk HP tegak.
+   Semua angka posisi di bawah ini dalam piksel gambar ASLI berukuran acuan ref (2215x1660); otomatis diskalakan
+   bila gambarmu beda ukuran asal perbandingannya sama. Kalau lubang di layar terlihat geser, ubah angka di sini:
+     x0,y0,w,h = bagian gambar yang dipakai | hd = garis tengah 1 lubang | hx0,hp = x lubang pertama & jarak antar lubang
+     rt,rb = y baris atas & bawah | sl,sr = pusat lumbung kiri (gajah) & kanan (badak) | sd = garis tengah lumbung */
+const ART='papan-congklak.png';
+const AR={ref:[2320,755],x0:0,y0:0,w:2320,h:755,hd:130,hx0:710,hp:151,rt:269,rb:465,sl:[432,369],sr:[1894,369],sd:260};
+let BI=null;                                   /* BI.ok=1 bila gambar berhasil dimuat & diproses; kalau gagal, papan kayu bawaan dipakai */
+const IMGON=()=>!!(BI&&BI.ok);
+const TL=o=>IMGON()?(o==='v'?22:32):(o==='v'?30:40);
+function loadArt(){
+ if(BI)return;BI={ok:0};
+ const im=new Image();
+ im.onerror=()=>{BI.ok=0};
+ im.onload=()=>{try{
+  const k=im.naturalWidth/AR.ref[0],sx=AR.x0*k,sy=AR.y0*k,sw=AR.w*k,sh=AR.h*k;
+  const ow=Math.min(1600,Math.round(sw)),oh=Math.round(ow*sh/sw);
+  const c=document.createElement('canvas');c.width=ow;c.height=oh;
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,sx,sy,sw,sh,0,0,ow,oh);
+  const d=g.getImageData(0,0,ow,oh),px=d.data,N=ow*oh,seen=new Uint8Array(N),st=new Int32Array(N);let sp=0;
+  const white=i=>{const o=i*4;return Math.min(px[o],px[o+1],px[o+2])>232};
+  const push=i=>{if(!seen[i]&&white(i)){seen[i]=1;st[sp++]=i}};
+  /* hapus latar putih yang tersambung ke tepi gambar (putih di dalam gambar, mis. gading, tetap aman) */
+  for(let x=0;x<ow;x++){push(x);push(N-ow+x)}
+  for(let y=0;y<oh;y++){push(y*ow);push(y*ow+ow-1)}
+  while(sp){const i=st[--sp],x=i%ow;px[i*4+3]=0;if(x>0)push(i-1);if(x<ow-1)push(i+1);if(i>=ow)push(i-ow);if(i<N-ow)push(i+ow)}
+  /* haluskan tepi: piksel yang bersebelahan dengan latar dibuat semi-transparan menurut terangnya */
+  for(let i=0;i<N;i++){if(seen[i])continue;const x=i%ow;
+   if((x>0&&seen[i-1])||(x<ow-1&&seen[i+1])||(i>=ow&&seen[i-ow])||(i<N-ow&&seen[i+ow])){const o=i*4,m=Math.min(px[o],px[o+1],px[o+2]);px[o+3]=Math.max(0,Math.min(255,Math.round((236-m)/46*255)))}}
+  g.putImageData(d,0,0);
+  /* versi tegak: putar 90° searah jarum jam (gajah di atas, badak di bawah) */
+  const r=document.createElement('canvas');r.width=oh;r.height=ow;const rg=r.getContext('2d');rg.translate(oh,0);rg.rotate(Math.PI/2);rg.drawImage(c,0,0);
+  c.toBlob(b=>{BI.uh=URL.createObjectURL(b);r.toBlob(b2=>{BI.uv=URL.createObjectURL(b2);BI.ok=1;
+   if(root&&!root.hidden){fit();if(L){paint();ui()}}},'image/png')},'image/png')
+ }catch(e){BI.ok=0}};
+ im.src=ART}
+/* pasang gambar papan sesuai arah (tegak/mendatar) */
+function applyArt(){
+ if(!root||!t3)return;const on=IMGON();root.classList.toggle('img',on);
+ let a=t3.querySelector('.cg-art');
+ if(!on){if(a)a.remove();return}
+ if(!a){a=document.createElement('img');a.className='cg-art';a.alt='';a.draggable=false;t3.insertBefore(a,t3.firstChild)}
+ const u=GEO&&GEO.o==='h'?BI.uh:BI.uv;if(a.getAttribute('src')!==u)a.src=u}
+function geomImg(o,hs){
+ const k=hs/AR.hd,C={},S={};
+ const T=(x,y)=>{x-=AR.x0;y-=AR.y0;return o==='v'?{x:(AR.h-y)*k,y:x*k}:{x:x*k,y:y*k}};
+ for(let j=0;j<7;j++){C[j]=T(AR.hx0+AR.hp*j,AR.rb);C[8+j]=T(AR.hx0+AR.hp*(6-j),AR.rt)}
+ const st=c=>{const p=T(c[0],c[1]),d=AR.sd*k;return{x:p.x-d/2,y:p.y-d/2,w:d,h:d}};
+ S[7]=st(AR.sr);S[15]=st(AR.sl);
+ return{o,hs,img:1,W:(o==='v'?AR.h:AR.w)*k,H:(o==='v'?AR.w:AR.h)*k,C,S}}
+
 function build(){
  if(root)return;
- root=document.createElement('div');root.id='cg';root.hidden=true;
+ loadArt();root=document.createElement('div');root.id='cg';root.hidden=true;
  root.innerHTML='<div class="cg-top"><button class="cg-ib" data-c="menu" aria-label="Menu">🏠</button><div class="cg-msg" id="cg-msg"><span></span></div><button class="cg-ib" data-c="mu" aria-label="Musik">🔊</button></div>'+
   '<div class="cg-stage" id="cg-stage"></div><div class="cg-bot" id="cg-bot"></div>';
  document.body.appendChild(root);
@@ -223,9 +275,9 @@ function buildBoard(){
  const pop=$('cg-pop');sg.appendChild(pop);const hd=$('cg-hand');t3.appendChild(hd)}
 
 /* geometri papan dalam satuan hs (diameter lubang); portrait = papan tegak (panjang ke arah layar bawah), landscape = papan mendatar */
-function dims(o){const pad=U.pad,p=U.p,pw=U.pw,sh=U.sh,gap=U.gap;
+function dims(o){if(IMGON())return o==='v'?{W:AR.h/AR.hd,H:AR.w/AR.hd}:{W:AR.w/AR.hd,H:AR.h/AR.hd};const pad=U.pad,p=U.p,pw=U.pw,sh=U.sh,gap=U.gap;
  return o==='v'?{W:2*pad+1+pw,H:2*pad+2*sh+2*gap+6*p+1}:{W:2*pad+2*sh+2*gap+6*p+1,H:2*pad+1+pw}}
-function geom(o,hs){const pad=U.pad*hs,p=U.p*hs,pw=U.pw*hs,sh=U.sh*hs,gap=U.gap*hs,d=dims(o),W=d.W*hs,H=d.H*hs,C={},S={};
+function geom(o,hs){if(IMGON())return geomImg(o,hs);const pad=U.pad*hs,p=U.p*hs,pw=U.pw*hs,sh=U.sh*hs,gap=U.gap*hs,d=dims(o),W=d.W*hs,H=d.H*hs,C={},S={};
  if(o==='v'){const cx0=pad+hs/2,cx1=cx0+pw,cy0=pad+sh+gap+hs/2;
   for(let j=0;j<7;j++){C[j]={x:cx0,y:cy0+j*p};C[8+j]={x:cx1,y:cy0+(6-j)*p}}
   S[7]={x:pad,y:H-pad-sh,w:W-2*pad,h:sh};S[15]={x:pad,y:pad,w:W-2*pad,h:sh}}
@@ -237,11 +289,11 @@ function fit(){
  if(!root||root.hidden||!plane)return;
  const sg=$('cg-stage'),w=sg.clientWidth,h=sg.clientHeight;if(w<60||h<60)return;
  const onl=!!OX(),aw=Math.max(80,w-(onl?112:16));
- const best=o=>{const d=dims(o),t=(o==='v'?30:40)*Math.PI/180;return Math.min(aw*.88/d.W,h*.84/(d.H*Math.cos(t)+.3))};
+ const best=o=>{const d=dims(o),t=TL(o)*Math.PI/180;return Math.min(aw*.88/d.W,h*.84/(d.H*Math.cos(t)+.3))};
  const o=best('v')>=best('h')?'v':'h',hs=Math.max(18,Math.floor(best(o)));
- const g=GEO=geom(o,hs),tilt=o==='v'?30:40;
+ const g=GEO=geom(o,hs),tilt=TL(o);g.tilt=tilt;applyArt();
  plane.style.width=g.W+'px';plane.style.height=g.H+'px';
- plane.style.setProperty('--hs',hs+'px');plane.style.setProperty('--sd',Math.round(hs*.25)+'px');plane.style.setProperty('--tilt',tilt+'deg');plane.style.setProperty('--rad',(hs*.9)+'px');
+ plane.style.setProperty('--hs',hs+'px');plane.style.setProperty('--sd',Math.round(hs*(g.img?0.3:0.25))+'px');plane.style.setProperty('--tilt',tilt+'deg');plane.style.setProperty('--rad',(hs*.9)+'px');
  plane.style.setProperty('--grain',o==='v'?'0deg':'90deg');
  place();reseed()}
 function place(){
@@ -250,14 +302,15 @@ function place(){
   if(isStore(i)){const s=g.S[r===7?7:15],e=ST[i];
    e.style.cssText='left:'+s.x+'px;top:'+s.y+'px;width:'+s.w+'px;height:'+s.h+'px';
    const pl=e.querySelector('.cg-pl'),ct=e.querySelector('.cg-ct');
-   if(g.o==='v'){pl.style.cssText='left:'+(.14*hs)+'px;top:'+(.12*hs)+'px';ct.style.cssText='right:'+(.14*hs)+'px;top:'+(.3*hs)+'px;width:'+(.95*hs)+'px;height:'+(.7*hs)+'px'}
+   if(g.img){pl.style.cssText='left:'+((s.w-.8*hs)/2)+'px;top:'+(.2*hs)+'px;width:'+(.8*hs)+'px';ct.style.cssText='left:'+((s.w-.95*hs)/2)+'px;top:'+(1.12*hs)+'px;width:'+(.95*hs)+'px;height:'+(.7*hs)+'px'}
+   else if(g.o==='v'){pl.style.cssText='left:'+(.14*hs)+'px;top:'+(.12*hs)+'px';ct.style.cssText='right:'+(.14*hs)+'px;top:'+(.3*hs)+'px;width:'+(.95*hs)+'px;height:'+(.7*hs)+'px'}
    else{pl.style.cssText='left:'+((s.w-.96*hs)/2)+'px;top:'+(.12*hs)+'px';ct.style.cssText='left:'+((s.w-.95*hs)/2)+'px;bottom:'+(.14*hs)+'px;width:'+(.95*hs)+'px;height:'+(.7*hs)+'px'}}
   else{const c=g.C[r],e=HE[i];e.style.cssText='left:'+(c.x-hs/2)+'px;top:'+(c.y-hs/2)+'px;width:'+hs+'px;height:'+hs+'px'}}}
 /* posisi biji tetap per nomor-urut (biji ke-k selalu di tempat yang sama) supaya tidak "bergoyang" saat jumlah berubah */
 const frac=x=>x-Math.floor(x);
 const kind=(i,k)=>{const m=(k*5+i*3)%14;return m<5?0:m<8?5:1+((m-8)%4)};   /* 0 cangkang, 5 kacang, 1-4 kelereng warna */
 function seedXY(i,k){const hs=GEO.hs;
- if(isStore(i)){const s=GEO.S[rel(i)===7?7:15];return{x:s.w*.1+frac((k+1)*.6180339887)*s.w*.8,y:s.h*.1+frac((k+1)*.7548776662)*s.h*.8}}
+ if(isStore(i)){const s=GEO.S[rel(i)===7?7:15];if(GEO.img){const a=k*2.39996,r=s.w*(.1+.3*Math.sqrt(k/60));return{x:s.w/2+Math.cos(a)*r,y:s.h/2+Math.sin(a)*r}}return{x:s.w*.1+frac((k+1)*.6180339887)*s.w*.8,y:s.h*.1+frac((k+1)*.7548776662)*s.h*.8}}
  const a=k*2.39996,r=hs*.36/Math.sqrt(21)*Math.sqrt(k+.5)*1.02;return{x:hs/2+Math.cos(a)*r,y:hs/2+Math.sin(a)*r}}
 const CAP=i=>isStore(i)?60:21;
 function setSeeds(i,n){const sa=(isStore(i)?ST[i]:HE[i]).querySelector('.cg-sa'),want=Math.min(n,CAP(i));
@@ -325,7 +378,7 @@ function fly(a,b,dur,lift,k){return new Promise(res=>{
 function hand(i,n){const e=$('cg-hand');if(!e||!GEO)return;
  if(n==null||n<=0){e.hidden=true;return}
  const p=cpos(i);e.hidden=false;e.textContent='✋ '+n;
- e.style.transform='translate3d('+p.x+'px,'+p.y+'px,34px) rotateX(-'+(GEO.o==='v'?30:40)+'deg) translate(-50%,-115%)'}
+ e.style.transform='translate3d('+p.x+'px,'+p.y+'px,34px) rotateX(-'+GEO.tilt+'deg) translate(-50%,-115%)'}
 async function animateMove(pre,ev,post,s){
  const tk=TK;L.V=pre.b.slice();paint();
  const drops=ev.filter(e=>e.k==='drop').length,dd=drops>45?95:drops>28?135:drops>14?175:215;
