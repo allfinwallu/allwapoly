@@ -146,7 +146,7 @@ const canAct=()=>!!G&&!G.over&&(M.mode==='local'||G.t===M.me)&&!thinking&&(!onli
 function menuEl(){let e=$('cwm');if(!e){e=document.createElement('div');e.id='cwm';e.hidden=true;document.body.appendChild(e);
   e.addEventListener('click',onMenu);e.addEventListener('pointerdown',()=>ac(),{once:true})}return e}
 const saved=()=>{const s=LS('aw_cw_save');return s&&s.G&&!s.G.over?s:null};
-function skToggle(){return`<div class="sgk rw sg"><div style="flex:1"><b>✨ Skill (opsional)</b>Bantuan spesial tiap pemain. Berlaku juga saat kamu jadi host online.</div><button data-c="sk" class="${pref.sk?'on':''}">${pref.sk?'AKTIF':'MATI'}</button></div>
+function skToggle(){return`<div class="sgk rw cwsg"><div style="flex:1"><b>✨ Skill (opsional)</b>Bantuan spesial tiap pemain. Berlaku juga saat kamu jadi host online.</div><button data-c="sk" class="${pref.sk?'on':''}">${pref.sk?'AKTIF':'MATI'}</button></div>
   <button class="bk" data-c="skl" style="margin-top:7px;padding:6px;font-size:13px">📖 Lihat daftar skill</button>`}
 function skList(){return`<div class="skd">${SK.map(s=>`<div><b>${s.e} ${s.n}</b> · ${s.max}× per pemain<br>${s.d}</div>`).join('')}</div><button class="bk" data-c="skx">Tutup daftar</button>`}
 let lastView='main';          /* tampilan menu sebelum membuka daftar skill */
@@ -165,8 +165,8 @@ function menu(view){
   else{
     const bot=view==='setup-bot';
     h+=`<h3>${bot?'🤖 Lawan Bot':'👥 2 Pemain'}</h3>`;
-    if(bot)h+=`<div class="rw"><span>Tingkat bot</span><div class="sg">${LV.map((l,i)=>`<button data-c="lv" data-v="${i}" class="${pref.lv===i?'on':''}">${l.e}<br>${l.n}</button>`).join('')}</div></div>
-      <div class="rw"><span>Kamu main sebagai</span><div class="sg"><button data-c="sd" data-v="0" class="${pref.side===0?'on':''}"><img src="cj-raja.webp" alt="">Jawa</button><button data-c="sd" data-v="1" class="${pref.side===1?'on':''}"><img src="cs-raja.webp" alt="">Minang</button><button data-c="sd" data-v="2" class="${pref.side===2?'on':''}">🎲<br>Acak</button></div></div>`;
+    if(bot)h+=`<div class="rw"><span>Tingkat bot</span><div class="cwsg">${LV.map((l,i)=>`<button data-c="lv" data-v="${i}" class="${pref.lv===i?'on':''}">${l.e}<br>${l.n}</button>`).join('')}</div></div>
+      <div class="rw"><span>Kamu main sebagai</span><div class="cwsg"><button data-c="sd" data-v="0" class="${pref.side===0?'on':''}"><img src="cj-raja.webp" alt="">Jawa</button><button data-c="sd" data-v="1" class="${pref.side===1?'on':''}"><img src="cs-raja.webp" alt="">Minang</button><button data-c="sd" data-v="2" class="${pref.side===2?'on':''}">🎲<br>Acak</button></div></div>`;
     h+=skToggle()+`<div class="mm" style="margin-top:10px"><button class="mb gr" data-c="go" data-v="${bot?'bot':'local'}"><i>▶️</i><span><b>Mulai Main</b><small>Putih (Jawa) jalan lebih dulu</small></span></button></div><button class="bk" data-c="main">← Kembali</button>`}
   e.innerHTML=h+'</div>';e.hidden=false}
 function onMenu(ev){
@@ -205,7 +205,7 @@ function ui(){
   if($('cw'))return;
   const d=document.createElement('div');d.id='cw';d.hidden=true;
   d.innerHTML=`<div class="hud" id="cwh1"><div class="av"><img id="cwa1" alt=""></div><div class="nm"><b id="cwn1"></b><small id="cws1"></small><div class="cp" id="cwc1"></div></div><span class="chip no" id="cwp1"></span><button class="xb" data-w="exit" aria-label="Keluar">✕</button></div>
-  <div class="scene" id="cwsc"><div class="ban" id="cwban" hidden><span id="cwbt"></span><button data-w="pcancel">Batal</button></div><div class="board" id="cwbd"><div class="grid" id="cwgr"></div></div></div>
+  <div class="scene" id="cwsc"><div class="cwbn" id="cwban" hidden><span id="cwbt"></span><button data-w="pcancel">Batal</button></div><div class="cwboard" id="cwbd"><div class="grid" id="cwgr"></div></div></div>
   <div class="hud me" id="cwh0"><div class="av"><img id="cwa0" alt=""></div><div class="nm"><b id="cwn0"></b><small id="cws0"></small><div class="cp" id="cwc0"></div></div><span class="chip no" id="cwp0"></span></div>
   <div class="act"><button data-w="undo" id="cwb-u">↩<small>Batal</small></button><button data-w="cam">📷<small>Sudut</small></button><button data-w="flip">🔄<small>Putar</small></button><button data-w="skill" class="sk" id="cwb-s">✨<small>Skill</small></button><button data-w="draw" class="rs">🤝<small>Seri</small></button><button data-w="resign" class="rs">🏳️<small>Menyerah</small></button><button data-w="snd" id="cwb-m">🔊<small>Suara</small></button></div>`;
   document.body.appendChild(d);
@@ -218,7 +218,7 @@ function ui(){
   const up=()=>{if(ds&&ds.m){dragEnd=Date.now();LS('aw_cwtl',Math.round(TL))}ds=null};
   sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
   addEventListener('resize',()=>{if(!d.hidden)fit()});
-  if(window.ResizeObserver)new ResizeObserver(()=>{if(!d.hidden)fit()}).observe(sc);
+  if(window.ResizeObserver)new ResizeObserver(()=>{if(!d.hidden)fit()}).observe(d);
   ['P','N','B','R','Q','K'].forEach(k=>{new Image().src='cj-'+NM[k]+'.webp';new Image().src='cs-'+NM[k]+'.webp'})}
 function setTilt(v,live){TL=Math.max(16,Math.min(70,v));$('cw').style.setProperty('--tl',TL+'deg');fit()}
 function fit(){
@@ -240,19 +240,19 @@ function openGame(fl){
   ui();const d=$('cw');flip=!!fl;
   Object.keys(els).forEach(k=>els[k].el.remove());els={};sel=-1;pick=null;thinking=false;fin='';hintM=null;
   d.classList.toggle('onl',online());
-  d.hidden=false;fit();
+  d.hidden=false;document.body.classList.add('cwplay');fit();setTimeout(fit,120);setTimeout(fit,500);try{document.fonts&&document.fonts.ready.then(()=>{if(!d.hidden)fit()})}catch(e){}
   syncPieces(null);LM=canView()?legal(G):[];if(M.mode==='local'||(M.mode==='bot'&&G.t===M.me))snap();
   marks();hud();banner();
   if(!G.over)maybeBot()}
 const canView=()=>!!G&&!G.over;
 function closeGame(){
   clearTimeout(botT);tok++;thinking=false;if(W){try{W.terminate()}catch(e){}W=null;wcb={}}
-  const d=$('cw');if(d)d.hidden=true;const t=$('cwd');if(t)t.hidden=true;G=null}
+  const d=$('cw');if(d)d.hidden=true;const t=$('cwd');if(t)t.hidden=true;document.body.classList.remove('cwplay');G=null}
 
 /* ---------- gambar papan ---------- */
 const vpos=i=>{const r=i>>3,c=i&7;return flip?[7-r,7-c]:[r,c]};
 const lsq=(vr,vc)=>flip?(7-vr)*8+(7-vc):vr*8+vc;
-function place(el,i){const[vr,vc]=vpos(i);el.style.left=vc*12.5+'%';el.style.top=vr*12.5+'%'}
+function place(el,i){const[vr,vc]=vpos(i);if(el.classList.contains('pc')){el.style.setProperty('--x',vc);el.style.setProperty('--y',vr)}else{el.style.left=vc*12.5+'%';el.style.top=vr*12.5+'%'}}
 function layoutSquares(){sqs.forEach((s,i)=>place(s,i))}
 function mkPiece(ch,i,cls){
   const el=document.createElement('div');el.className='pc'+(cls?' '+cls:'');el.dataset.sq=i;
