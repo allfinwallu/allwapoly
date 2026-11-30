@@ -12,7 +12,7 @@ const RW_ALL=60;                                  /* bonus bila ketiga misi suda
 const STREAK_RW=[30,40,50,60,80,100,200];         /* hadiah login hari ke-1..7, lalu mengulang */
 const TIERS=['easy','medium','hard'];
 const TIER_ICON={easy:'🟢',medium:'🟡',hard:'🔴'};
-const GAMES={mono:{n:'Allwapoly',e:'🏙️'},ludo:{n:'Ludo',e:'🎲'},ut:{n:'Ular Tangga',e:'🐍'},uno:{n:'WAUNO',e:'🦅'}};
+const GAMES={mono:{n:'Allwapoly',e:'🏙️'},ludo:{n:'Ludo',e:'🎲'},ut:{n:'Ular Tangga',e:'🐍'},uno:{n:'WAUNO',e:'🦅'},cong:{n:'Congklawa',e:'🐚'}};
 const GK=Object.keys(GAMES);
 /* ty: play = selesaikan | win = juara 1 | top2 = finis 2 besar (min. 3 pemain) | online | onwin | dist = game berbeda; g = khusus satu game */
 const POOL={
