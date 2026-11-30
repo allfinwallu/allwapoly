@@ -338,10 +338,13 @@ function exitGame(){
   leaveNet();
   try{m&&m.stop()}catch(e){}
   hide()}
+/* sudah ada ruang aktif, atau layar menu/lobi online sedang terbuka = pemain sedang memilih sendiri -> jangan ditimpa */
+const busyNow=()=>{const e=$('og');return !!ON||!!(e&&!e.hidden)};
 async function autoRejoin(){
-  const sv=LS('aw_og');if(!sv||!sv.playing||!O()||!O().configured||!O().configured())return;
-  try{await O().syncUser();if(!O().user())return;
+  const sv=LS('aw_og');if(!sv||!sv.playing||busyNow()||!O()||!O().configured||!O().configured())return;
+  try{await O().syncUser();if(busyNow()||!O().user())return;
     const {data}=await SB().from('rooms').select('*').eq('code',sv.code).maybeSingle();
+    if(busyNow())return;   /* selama menunggu jaringan, pemain mungkin sudah membuat/masuk ruang baru */
     if(!data||data.status!=='playing'||!data.state||data.state.over||kindOf(data)!==sv.game){LS('aw_og',null);return}
     const seat=(data.players||[]).findIndex(p=>p.id===CID());if(seat<0){LS('aw_og',null);return}
     GAME=sv.game;enter(sv.code,seat,seat===0,data)}
