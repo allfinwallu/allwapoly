@@ -544,6 +544,7 @@ html:has(#game:not([hidden])) body{background:transparent}
 <link rel="stylesheet" href="ular.css">
 <link rel="stylesheet" href="uno.css">
 <link rel="stylesheet" href="catur.css">
+<link rel="stylesheet" href="congklak.css">
 <style id="mfx">
 /* ===== animasi logo menu (petunjuk "ketuk logo = mulai main"), dadu melayang, ikon tutorial ===== */
 #dcfx{position:fixed;left:0;top:0;z-index:-1;pointer-events:none}
@@ -598,6 +599,7 @@ html:has(#game:not([hidden])) body{background:transparent}
 <button data-uno="open" class="big gcard" aria-label="WAUNO"><img src="logo-wauno.webp" alt="WAUNO"><span class="gtap" aria-hidden="true">👆</span></button>
 <button data-wano="open" class="big gcard" aria-label="Wano &amp; Allwa"><img src="logo-wano-allwa.webp" alt="Wano &amp; Allwa Co-op Adventure"><span class="gtap" aria-hidden="true">👆</span></button>
 <button data-catur="open" class="big gcard" aria-label="Cawatur"><img src="logo-cawatur.webp" alt="Cawatur"><span class="gtap" aria-hidden="true">👆</span></button>
+<button data-cong="open" class="big gcard" aria-label="Congklawa"><img src="logo-congklawa.webp" alt="Congklawa"><span class="gtap" aria-hidden="true">👆</span></button>
 </div>
 <div id="mph" hidden><div class="mphc"><img class="mphl" src="logo-monopoli.webp" alt="Allwapoly">
 <div class="mpms">
@@ -1364,6 +1366,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#of
 <script src="wano.js"></script>
 <script src="catur-engine.js"></script>
 <script src="catur.js"></script>
+<script src="congklak.js"></script>
 <script>
 /* ===== DONASI — ISI DATA DI SINI ===== */
 (function(){

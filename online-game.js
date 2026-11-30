@@ -283,7 +283,6 @@ function seatRank(st,k){
       if(k===w)return 1;
       const me=pl[k]?pl[k].pos|0:0;
       return 1+pl.filter((p,i)=>i!==k&&(i===w||(p.pos|0)>me||((p.pos|0)===me&&i<k))).length}
-    if(st.g==='cong')return st.win===k?1:(st.win===-1?1:2);   /* congklawa: pemenang juara 1, seri = keduanya juara 1 */
     if(st.g==='catur')return st.win===k?1:2;   /* catur: pemenang juara 1, lawan juara 2, seri = keduanya juara 2 */
     if(st.g==='wano')return 1;   /* co-op: selesai bersama = keduanya juara 1 */
     if(st.g==='uno'){const w=st.win,me=pl[k]?pl[k].h.length:99;if(k===w)return 1;
