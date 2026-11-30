@@ -1,7 +1,8 @@
 /* Allwapoly - CAWATUR (catur 3D bergaya Nusantara)
    Mode: Lawan Bot (4 level) · 2 Pemain 1 perangkat · Online (ruang Supabase yang sama dengan Ludo & Ular Tangga)
    Skill opsional: Langkah Ganda, Perisai, Beku, Tukar Posisi, Petunjuk.
-   Butuh: catur-engine.js (aturan + AI), catur.css, aset catur-papan / cj-* (Jawa, putih) / cs-* (Minang, hitam).
+   Butuh: catur-engine.js (aturan + AI), catur.css, aset papan catur-papan*.webp dan bidak <set>-<bidak>.webp (set: cj Jawa, cs Minang, bt Banten, lp Lampung, kl Kalimantan, pp Papua).
+   Menu 🎨 Bidak & Papan: pilih set untuk putih & hitam + tema papan (disimpan di aw_cw_pref; online memakai pilihan host lewat G.ss / G.bd).
    Antarmuka online: window.CATUR.og = {init, show, apply, skip, stop} (dipanggil online-game.js). */
 (()=>{
 'use strict';
@@ -11,8 +12,17 @@ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const LET='.PNBRQK';
 const NM={P:'pion',N:'kuda',B:'menteri',R:'benteng',Q:'ratu',K:'raja'};
-const SIDE=[{n:'Jawa',w:'putih',p:'cj'},{n:'Minang',w:'hitam',p:'cs'}];
-const PH={cj:{P:1.2,N:1.3,B:1.45,R:1.25,Q:1.5,K:1.55},cs:{P:1.15,N:1.3,B:1.4,R:1.0,Q:1.45,K:1.5}};   /* tinggi gambar (satuan lebar petak) */
+/* ---- set bidak & tema papan (bisa dipilih di menu 🎨 Bidak & Papan) ---- */
+const SETS={cj:{n:'Jawa'},cs:{n:'Minang'},bt:{n:'Banten'},lp:{n:'Lampung'},kl:{n:'Kalimantan'},pp:{n:'Papua'}};
+const SET_IDS=['cj','cs','bt','lp','kl','pp'];
+const BDS={
+ a:{n:'Ukiran Kayu',f:'catur-papan.webp',ba:.9625,gl:.0875,gt:.0814,gw:.824,gh:.8355},
+ bt:{n:'Banten',f:'catur-papan-bt.webp',ba:1.024,gl:0.1225,gt:0.1214,gw:0.7617,gh:0.7565},
+ lp:{n:'Lampung',f:'catur-papan-lp.webp',ba:0.956,gl:0.1014,gt:0.0846,gw:0.8052,gh:0.8303}};
+const BD_IDS=['a','bt','lp'];
+const SIDE=[{w:'putih'},{w:'hitam'}];
+[0,1].forEach(i=>Object.defineProperties(SIDE[i],{p:{get:()=>look().ss[i]},n:{get:()=>SETS[look().ss[i]].n}}));
+const PH={cj:{P:1.2,N:1.3,B:1.45,R:1.25,Q:1.5,K:1.55},cs:{P:1.15,N:1.3,B:1.4,R:1.0,Q:1.45,K:1.5},lp:{P:1.2,N:1.05,B:1.45,R:1.25,Q:1.5,K:1.55},bt:{P:1.2,N:1.27,B:1.45,R:1.21,Q:1.5,K:1.55},kl:{P:1.2,N:1.28,B:1.45,R:1.25,Q:1.5,K:1.55},pp:{P:1.2,N:1.3,B:1.45,R:1.2,Q:1.5,K:1.55}};   /* tinggi gambar (satuan lebar petak) */
 const LV=[{n:'Mudah',e:'🙂',d:1,noise:140,ms:300},{n:'Sedang',e:'🤔',d:2,noise:20,ms:700},{n:'Sulit',e:'😎',d:3,noise:0,ms:1600},{n:'Master',e:'🧠',d:6,noise:0,ms:2800}];
 const SK=[
  {k:'d',e:'⚡',n:'Langkah Ganda',d:'Jalan dua kali berturut-turut. Langkah pertama tidak boleh memberi skak.',max:1},
@@ -35,9 +45,10 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const sqn=i=>'abcdefgh'[i&7]+(8-(i>>3));
 function hash(G){const k=G.b+'|'+G.t+'|'+G.cr+'|'+G.enp;let h=2166136261;for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 const mkU=()=>({d:1,s:1,f:1,w:1,h:3});
-function newG(pl,skOn){
+function newG(pl,skOn,lk){
+  lk=lk||prefLook();
   const G={g:'catur',gid:Math.random().toString(36).slice(2,8),b:START,t:0,cr:15,enp:-1,hm:0,fm:1,last:null,hs:[],over:0,win:-1,why:'',
-    pl,cap:['',''],lm:'',sk:{on:skOn?1:0,u:[mkU(),mkU()],sh:-1,shs:-1,fz:-1,fzs:-1,su:0,ex:0}};
+    pl,ss:lk.ss.slice(),bd:lk.bd,cap:['',''],lm:'',sk:{on:skOn?1:0,u:[mkU(),mkU()],sh:-1,shs:-1,fz:-1,fzs:-1,su:0,ex:0}};
   G.hs.push(hash(G));return G}
 const toE=G=>({b:dec(G.b),s:G.t,cr:G.cr,enp:G.enp,hm:G.hm,fm:G.fm});
 function mods(G){const k=G.sk,m={sh:-1,fz:-1,ex:0};
@@ -135,9 +146,12 @@ function snd(k){
 /* ================= variabel UI ================= */
 let G=null,M={mode:'bot',me:0,lv:1},LM=[],sel=-1,pick=null,hintM=null,hintT=0;
 let flip=false,TL=LS('aw_cwtl')||TILTS[0],els={},sqs=[],hist=[],thinking=false,botT=0,tok=0,W=null,wid=0,wcb={},fin='',dragEnd=0;
-const pref=Object.assign({lv:1,side:0,sk:0},LS('aw_cw_pref')||{});
+const pref=Object.assign({lv:1,side:0,sk:0,ws:'cj',bs:'cs',bd:'a'},LS('aw_cw_pref')||{});
+function fixLook(ws,bs,bd){if(!SETS[ws])ws='cj';if(!SETS[bs]||bs===ws)bs=ws==='cs'?'cj':'cs';if(!BDS[bd])bd='a';return{ss:[ws,bs],bd}}
+const prefLook=()=>fixLook(pref.ws,pref.bs,pref.bd);                       /* pilihan di menu (dipakai saat membuat game baru) */
+const look=()=>G?(G.ss?fixLook(G.ss[0],G.ss[1],G.bd):fixLook('cj','cs','a')):prefLook();           /* tampilan game yang sedang berjalan */
 const savePref=()=>LS('aw_cw_pref',pref);
-const imgOf=ch=>{const w=col(ch)===0?'cj':'cs';return w+'-'+NM[ch.toUpperCase()]+'.webp'};
+const imgOf=ch=>SIDE[col(ch)].p+'-'+NM[ch.toUpperCase()]+'.webp';
 const OGX=()=>window.OGX;
 const online=()=>M.mode==='online';
 const canAct=()=>!!G&&!G.over&&(M.mode==='local'||G.t===M.me)&&!thinking&&(!online()||(OGX()&&OGX().mine(M.me)));
@@ -149,25 +163,38 @@ const saved=()=>{const s=LS('aw_cw_save');return s&&s.G&&!s.G.over?s:null};
 function skToggle(){return`<div class="sgk rw cwsg"><div style="flex:1"><b>✨ Skill (opsional)</b>Bantuan spesial tiap pemain. Berlaku juga saat kamu jadi host online.</div><button data-c="sk" class="${pref.sk?'on':''}">${pref.sk?'AKTIF':'MATI'}</button></div>
   <button class="bk" data-c="skl" style="margin-top:7px;padding:6px;font-size:13px">📖 Lihat daftar skill</button>`}
 function skList(){return`<div class="skd">${SK.map(s=>`<div><b>${s.e} ${s.n}</b> · ${s.max}× per pemain<br>${s.d}</div>`).join('')}</div><button class="bk" data-c="skx">Tutup daftar</button>`}
+const lookSummary=()=>{const l=prefLook();return SETS[l.ss[0]].n+' vs '+SETS[l.ss[1]].n+' · Papan '+BDS[l.bd].n};
+function lookView(){
+  const l=prefLook();
+  const row=(c,cur)=>SET_IDS.map(id=>`<button data-c="${c}" data-v="${id}" class="${cur===id?'on':''}"><img src="${id}-raja.webp" alt=""><small>${SETS[id].n}</small></button>`).join('');
+  return `<h3>🎨 Bidak &amp; Papan</h3>
+  <div class="rw"><span>⬜ Bidak Putih (jalan duluan)</span><div class="cwst">${row('ws',l.ss[0])}</div></div>
+  <div class="rw"><span>⬛ Bidak Hitam</span><div class="cwst">${row('bs',l.ss[1])}</div></div>
+  <div class="rw"><span>🪵 Tema Papan</span><div class="cwbt">${BD_IDS.map(id=>`<button data-c="bd" data-v="${id}" class="${l.bd===id?'on':''}"><i style="background-image:url(${BDS[id].f})"></i><small>${BDS[id].n}</small></button>`).join('')}</div></div>
+  <div class="info">Memilih set yang sedang dipakai sisi lain akan menukar keduanya. Saat main online, pilihan <b>host</b> yang dipakai.</div>
+  <button class="bk" data-c="lkx" style="margin-top:9px">✔ Selesai</button>`}
 let lastView='main';          /* tampilan menu sebelum membuka daftar skill */
 function menu(view){
-  const e=menuEl();view=view||'main';if(view!=='skl')lastView=view;
+  const e=menuEl();view=view||'main';if(view!=='skl'&&view!=='look')lastView=view;
+  const lk0=prefLook();
   let h=`<div class="cwc"><img class="cwl" src="logo-cawatur.webp" alt="Cawatur">`;
   if(view==='main'){
     const sv=saved();
     h+=`<div class="mm">${sv?`<button class="mb gr" data-c="resume"><i>▶️</i><span><b>Lanjutkan</b><small>${sv.M.mode==='bot'?'Lawan Bot '+LV[sv.M.lv].n:'2 Pemain'} · langkah ke-${sv.G.fm}</small></span></button>`:''}
-    <button class="mb" data-c="bot"><i>🤖</i><span><b>Lawan Bot</b><small>4 tingkat kesulitan · pilih sisi Jawa / Minang</small></span></button>
+    <button class="mb" data-c="bot"><i>🤖</i><span><b>Lawan Bot</b><small>4 tingkat kesulitan · pilih sisi &amp; bidak</small></span></button>
     <button class="mb" data-c="local"><i>👥</i><span><b>2 Pemain</b><small>Gantian di satu perangkat</small></span></button>
-    <button class="mb bl" data-c="online"><i>🌐</i><span><b>Online</b><small>Main bareng teman beda perangkat · buat atau gabung ruang</small></span></button></div>
-    ${skToggle()}<div class="info">Putih = Kerajaan Jawa · Hitam = Kerajaan Minang</div>
+    <button class="mb bl" data-c="online"><i>🌐</i><span><b>Online</b><small>Main bareng teman beda perangkat · buat atau gabung ruang</small></span></button>
+    <button class="mb pu" data-c="look"><i>🎨</i><span><b>Bidak &amp; Papan</b><small>${lookSummary()}</small></span></button></div>
+    ${skToggle()}<div class="info">Putih = Kerajaan ${SETS[lk0.ss[0]].n} · Hitam = Kerajaan ${SETS[lk0.ss[1]].n}</div>
     <button class="bk" data-c="close" style="margin-top:9px">← Kembali ke Menu</button>`}
   else if(view==='skl'){h+=`<h3>✨ Daftar Skill</h3>${skList()}`}
+  else if(view==='look'){h+=lookView()}
   else{
     const bot=view==='setup-bot';
     h+=`<h3>${bot?'🤖 Lawan Bot':'👥 2 Pemain'}</h3>`;
     if(bot)h+=`<div class="rw"><span>Tingkat bot</span><div class="cwsg">${LV.map((l,i)=>`<button data-c="lv" data-v="${i}" class="${pref.lv===i?'on':''}">${l.e}<br>${l.n}</button>`).join('')}</div></div>
-      <div class="rw"><span>Kamu main sebagai</span><div class="cwsg"><button data-c="sd" data-v="0" class="${pref.side===0?'on':''}"><img src="cj-raja.webp" alt="">Jawa</button><button data-c="sd" data-v="1" class="${pref.side===1?'on':''}"><img src="cs-raja.webp" alt="">Minang</button><button data-c="sd" data-v="2" class="${pref.side===2?'on':''}">🎲<br>Acak</button></div></div>`;
-    h+=skToggle()+`<div class="mm" style="margin-top:10px"><button class="mb gr" data-c="go" data-v="${bot?'bot':'local'}"><i>▶️</i><span><b>Mulai Main</b><small>Putih (Jawa) jalan lebih dulu</small></span></button></div><button class="bk" data-c="main">← Kembali</button>`}
+      <div class="rw"><span>Kamu main sebagai</span><div class="cwsg"><button data-c="sd" data-v="0" class="${pref.side===0?'on':''}"><img src="${lk0.ss[0]}-raja.webp" alt="">${SETS[lk0.ss[0]].n}</button><button data-c="sd" data-v="1" class="${pref.side===1?'on':''}"><img src="${lk0.ss[1]}-raja.webp" alt="">${SETS[lk0.ss[1]].n}</button><button data-c="sd" data-v="2" class="${pref.side===2?'on':''}">🎲<br>Acak</button></div></div>`;
+    h+=skToggle()+`<div class="mm" style="margin-top:10px"><button class="mb gr" data-c="go" data-v="${bot?'bot':'local'}"><i>▶️</i><span><b>Mulai Main</b><small>Putih (${SETS[lk0.ss[0]].n}) jalan lebih dulu</small></span></button></div><button class="bk pu" data-c="look" style="margin-bottom:7px">🎨 Bidak &amp; Papan: ${lookSummary()}</button><button class="bk" data-c="main">← Kembali</button>`}
   e.innerHTML=h+'</div>';e.hidden=false}
 function onMenu(ev){
   const b=ev.target.closest('[data-c]');if(!b){if(ev.target===$('cwm'))$('cwm').hidden=true;return}
@@ -178,7 +205,10 @@ function onMenu(ev){
   else if(c==='local')menu('setup-local');
   else if(c==='sk'){pref.sk=pref.sk?0:1;savePref();menu(lastView)}
   else if(c==='skl')menu('skl')
-  else if(c==='skx')menu(lastView)
+  else if(c==='skx'||c==='lkx')menu(lastView)
+  else if(c==='look')menu('look')
+  else if(c==='ws'||c==='bs'){const o=c==='ws'?'bs':'ws';if(pref[o]===v)pref[o]=pref[c];pref[c]=v;const l=prefLook();pref.ws=l.ss[0];pref.bs=l.ss[1];savePref();menu('look')}
+  else if(c==='bd'){pref.bd=v;savePref();menu('look')}
   else if(c==='lv'){pref.lv=+v;savePref();menu('setup-bot')}
   else if(c==='sd'){pref.side=+v;savePref();menu('setup-bot')}
   else if(c==='go')startOff(v);
@@ -193,7 +223,7 @@ function startOff(mode){
   let me=0,pl;
   if(mode==='bot'){me=pref.side===2?(Math.random()<.5?0:1):pref.side;
     pl=[0,1].map(i=>i===me?{name:myName(),av:myAv()}:{name:'Bot '+LV[pref.lv].n,av:(myAv()+3)%8,bot:1})}
-  else pl=[{name:'Pemain Jawa',av:0},{name:'Pemain Minang',av:1}];
+  else{const lk=prefLook();pl=[{name:'Pemain '+SETS[lk.ss[0]].n,av:0},{name:'Pemain '+SETS[lk.ss[1]].n,av:1}]}
   G=newG(pl,pref.sk);M={mode,me,lv:pref.lv};hist=[];hintM=null;
   openGame(me===1&&mode==='bot');}
 function resume(){const s=saved();if(!s){menu('main');return}
@@ -219,8 +249,13 @@ function ui(){
   sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
   addEventListener('resize',()=>{if(!d.hidden)fit()});
   if(window.ResizeObserver)new ResizeObserver(()=>{if(!d.hidden)fit()}).observe(d);
-  ['P','N','B','R','Q','K'].forEach(k=>{new Image().src='cj-'+NM[k]+'.webp';new Image().src='cs-'+NM[k]+'.webp'})}
+}
+function preload(){const lk=look();lk.ss.forEach(id=>['P','N','B','R','Q','K'].forEach(k=>{new Image().src=id+'-'+NM[k]+'.webp'}));new Image().src=BDS[lk.bd].f}
+/* pasang tema papan (gambar + posisi kisi 8x8) sesuai pilihan */
+function applyLook(){const d=$('cw');if(!d)return;const lk=look(),b=BDS[lk.bd],st=d.style;d.dataset.bd=lk.bd;
+  st.setProperty('--bimg','url('+b.f+')');['ba','gl','gt','gw','gh'].forEach(k=>st.setProperty('--'+k,b[k]));preload()}
 function setTilt(v,live){TL=Math.max(16,Math.min(70,v));$('cw').style.setProperty('--tl',TL+'deg');fit()}
+const BA=()=>(BDS[look().bd]||BDS.a).ba;
 function fit(){
   const sc=$('cwsc'),bd=$('cwbd'),d=$('cw');if(!sc||!bd||!d)return;
   const Wd=d.clientWidth,H=d.clientHeight-$('cwh1').offsetHeight-$('cwh0').offsetHeight-d.querySelector('.act').offsetHeight;
@@ -228,18 +263,18 @@ function fit(){
   const t=TL*Math.PI/180,sn=Math.sin(t),cs=Math.cos(t),P=Math.max(900,Wd*3.2);
   let bw=Wd*.98,ph=0;
   for(let i=0;i<8;i++){
-    const h2=.4813*bw,sNear=P/(P-h2*sn),sFar=P/(P+h2*sn);
+    const h2=BA()/2*bw,sNear=P/(P-h2*sn),sFar=P/(P+h2*sn);
     ph=h2*cs*(sNear+sFar);
     const w=Wd*.985/sNear,hh=(H-bw*.2)/(.4813*cs*(sNear+sFar));
     bw=Math.max(200,Math.min(bw,w,hh>0?hh:bw))}
-  const h2=.4813*bw,sNear=P/(P-h2*sn),sFar=P/(P+h2*sn);ph=h2*cs*(sNear+sFar);
+  const h2=BA()/2*bw,sNear=P/(P-h2*sn),sFar=P/(P+h2*sn);ph=h2*cs*(sNear+sFar);
   sc.style.height=Math.min(H,ph+bw*.24)+'px';
   sc.style.perspective=P+'px';sc.style.perspectiveOrigin='50% 46%';
   bd.style.setProperty('--bw',bw+'px');d.style.setProperty('--tl',TL+'deg')}
 function openGame(fl){
   ui();const d=$('cw');flip=!!fl;
   Object.keys(els).forEach(k=>els[k].el.remove());els={};sel=-1;pick=null;thinking=false;fin='';hintM=null;
-  d.classList.toggle('onl',online());
+  d.classList.toggle('onl',online());applyLook();
   d.hidden=false;document.body.classList.add('cwplay');fit();setTimeout(fit,120);setTimeout(fit,500);try{document.fonts&&document.fonts.ready.then(()=>{if(!d.hidden)fit()})}catch(e){}
   syncPieces(null);LM=canView()?legal(G):[];if(M.mode==='local'||(M.mode==='bot'&&G.t===M.me))snap();
   marks();hud();banner();
@@ -256,7 +291,7 @@ function place(el,i){const[vr,vc]=vpos(i);if(el.classList.contains('pc')){el.sty
 function layoutSquares(){sqs.forEach((s,i)=>place(s,i))}
 function mkPiece(ch,i,cls){
   const el=document.createElement('div');el.className='pc'+(cls?' '+cls:'');el.dataset.sq=i;
-  const set=col(ch)===0?'cj':'cs';el.style.setProperty('--ph',PH[set][ch.toUpperCase()]);
+  const set=SIDE[col(ch)].p;el.style.setProperty('--ph',PH[set][ch.toUpperCase()]);
   el.innerHTML='<img alt="" draggable="false"><b class="bdg" hidden></b>';el.firstChild.src=imgOf(ch);place(el,i);
   $('cwgr').appendChild(el);return el}
 function syncPieces(last){
@@ -272,7 +307,7 @@ function syncPieces(last){
     if(last&&last[1]===i&&old[last[0]]&&!used[last[0]]){const oc=old[last[0]].ch;if(oc===ch||(oc.toUpperCase()==='P'&&col(oc)===col(ch)))src=last[0]}
     if(src<0){let bd=99;Object.keys(old).forEach(j=>{j=+j;if(used[j]||old[j].ch!==ch||nb[j]===ch)return;const dd=Math.abs((j>>3)-(i>>3))+Math.abs((j&7)-(i&7));if(dd<bd){bd=dd;src=j}})}
     if(src>=0){const o=old[src];used[src]=1;nw[i]=o;o.el.dataset.sq=i;
-      if(o.ch!==ch){o.ch=ch;o.el.firstChild.src=imgOf(ch);const set=col(ch)===0?'cj':'cs';o.el.style.setProperty('--ph',PH[set][ch.toUpperCase()]);o.el.classList.add('nw');setTimeout(()=>o.el.classList.remove('nw'),500)}
+      if(o.ch!==ch){o.ch=ch;o.el.firstChild.src=imgOf(ch);const set=SIDE[col(ch)].p;o.el.style.setProperty('--ph',PH[set][ch.toUpperCase()]);o.el.classList.add('nw');setTimeout(()=>o.el.classList.remove('nw'),500)}
       place(o.el,i);o.el.classList.remove('hop');void o.el.offsetWidth;o.el.classList.add('hop');setTimeout(()=>o.el.classList.remove('hop'),480)}
     else{nw[i]={el:mkPiece(ch,i,'nw'),ch};const el=nw[i].el;setTimeout(()=>el.classList.remove('nw'),500)}}
   Object.keys(old).forEach(j=>{if(!used[j]){const el=old[j].el;el.classList.add('dead');setTimeout(()=>el.remove(),520)}});
