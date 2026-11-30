@@ -25,7 +25,7 @@ const GM={
 const IDLE_MS=30000;                     /* tombol "Lewati Giliran" muncul bila tak ada gerakan selama ini */
 const O=()=>window.ONL;
 const rc=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
-let ON=null,ch=null,poll=0,skT=0,GAME='ludo',WAH=null;   /* WAH: penerima pesan real-time (Wano & Allwa) */
+let ON=null,ch=null,poll=0,skT=0,GAME='ludo',WAH=null,PICKED=0;   /* PICKED: pemain sudah memilih sendiri (buka menu online / buat / gabung) -> autoRejoin tidak boleh menimpa */   /* WAH: penerima pesan real-time (Wano & Allwa) */
 const MOD=()=>ON&&GM[ON.game]&&GM[ON.game].mod();
 const SB=()=>O().sb();
 const CID=()=>O().cid();
@@ -64,7 +64,7 @@ function hide(){const e=$('og');if(e)e.hidden=true}
 
 /* ---------- menu: masuk / buat / gabung ---------- */
 async function open(game){
-  if(!GM[game])return;GAME=game;
+  if(!GM[game])return;GAME=game;PICKED=1;
   if(window.FRD&&FRD.open)return FRD.open({game});
   if(!O()||!O().configured||!O().configured())
     return show('<h3>🌐 Main Online belum aktif</h3><p>Isi <b>supabase-config.js</b> dengan Project URL dan anon key Supabase, lalu jalankan <b>supabase-setup.sql</b>. Panduan ada di PETUNJUK-ONLINE.md.</p><button class="sec" data-g="close">OK</button>');
@@ -116,13 +116,13 @@ async function join(){
   catch(e){menu(GAME,e&&e.message)}}
 
 async function hostQuick(game){
-  if(!GM[game])throw new Error('Game tidak dikenal');GAME=game;
+  if(!GM[game])throw new Error('Game tidak dikenal');GAME=game;PICKED=1;
   await O().client();const me=mk();me.g=GAME;let code,err=null;
   for(let i=0;i<6;i++){code=rc();const {error}=await SB().from('rooms').insert({code,status:'lobby',players:[me],ver:0});err=error;if(!error)break;if(error.code!=='23505')break}
   if(err)throw err;
   enter(code,0,true,{ver:0,status:'lobby',players:[me]});return code}
 async function joinQuick(game,code){
-  if(!GM[game])throw new Error('Game tidak dikenal');GAME=game;code=String(code||'').toUpperCase();
+  if(!GM[game])throw new Error('Game tidak dikenal');GAME=game;PICKED=1;code=String(code||'').toUpperCase();
   await O().client();const me=mk(),g=GM[game];
   for(let i=0;i<5;i++){
     const {data,error}=await SB().from('rooms').select('*').eq('code',code).maybeSingle();
@@ -339,7 +339,7 @@ function exitGame(){
   try{m&&m.stop()}catch(e){}
   hide()}
 /* sudah ada ruang aktif, atau layar menu/lobi online sedang terbuka = pemain sedang memilih sendiri -> jangan ditimpa */
-const busyNow=()=>{const e=$('og');return !!ON||!!(e&&!e.hidden)};
+const busyNow=()=>{const e=$('og');return !!PICKED||!!ON||!!(e&&!e.hidden)};
 async function autoRejoin(){
   const sv=LS('aw_og');if(!sv||!sv.playing||busyNow()||!O()||!O().configured||!O().configured())return;
   try{await O().syncUser();if(busyNow()||!O().user())return;
