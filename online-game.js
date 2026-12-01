@@ -87,7 +87,7 @@ function menu(game,msg){
   ${msg?`<div class="oerr">${E(msg)}</div>`:''}<button class="sec" data-g="close">Batal</button>`)}
 function mk(){const me=O().me(),v=(($('ogn')&&$('ogn').value)||'').trim();if(v)LS('aw_oname',v);
   const o={id:me.id,name:v||me.name||'Pemain',av:me.av};if(me.ph)o.ph=me.ph;if(me.cls)o.cls=me.cls;
-  if(GAME==='bil'){try{o.v=window.BIL.variant()}catch(e){}}   /* Walliard: aturan yang dipilih host (nine | team) */
+  if(GAME==='bil'){try{o.v=window.BIL.variant()}catch(e){}try{o.cu=window.BIL.cue()}catch(e){}}   /* Walliard: aturan yang dipilih host (nine | team) */
   return o}
 const getCode=()=>(($('ogc')&&$('ogc').value)||'').trim().toUpperCase();
 const kindOf=r=>{const g=r&&r.players&&r.players[0]&&r.players[0].g;return g||''};

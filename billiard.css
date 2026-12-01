@@ -79,3 +79,35 @@ body.bl-on #fw{z-index:67!important}
 .bl-db button{border:2px solid #7a4a1c;border-radius:12px;background:#ffd75e;color:#3a2200;font-size:15px;font-weight:700;padding:9px 16px;box-shadow:0 3px 0 #7a4a1c}
 .bl-db button:active{transform:translateY(2px);box-shadow:0 1px 0 #7a4a1c}
 @media (max-height:520px){.bl-top{padding:4px 10px 2px}.bl-bot{min-height:46px;padding-top:2px}.bl-lg{width:170px;padding:6px 8px 3px}.bl-soc{min-height:40px;padding-bottom:4px}}
+
+/* ===== v7.5 MENU PAPAN & STIK (beli dengan koin) ===== */
+.bl-shop .bl-dc{width:min(470px,100%);max-height:94%;background:linear-gradient(#2e1a0b,#150b05);color:#ffe9a8;border-color:#e9c46a}
+.bl-sh-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bl-sh-top h3{margin:0;font-size:19px;color:#ffd75e;text-align:left}
+.bl-sh-coin{flex:none;background:#0008;border:2px solid #e9c46a;border-radius:99px;padding:3px 11px;font-weight:700;font-size:14px;color:#ffd75e;white-space:nowrap}
+.bl-sh-tabs{display:flex;gap:6px;margin:10px 0 8px}
+.bl-sh-tabs .bl-ch{flex:1;justify-content:center}
+.bl-sp{background:#0007;border:2px solid #e9c46a44;border-radius:12px;padding:8px;min-height:120px;display:flex;align-items:center;justify-content:center}
+.bl-sp img{display:block;max-width:100%;max-height:210px;object-fit:contain}
+.bl-sp.cue{background:linear-gradient(#1d5a38,#123d27);padding:22px 6px;min-height:0}
+.bl-sn{text-align:center;margin:8px 0 2px;line-height:1.3}
+.bl-sn b{font-size:16px;color:#fff}
+.bl-sn small{color:#ffe9a8bb}
+.bl-sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:7px;margin-top:8px}
+.bl-si{position:relative;border:2px solid #e9c46a44;border-radius:12px;background:#0006;padding:6px 4px 5px;color:#ffe9a8;text-align:center;font-size:11.5px;line-height:1.25;transition:.15s}
+.bl-si.on{border-color:#ffd75e;background:#4a2b0f;box-shadow:0 0 12px #ffd75e66}
+.bl-si img{width:100%;height:50px;object-fit:contain;display:block}
+.bl-si .t{display:block;margin-top:3px;height:2.5em;overflow:hidden}
+.bl-si .pr{display:block;font-weight:700;color:#ffd75e;white-space:nowrap}
+.bl-si .pr.ok{color:#7be29a}
+.bl-sm{margin:8px 0 0;text-align:center;font-weight:700;font-size:13.5px;color:#ffd75e}
+.bl-sa{margin-top:10px}
+.bl-bt2{display:block;width:100%;border:3px solid #fff;border-radius:14px;background:linear-gradient(#3ddc84,#12a150);color:#fff;font-size:16px;font-weight:700;padding:11px 12px;box-shadow:0 4px 0 #0a6b34;text-shadow:0 1px 2px #0006}
+.bl-bt2:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #0a6b34}
+.bl-bt2.buy{background:linear-gradient(#ffd75e,#e0a21a);color:#3a2200;border-color:#fff7d6;box-shadow:0 4px 0 #8a5a00;text-shadow:none}
+.bl-bt2.sec{background:#5a3a1c;box-shadow:0 4px 0 #2a170a}
+.bl-bt2.off{background:#3a2a1a;border-color:#e9c46a55;color:#ffe9a8aa;box-shadow:none;text-shadow:none;cursor:default;font-size:14px}
+.bl-ask{text-align:center;font-size:14.5px;line-height:1.4;background:#0007;border:2px solid #ffd75e;border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.bl-sh2{display:flex;gap:8px}.bl-sh2 .bl-bt2{flex:1}
+.bl-shop .bl-sf{font-size:11.5px;opacity:.7;text-align:center;margin:10px 0 0;line-height:1.35}
+.bl-shop .bl-db button{background:#6b4416;color:#ffe9a8;border-color:#e9c46a}

@@ -57,12 +57,50 @@ const thump=v=>{if(!sndOn())return;try{if(typeof tn==='function')tn(125,0,.08,'s
 const plop=()=>{if(!sndOn())return;try{if(typeof tn==='function'&&typeof ns==='function'){tn(190,0,.2,'sine',.55,60);ns(0,.06,.4,900)}}catch(e){}};
 const S_=n=>{try{if(typeof sfx==='function')sfx(n)}catch(e){}};
 
-/* ================= GAMBAR PAPAN & STIK ================= */
-const ART=new Image(),STK=new Image();let ARTOK=0,STKOK=0;
-function loadArt(){
- if(ART.src)return;
- ART.onload=()=>{ARTOK=1;layout()};STK.onload=()=>{STKOK=1};
- ART.src='board-nusantara.webp';STK.src='cue-nusantara.webp';
+/* ================= KATALOG PAPAN & STIK (v7.5) =================
+   p = harga koin (0 = bawaan, gratis untuk semua). Ubah harga / nama di sini saja.
+   th = pengali ketebalan stik saat digambar di meja. Semua papan memakai posisi lubang yang SAMA dengan fisika game. */
+const BOARDS=[
+ {id:'nus',n:'Papan Nusantara',d:'Hijau tua · batik, mahkota & kapal',src:'board-nusantara.webp',p:0},
+ {id:'cen',n:'Hijau Cenderawasih',d:'Cenderawasih, tifa & ukiran Dayak',src:'board-hijau.webp',p:5000},
+ {id:'sag',n:'Merah Saga',d:'Mega mendung, rumah gadang & enggang',src:'board-merah.webp',p:10000},
+ {id:'hit',n:'Hitam Emas Yogyakarta',d:'Tugu, andong, gunungan & wayang',src:'board-hitam.webp',p:15000},
+ {id:'wyg',n:'Biru Hitam Gunungan',d:'Mega mendung, gunungan & kujang',src:'board-biru.webp',p:20000}];
+const CUES=[
+ {id:'nus',n:'Stik Nusantara',d:'Merah marun berhias emas',src:'cue-nusantara.webp',p:0,th:1},
+ {id:'mgm',n:'Stik Batik Mega Mendung',d:'Biru batik & gunungan emas',src:'cue-batik-biru.webp',p:8000,th:1.3}];
+const LIST=k=>k==='b'?BOARDS:CUES;
+const cueId=x=>CUES.some(c=>c.id===x)?x:'nus';
+const rp=n=>'🪙 '+Number(n).toLocaleString('id-ID');
+/* data akun (disimpan di state gacha: g.bq = {ob:[papan dimiliki], oc:[stik dimiliki], b:papan dipakai, c:stik dipakai}) */
+const acct=()=>{try{return window.GCH&&GCH.ld?GCH.ld():null}catch(e){return null}};
+function bqOf(g){
+ const o=(g&&g.bq&&typeof g.bq==='object')?g.bq:{},ok=(a,l)=>Array.isArray(a)?a.filter((x,i)=>l.some(it=>it.id===x&&it.p)&&a.indexOf(x)===i):[];
+ return{ob:ok(o.ob,BOARDS),oc:ok(o.oc,CUES),b:typeof o.b==='string'?o.b:'nus',c:typeof o.c==='string'?o.c:'nus'};
+}
+function owns(k,id){
+ const it=LIST(k).find(i=>i.id===id);if(!it)return false;if(!it.p)return true;
+ const g=acct();if(!g)return false;const q=bqOf(g);return(k==='b'?q.ob:q.oc).includes(id);
+}
+function eqId(k){const g=acct(),q=bqOf(g),id=k==='b'?q.b:q.c;return owns(k,id)?id:'nus'}
+const item=(k,id)=>LIST(k).find(i=>i.id===id)||LIST(k)[0];
+const IMG={};
+function img(src,cb){
+ let i=IMG[src];
+ if(!i){i=IMG[src]=new Image();i.onload=()=>{i._ok=1;if(i._cb){i._cb.forEach(f=>f());i._cb=null}};i.src=src}
+ if(cb){if(i._ok)cb();else(i._cb=i._cb||[]).push(cb)}
+ return i;
+}
+let ART=null,STK=null;
+function useBoard(){const it=item('b',eqId('b'));ART=img(it.src);const me=ART;if(me._ok)layout();else img(it.src,()=>{if(ART===me)layout()})}
+function loadArt(){useBoard();img(item('c',eqId('c')).src)}
+/* stik milik penembak saat ini: online = stik yang dipilih pemain itu; lawan bot: bot pakai stik bawaan */
+function cueObj(){
+ let id;
+ if(G&&G.on&&G.cues)id=G.cues[G.cur];
+ else if(G&&!G.on&&CFG&&CFG.mode==='bot'&&G.cur===1)id='nus';
+ else id=eqId('c');
+ const it=item('c',cueId(id));return{it,im:img(it.src)};
 }
 
 /* ================= TATA LETAK & KANVAS ================= */
@@ -76,7 +114,7 @@ function layout(){
  sc=document.createElement('canvas');sc.width=cv.width;sc.height=cv.height;
  const k=V.s*V.dpr;if(k!==SPRK){SPR={};SPRK=k}
  const c=sc.getContext('2d');viewT(c);
- if(ARTOK)c.drawImage(ART,-ML,-MT,IW,IH);
+ if(ART&&ART._ok)c.drawImage(ART,-ML,-MT,IW,IH);
  else{c.fillStyle='#143d2c';c.fillRect(-24,-24,TW+48,TH+48);POCK.forEach(p=>{c.fillStyle='#000';c.beginPath();c.arc(p.x,p.y,p.r-6,0,7);c.fill()})}
 }
 /* bola 1-7 penuh (besar), 8 hitam, 9-15 belang (kecil: warna sama dgn n-8) */
@@ -348,11 +386,11 @@ async function botTurn(){
 }
 
 /* ================= GAMBAR PER FRAME ================= */
-function stick(c,x,y,a,pull){
+function stick(c,x,y,a,pull,ci){
  const dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx,t0=R+4+pull,L=STKL;
  const sx=x-dx*t0,sy=y-dy*t0,ex=x-dx*(t0+L),ey=y-dy*(t0+L);
  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.moveTo(sx+px*2+3,sy+py*2+5);c.lineTo(ex+px*7+3,ey+py*7+5);c.lineTo(ex-px*7+3,ey-py*7+5);c.lineTo(sx-px*2+3,sy-py*2+5);c.fill();
- if(STKOK){const h=L*(STK.height/STK.width)*.62;c.save();c.translate(sx,sy);c.rotate(a);c.drawImage(STK,-L,-h/2,L,h);c.restore()}
+ if(ci&&ci.im&&ci.im._ok){const h=L*(ci.im.height/ci.im.width)*.62*(ci.it.th||1);c.save();c.translate(sx,sy);c.rotate(a);c.drawImage(ci.im,-L,-h/2,L,h);c.restore()}
  else{c.strokeStyle='#d9a24f';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(sx,sy);c.lineTo(ex,ey);c.stroke();c.lineCap='butt'}
 }
 /* penanda "tarik di sini": dua panah menjauhi bola putih, berdenyut di sepanjang stik */
@@ -392,7 +430,7 @@ function drawGame(ts){
    c.strokeStyle='#ffd75e';c.lineWidth=2.4;c.beginPath();c.moveTo(r.ball.x,r.ball.y);c.lineTo(r.ball.x+ox/ol*70,r.ball.y+oy/ol*70);c.stroke()}
   let po=6+G.pull*PULLV;
   if(G.stk){const s=G.stk;s.t=Math.min(1,s.t);po=6+s.from*PULLV*(1-s.t*s.t)}
-  stick(c,cue.x,cue.y,G.angle,po);
+  stick(c,cue.x,cue.y,G.angle,po,cueObj());
   if(ctl()&&!G.stk&&!(drag&&drag.m==='pull'))gripHint(c,cue.x,cue.y,G.angle,T);
   if(G.pull>0.005&&!G.stk){   /* cincin kekuatan di sekeliling bola putih */
    const p=G.pull,col='hsl('+(120-p*120)+',90%,55%)';
@@ -489,10 +527,11 @@ function hubUI(){
  const h=$('bl-hub');h.hidden=false;
  const tm=CFG.variant==='team',on=CFG.mode==='online';
  const ch=(a,v,cur,txt)=>'<button class="bl-ch'+(cur===v?' on':'')+'" data-b="'+a+'" data-v="'+v+'">'+txt+'</button>';
- h.innerHTML='<div class="bl-hc"><div class="bl-lg"><img class="bl-logo" src="logo-bilyard.webp" alt="Walliard"></div><div class="bl-sub">'+(tm?'TIM 8-BALL · 14 BOLA':'9-BALL')+' · PAPAN NUSANTARA</div>'+
+ h.innerHTML='<div class="bl-hc"><div class="bl-lg"><img class="bl-logo" src="logo-bilyard.webp" alt="Walliard"></div><div class="bl-sub">'+(tm?'TIM 8-BALL · 14 BOLA':'9-BALL')+' · '+esc(item('b',eqId('b')).n.toUpperCase())+'</div>'+
   '<div class="bl-row"><b>Aturan</b><div>'+ch('var','nine',CFG.variant,'🎱 9-Ball')+ch('var','team',CFG.variant,'🏆 Tim: Besar vs Kecil')+'</div></div>'+
   (tm?'<div class="bl-inf">14 bola + bola 8 · <b style="color:'+TEAMC[0]+'">Tim Besar</b> = bola penuh 1–7 · <b style="color:'+TEAMC[1]+'">Tim Kecil</b> = bola belang 9–15</div>':'')+
   '<div class="bl-row"><b>Mode</b><div>'+ch('mode','bot',CFG.mode,'🤖 Lawan Bot')+ch('mode','two',CFG.mode,'👥 1 HP')+ch('mode','online',CFG.mode,'🌐 Online')+'</div></div>'+
+  '<div class="bl-row"><b>Tampilan</b><div><button class="bl-ch" data-b="shop">🎨 Papan &amp; Stik</button></div></div>'+
   (CFG.mode==='bot'?'<div class="bl-row"><b>Level Bot</b><div>'+DIFF.map((d,i)=>ch('diff',i,CFG.diff,d)).join('')+'</div></div>':'')+
   (CFG.mode==='two'&&tm?'<div class="bl-row"><b>Jumlah Pemain</b><div>'+ch('np',2,CFG.np,'2 (1 vs 1)')+ch('np',4,CFG.np,'4 (2 vs 2)')+'</div></div>':'')+
   (on?'<div class="bl-inf">Main bareng teman di HP berbeda: buat ruang lalu bagikan <b>kode</b> atau <b>undang teman</b>. '+(tm?'2–4 pemain, Tim Besar &amp; Tim Kecil bergantian.':'2–4 pemain bergiliran.')+'</div>':'')+
@@ -501,11 +540,58 @@ function hubUI(){
  $('bl-tray').innerHTML='';$('bl-tray').className='bl-tray';$('bl-msg').innerHTML='<span>Pilih aturan &amp; mode, lalu mulai</span>';$('bl-bot').innerHTML='';
  drawGame(0);
 }
+/* ================= MENU PAPAN & STIK (beli dengan koin) ================= */
+let SH=null;
+function openShop(){SH={k:'b',sel:eqId('b'),ask:0,msg:''};drawShop()}
+function closeShop(){const d=root&&root.querySelector('.bl-shop');if(d)d.remove();SH=null;useBoard();if(!G)hubUI()}
+function drawShop(){
+ if(!SH)return;
+ let d=root.querySelector('.bl-shop');if(!d){d=document.createElement('div');d.className='bl-dl bl-shop';root.appendChild(d)}
+ const k=SH.k,l=LIST(k),it=item(k,SH.sel),g=acct(),coins=g?g.coins:0,have=owns(k,it.id),on=eqId(k)===it.id;
+ let act;
+ if(on)act='<button class="bl-bt2 off" disabled>✅ Sedang dipakai</button>';
+ else if(have)act='<button class="bl-bt2" data-b="shu">Pakai</button>';
+ else if(!g)act='<button class="bl-bt2 off" disabled>🔐 Masuk Google dulu</button>';
+ else if(coins<it.p)act='<button class="bl-bt2 off" disabled>Koin kurang · butuh '+rp(it.p-coins)+' lagi</button>';
+ else if(SH.ask)act='<div class="bl-ask">Beli <b>'+esc(it.n)+'</b> seharga <b>'+rp(it.p)+'</b>?<br><small>Saldo jadi '+rp(coins-it.p)+'</small></div><div class="bl-sh2"><button class="bl-bt2" data-b="shy">✅ Ya, beli</button><button class="bl-bt2 sec" data-b="shn">Batal</button></div>';
+ else act='<button class="bl-bt2 buy" data-b="shb">🛒 Beli '+rp(it.p)+'</button>';
+ const cards=l.map(x=>{const h=owns(k,x.id),e=eqId(k)===x.id;
+  return '<button class="bl-si'+(x.id===it.id?' on':'')+'" data-b="shs" data-v="'+x.id+'"><img src="'+x.src+'" alt=""><span class="t">'+esc(x.n)+'</span><span class="pr'+(h?' ok':'')+'">'+(e?'⭐ Dipakai':h?(x.p?'✓ Dimiliki':'Bawaan'):'🔒 '+rp(x.p))+'</span></button>'}).join('');
+ d.innerHTML='<div class="bl-dc"><div class="bl-sh-top"><h3>🎨 Papan &amp; Stik</h3><span class="bl-sh-coin">'+(g?rp(coins):'🪙 —')+'</span></div>'+
+  '<div class="bl-sh-tabs"><button class="bl-ch'+(k==='b'?' on':'')+'" data-b="sht" data-v="b">🎱 Papan</button><button class="bl-ch'+(k==='c'?' on':'')+'" data-b="sht" data-v="c">🏑 Stik</button></div>'+
+  '<div class="bl-sp'+(k==='c'?' cue':'')+'"><img src="'+it.src+'" alt="'+esc(it.n)+'"></div>'+
+  '<div class="bl-sn"><b>'+esc(it.n)+'</b><br><small>'+esc(it.d)+'</small></div>'+
+  '<div class="bl-sg">'+cards+'</div>'+
+  (SH.msg?'<div class="bl-sm">'+esc(SH.msg)+'</div>':'')+
+  '<div class="bl-sa">'+act+'</div>'+
+  (G&&G.on?'':'')+
+  '<p class="bl-sf">Papan &amp; stik yang dibeli tersimpan di akun Googlemu. Saat main online, temanmu melihat stik pilihanmu.</p>'+
+  '<div class="bl-db"><button data-b="shx">Tutup</button></div></div>';
+}
+function shopDo(a,t){
+ if(!SH)return;
+ if(a==='sht'){SH.k=t.dataset.v==='c'?'c':'b';SH.sel=eqId(SH.k);SH.ask=0;SH.msg=''}
+ else if(a==='shs'){SH.sel=t.dataset.v;SH.ask=0;SH.msg=''}
+ else if(a==='shb'){SH.ask=1;SH.msg=''}
+ else if(a==='shn'){SH.ask=0}
+ else if(a==='shu'||a==='shy'){
+  const k=SH.k,it=item(k,SH.sel),key=k==='b'?'ob':'oc',buying=a==='shy'&&!owns(k,it.id);
+  if(!window.GCH||!GCH.buy){SH.msg='Sistem koin belum termuat. Muat ulang halaman.'}
+  else if(!buying&&!owns(k,it.id)){SH.msg='Kamu belum memiliki ini.'}
+  else{
+   const r=GCH.buy(buying?it.p:0,g=>{const q=bqOf(g);if(buying&&!q[key].includes(it.id))q[key].push(it.id);q[k]=it.id;g.bq=q});
+   if(r.ok){SH.msg=buying?'✅ Berhasil dibeli & langsung dipakai!':'✅ Dipakai.';if(k==='b')useBoard()}
+   else SH.msg=r.err==='login'?'Masuk dengan akun Google dulu.':r.err==='coin'?'Koin tidak cukup.':'Gagal menyimpan, coba lagi.';
+  }
+  SH.ask=0;
+ }
+ drawShop();
+}
 function startGame(){$('bl-hub').hidden=true;layout();newGame()}
 function openBil(){
  if(!root)build();
  CFG=loadCfg();root.hidden=false;document.body.style.overflow='hidden';document.body.classList.add('lud-on','bl-on');
- musOn();hubUI();
+ useBoard();musOn();hubUI();
  requestAnimationFrame(()=>{layout();drawGame(0)});
  if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}
 }
@@ -612,6 +698,9 @@ function onClick(e){
    else dlg('<h3>🌐 Online belum aktif</h3><p>File <b>online-game.js</b> belum termuat. Muat ulang halaman lalu coba lagi.</p>',['OK']);
   }else startGame();
  }
+ else if(a==='shop')openShop();
+ else if(a==='shx')closeShop();
+ else if(/^sh[tsbnuy]$/.test(a))shopDo(a,t);
  else if(a==='help')help();
  else if(a==='exit')closeBil();
  else if(a==='mu'){GMLL(g=>{g.toggle();t.textContent=g.label?g.label():'🎵 Musik';if(!g.muted())g.start()})}
@@ -626,7 +715,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 
 /* ================= ONLINE (kontrak online-game.js) ================= */
 function snapOf(g){
- return{g:'bil',v:g.variant,pl:g.names.map(n=>({n})),t:g.cur,ph:g.phase,bih:g.bih?1:0,brk:g.brk?1:0,
+ return{g:'bil',v:g.variant,pl:g.names.map((n,i)=>g.cues&&g.cues[i]&&g.cues[i]!=='nus'?{n,c:g.cues[i]}:{n}),t:g.cur,ph:g.phase,bih:g.bih?1:0,brk:g.brk?1:0,
   b:g.balls.map(o=>[o.n,+o.x.toFixed(1),+o.y.toFixed(1),o.out?1:0]),a:+(+g.angle).toFixed(3),
   note:g.note||'',over:g.over?1:0,win:g.win,wt:g.wt,why:g.why||'',gid:g.gid,sn:g.sn,sh:g.phase==='roll'?(g.sh||0):0};
 }
@@ -634,6 +723,7 @@ const push=now=>{if(G&&G.on&&window.OGX&&OGX.push){try{OGX.push(snapOf(G),!!now)
 function fromState(st){
  const g=mkGame(st.v==='team'?'team':'nine',(st.pl||[]).map(p=>String((p&&p.n)||'Pemain').slice(0,14)));
  if(g.names.length<2)g.names=['Pemain 1','Pemain 2'];
+ g.cues=(st.pl||[]).map(p=>cueId(p&&p.c));
  g.cur=Math.max(0,Math.min(g.names.length-1,st.t|0));
  g.phase=/^(aim|place|roll|over)$/.test(st.ph)?st.ph:'aim';
  g.bih=!!st.bih;g.brk=!!st.brk;
@@ -675,7 +765,7 @@ function showOnline(st,seat){
  root.hidden=false;root.classList.add('bl-net');document.body.style.overflow='hidden';document.body.classList.add('lud-on','bl-on');
  $('bl-hub').hidden=true;root.querySelectorAll('.bl-dl').forEach(d=>d.remove());
  musOn();
- G=fromState(st);G.on=1;G.my=seat|0;botKey='';
+ useBoard();G=fromState(st);G.on=1;G.my=seat|0;botKey='';
  try{OGX.sub(onNet)}catch(e){}
  try{OGX.redock()}catch(e){}
  requestAnimationFrame(()=>{layout();drawGame(0)});
@@ -689,7 +779,8 @@ const OG={
  init(pl){
   const v=(pl&&pl[0]&&pl[0].v)==='team'?'team':'nine';
   const names=(pl||[]).map(p=>String((p&&p.name)||'Pemain').slice(0,14));
-  return snapOf(mkGame(v,names));
+  const g0=mkGame(v,names);g0.cues=(pl||[]).map(p=>cueId(p&&p.cu));
+  return snapOf(g0);
  },
  show:showOnline,
  apply(st){
@@ -714,6 +805,6 @@ const OG={
  }
 };
 
-window.BIL={open:openBil,close:closeBil,og:OG,variant:()=>(CFG||loadCfg()).variant,
+window.BIL={open:openBil,close:closeBil,og:OG,variant:()=>(CFG||loadCfg()).variant,cue:()=>eqId('c'),
  _t:{get G(){return G},get CFG(){return CFG},setCfg:c=>{CFG=Object.assign(loadCfg(),c)},setG:g=>{G=g},mkGame,newGame,stepOnce,moving,resolve,planShot,fire,ball,lowest,targets,rack,respotN,snapOf,fromState,skipState,startRoll,doApply,TW,TH,R,ui:()=>{}}};
 })();
