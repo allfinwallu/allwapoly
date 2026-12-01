@@ -72,17 +72,38 @@ const CUES=[
 const LIST=k=>k==='b'?BOARDS:CUES;
 const cueId=x=>CUES.some(c=>c.id===x)?x:'nus';
 const rp=n=>'🪙 '+Number(n).toLocaleString('id-ID');
-/* data akun (disimpan di state gacha: g.bq = {ob:[papan dimiliki], oc:[stik dimiliki], b:papan dipakai, c:stik dipakai}) */
+/* ---- toko di SERVER (supabase-walliard-shop.sql): kepemilikan & harga diputuskan server; ini hanya salinan untuk tampilan ---- */
+const myUid=()=>{try{return window.ONL&&ONL.uid?ONL.uid():null}catch(e){return null}};
+const sbc=()=>{try{return window.ONL&&ONL.sb?ONL.sb():null}catch(e){return null}};
+async function rpc(n,a){const sb=sbc();if(!sb)throw new Error('NO_SB');const r=await sb.rpc(n,a||{});if(r.error)throw r.error;return r.data}
+const emsg=e=>String((e&&(e.message||e.details||e.code))||e||'');
 const acct=()=>{try{return window.GCH&&GCH.ld?GCH.ld():null}catch(e){return null}};
-function bqOf(g){
- const o=(g&&g.bq&&typeof g.bq==='object')?g.bq:{},ok=(a,l)=>Array.isArray(a)?a.filter((x,i)=>l.some(it=>it.id===x&&it.p)&&a.indexOf(x)===i):[];
- return{ob:ok(o.ob,BOARDS),oc:ok(o.oc,CUES),b:typeof o.b==='string'?o.b:'nus',c:typeof o.c==='string'?o.c:'nus'};
+let SV=null,SVERR='';
+const svKey=u=>'aw_bil_sv_'+u;
+function svSave(){try{if(SV)localStorage.setItem(svKey(SV.u),JSON.stringify(SV))}catch(e){}}
+function svGet(){
+ const u=myUid();if(!u){SV=null;return null}
+ if(!SV||SV.u!==u){SV=null;try{const o=JSON.parse(localStorage.getItem(svKey(u))||'null');if(o&&o.u===u&&o.own&&o.eq)SV=o}catch(e){}}
+ return SV;
 }
+const ids=(a,k)=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&LIST(k).some(i=>i.id===x)):[];
+async function svRefresh(){
+ const u=myUid();if(!u||!sbc()){SVERR='NO_LOGIN';return false}
+ try{
+  const d=await rpc('bil_state'),pr={b:{},c:{}};
+  ['b','c'].forEach(k=>LIST(k).forEach(it=>{const v=d&&d.price&&d.price[k]&&d.price[k][it.id];if(Number.isFinite(+v)&&v!==null)pr[k][it.id]=+v}));
+  const eq=(d&&d.eq)||{};
+  SV={u,own:{b:ids(d&&d.own&&d.own.b,'b'),c:ids(d&&d.own&&d.own.c,'c')},eq:{b:typeof eq.b==='string'?eq.b:'nus',c:typeof eq.c==='string'?eq.c:'nus'},price:pr};
+  svSave();SVERR='';useBoard();return true;
+ }catch(e){SVERR=emsg(e);return false}
+}
+/* harga: dari server bila sudah dimuat, kalau belum pakai harga katalog di atas (hanya tampilan) */
+const pr=(k,it)=>{const s=svGet(),v=s&&s.price&&s.price[k]&&s.price[k][it.id];return Number.isFinite(v)?v:it.p};
 function owns(k,id){
- const it=LIST(k).find(i=>i.id===id);if(!it)return false;if(!it.p)return true;
- const g=acct();if(!g)return false;const q=bqOf(g);return(k==='b'?q.ob:q.oc).includes(id);
+ const it=LIST(k).find(i=>i.id===id);if(!it)return false;if(!pr(k,it))return true;
+ const s=svGet();return !!(s&&s.own[k].includes(id));
 }
-function eqId(k){const g=acct(),q=bqOf(g),id=k==='b'?q.b:q.c;return owns(k,id)?id:'nus'}
+function eqId(k){const s=svGet(),id=s&&s.eq?s.eq[k]:'nus';return owns(k,id)?id:'nus'}
 const item=(k,id)=>LIST(k).find(i=>i.id===id)||LIST(k)[0];
 const IMG={};
 function img(src,cb){
@@ -94,10 +115,29 @@ function img(src,cb){
 let ART=null,STK=null;
 function useBoard(){const it=item('b',eqId('b'));ART=img(it.src);const me=ART;if(me._ok)layout();else img(it.src,()=>{if(ART===me)layout()})}
 function loadArt(){useBoard();img(item('c',eqId('c')).src)}
-/* stik milik penembak saat ini: online = stik yang dipilih pemain itu; lawan bot: bot pakai stik bawaan */
+/* verifikasi stik pemain lain (online): kunci 'uid:stik' -> true/false; selama belum terbukti dimiliki, tampil stik bawaan */
+const VER={},UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function verifyCues(){
+ if(!G||!G.on||!G.cues)return;
+ const need=[];
+ G.cues.forEach((c,i)=>{if(i===G.my)return;const it=item('c',cueId(c));if(!pr('c',it))return;
+  const u=(G.uids&&G.uids[i])||'',k=u+':'+it.id;if(VER[k]!==undefined)return;
+  if(!UUID.test(u)){VER[k]=false;return}VER[k]='?';need.push({k,u,c:it.id})});
+ if(!need.length)return;
+ rpc('bil_verify',{p_uids:need.map(n=>n.u),p_cues:need.map(n=>n.c)})
+  .then(r=>need.forEach((n,i)=>{VER[n.k]=!!(r&&r[i])}))
+  .catch(()=>need.forEach(n=>{VER[n.k]=false}));
+}
+function seatCue(seat){
+ const it=item('c',cueId(G.cues&&G.cues[seat]));
+ if(!pr('c',it))return it.id;
+ if(seat===G.my)return eqId('c');
+ return VER[((G.uids&&G.uids[seat])||'')+':'+it.id]===true?it.id:'nus';
+}
+/* stik milik penembak saat ini: online = stik pemain itu (terverifikasi); lawan bot: bot pakai stik bawaan */
 function cueObj(){
  let id;
- if(G&&G.on&&G.cues)id=G.cues[G.cur];
+ if(G&&G.on&&G.cues)id=seatCue(G.cur);
  else if(G&&!G.on&&CFG&&CFG.mode==='bot'&&G.cur===1)id='nus';
  else id=eqId('c');
  const it=item('c',cueId(id));return{it,im:img(it.src)};
@@ -540,23 +580,31 @@ function hubUI(){
  $('bl-tray').innerHTML='';$('bl-tray').className='bl-tray';$('bl-msg').innerHTML='<span>Pilih aturan &amp; mode, lalu mulai</span>';$('bl-bot').innerHTML='';
  drawGame(0);
 }
-/* ================= MENU PAPAN & STIK (beli dengan koin) ================= */
+/* ================= MENU PAPAN & STIK (beli dengan koin; semua transaksi lewat SQL di server) ================= */
 let SH=null;
-function openShop(){SH={k:'b',sel:eqId('b'),ask:0,msg:''};drawShop()}
+const shopErr=m=>/NO_COINS/.test(m)?'Koin tidak cukup.':/ALREADY_OWNED/.test(m)?'Kamu sudah memilikinya.':/NOT_LOGGED_IN|NO_LOGIN/.test(m)?'Masuk dengan akun Google dulu.':
+ /NOT_OWNED/.test(m)?'Kamu belum memiliki ini.':/bil_|PGRST202|Could not find|schema cache|NO_SB/.test(m)?'Toko belum aktif di server. Jalankan supabase-walliard-shop.sql.':'Gagal terhubung ke server, coba lagi.';
+async function openShop(){
+ SH={k:'b',sel:eqId('b'),ask:0,busy:0,msg:svGet()?'':'Memuat toko…'};drawShop();
+ const ok=await svRefresh();if(!SH)return;
+ SH.msg=ok?'':shopErr(SVERR);SH.sel=eqId(SH.k);drawShop();
+}
 function closeShop(){const d=root&&root.querySelector('.bl-shop');if(d)d.remove();SH=null;useBoard();if(!G)hubUI()}
 function drawShop(){
  if(!SH)return;
  let d=root.querySelector('.bl-shop');if(!d){d=document.createElement('div');d.className='bl-dl bl-shop';root.appendChild(d)}
- const k=SH.k,l=LIST(k),it=item(k,SH.sel),g=acct(),coins=g?g.coins:0,have=owns(k,it.id),on=eqId(k)===it.id;
+ const k=SH.k,l=LIST(k),it=item(k,SH.sel),g=acct(),coins=g?g.coins:0,have=owns(k,it.id),on=eqId(k)===it.id,p=pr(k,it),sv=svGet();
  let act;
- if(on)act='<button class="bl-bt2 off" disabled>✅ Sedang dipakai</button>';
+ if(SH.busy)act='<button class="bl-bt2 off" disabled>⏳ Memproses…</button>';
+ else if(on)act='<button class="bl-bt2 off" disabled>✅ Sedang dipakai</button>';
  else if(have)act='<button class="bl-bt2" data-b="shu">Pakai</button>';
- else if(!g)act='<button class="bl-bt2 off" disabled>🔐 Masuk Google dulu</button>';
- else if(coins<it.p)act='<button class="bl-bt2 off" disabled>Koin kurang · butuh '+rp(it.p-coins)+' lagi</button>';
- else if(SH.ask)act='<div class="bl-ask">Beli <b>'+esc(it.n)+'</b> seharga <b>'+rp(it.p)+'</b>?<br><small>Saldo jadi '+rp(coins-it.p)+'</small></div><div class="bl-sh2"><button class="bl-bt2" data-b="shy">✅ Ya, beli</button><button class="bl-bt2 sec" data-b="shn">Batal</button></div>';
- else act='<button class="bl-bt2 buy" data-b="shb">🛒 Beli '+rp(it.p)+'</button>';
- const cards=l.map(x=>{const h=owns(k,x.id),e=eqId(k)===x.id;
-  return '<button class="bl-si'+(x.id===it.id?' on':'')+'" data-b="shs" data-v="'+x.id+'"><img src="'+x.src+'" alt=""><span class="t">'+esc(x.n)+'</span><span class="pr'+(h?' ok':'')+'">'+(e?'⭐ Dipakai':h?(x.p?'✓ Dimiliki':'Bawaan'):'🔒 '+rp(x.p))+'</span></button>'}).join('');
+ else if(!g||!myUid())act='<button class="bl-bt2 off" disabled>🔐 Masuk Google dulu</button>';
+ else if(!sv)act='<button class="bl-bt2 off" disabled>⚠️ Toko belum bisa dimuat</button>';
+ else if(coins<p)act='<button class="bl-bt2 off" disabled>Koin kurang · butuh '+rp(p-coins)+' lagi</button>';
+ else if(SH.ask)act='<div class="bl-ask">Beli <b>'+esc(it.n)+'</b> seharga <b>'+rp(p)+'</b>?<br><small>Saldo jadi '+rp(coins-p)+'</small></div><div class="bl-sh2"><button class="bl-bt2" data-b="shy">✅ Ya, beli</button><button class="bl-bt2 sec" data-b="shn">Batal</button></div>';
+ else act='<button class="bl-bt2 buy" data-b="shb">🛒 Beli '+rp(p)+'</button>';
+ const cards=l.map(x=>{const h=owns(k,x.id),e=eqId(k)===x.id,px=pr(k,x);
+  return '<button class="bl-si'+(x.id===it.id?' on':'')+'" data-b="shs" data-v="'+x.id+'"><img src="'+x.src+'" alt=""><span class="t">'+esc(x.n)+'</span><span class="pr'+(h?' ok':'')+'">'+(e?'⭐ Dipakai':h?(px?'✓ Dimiliki':'Bawaan'):'🔒 '+rp(px))+'</span></button>'}).join('');
  d.innerHTML='<div class="bl-dc"><div class="bl-sh-top"><h3>🎨 Papan &amp; Stik</h3><span class="bl-sh-coin">'+(g?rp(coins):'🪙 —')+'</span></div>'+
   '<div class="bl-sh-tabs"><button class="bl-ch'+(k==='b'?' on':'')+'" data-b="sht" data-v="b">🎱 Papan</button><button class="bl-ch'+(k==='c'?' on':'')+'" data-b="sht" data-v="c">🏑 Stik</button></div>'+
   '<div class="bl-sp'+(k==='c'?' cue':'')+'"><img src="'+it.src+'" alt="'+esc(it.n)+'"></div>'+
@@ -564,34 +612,44 @@ function drawShop(){
   '<div class="bl-sg">'+cards+'</div>'+
   (SH.msg?'<div class="bl-sm">'+esc(SH.msg)+'</div>':'')+
   '<div class="bl-sa">'+act+'</div>'+
-  (G&&G.on?'':'')+
-  '<p class="bl-sf">Papan &amp; stik yang dibeli tersimpan di akun Googlemu. Saat main online, temanmu melihat stik pilihanmu.</p>'+
+  '<p class="bl-sf">Pembelian diproses di server &amp; tersimpan di akun Googlemu. Saat main online, temanmu melihat stik pilihanmu.</p>'+
   '<div class="bl-db"><button data-b="shx">Tutup</button></div></div>';
 }
+async function shopAct(buying){
+ const k=SH.k,it=item(k,SH.sel);
+ SH.busy=1;SH.ask=0;SH.msg='';drawShop();
+ try{
+  if(buying){
+   try{await GCH.sync()}catch(e){}                       /* kirim dulu koin yang belum tersimpan, supaya server memotong dari saldo terbaru */
+   const r=await rpc('bil_buy',{p_kind:k,p_item:it.id});
+   if(window.GCH&&GCH.adopt)GCH.adopt(r.coins,r.rev);
+   const s=svGet();if(s){if(!s.own[k].includes(it.id))s.own[k].push(it.id);s.eq[k]=it.id;svSave()}
+   SH.msg='✅ Berhasil dibeli & langsung dipakai!';
+  }else{
+   await rpc('bil_equip_set',{p_kind:k,p_item:it.id});
+   const s=svGet();if(s){s.eq[k]=it.id;svSave()}
+   SH.msg='✅ Dipakai.';
+  }
+  if(k==='b')useBoard();
+  svRefresh().then(()=>{if(SH)drawShop()});
+ }catch(e){SH.msg=shopErr(emsg(e));svRefresh().then(()=>{if(SH)drawShop()})}
+ if(SH){SH.busy=0;drawShop()}
+}
 function shopDo(a,t){
- if(!SH)return;
+ if(!SH||SH.busy)return;
  if(a==='sht'){SH.k=t.dataset.v==='c'?'c':'b';SH.sel=eqId(SH.k);SH.ask=0;SH.msg=''}
  else if(a==='shs'){SH.sel=t.dataset.v;SH.ask=0;SH.msg=''}
  else if(a==='shb'){SH.ask=1;SH.msg=''}
  else if(a==='shn'){SH.ask=0}
- else if(a==='shu'||a==='shy'){
-  const k=SH.k,it=item(k,SH.sel),key=k==='b'?'ob':'oc',buying=a==='shy'&&!owns(k,it.id);
-  if(!window.GCH||!GCH.buy){SH.msg='Sistem koin belum termuat. Muat ulang halaman.'}
-  else if(!buying&&!owns(k,it.id)){SH.msg='Kamu belum memiliki ini.'}
-  else{
-   const r=GCH.buy(buying?it.p:0,g=>{const q=bqOf(g);if(buying&&!q[key].includes(it.id))q[key].push(it.id);q[k]=it.id;g.bq=q});
-   if(r.ok){SH.msg=buying?'✅ Berhasil dibeli & langsung dipakai!':'✅ Dipakai.';if(k==='b')useBoard()}
-   else SH.msg=r.err==='login'?'Masuk dengan akun Google dulu.':r.err==='coin'?'Koin tidak cukup.':'Gagal menyimpan, coba lagi.';
-  }
-  SH.ask=0;
- }
+ else if(a==='shu'){shopAct(false);return}
+ else if(a==='shy'){shopAct(!owns(SH.k,SH.sel));return}
  drawShop();
 }
 function startGame(){$('bl-hub').hidden=true;layout();newGame()}
 function openBil(){
  if(!root)build();
  CFG=loadCfg();root.hidden=false;document.body.style.overflow='hidden';document.body.classList.add('lud-on','bl-on');
- useBoard();musOn();hubUI();
+ useBoard();svRefresh();musOn();hubUI();
  requestAnimationFrame(()=>{layout();drawGame(0)});
  if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}
 }
@@ -715,7 +773,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 
 /* ================= ONLINE (kontrak online-game.js) ================= */
 function snapOf(g){
- return{g:'bil',v:g.variant,pl:g.names.map((n,i)=>g.cues&&g.cues[i]&&g.cues[i]!=='nus'?{n,c:g.cues[i]}:{n}),t:g.cur,ph:g.phase,bih:g.bih?1:0,brk:g.brk?1:0,
+ return{g:'bil',v:g.variant,pl:g.names.map((n,i)=>{const o={n};if(g.cues&&g.cues[i]&&g.cues[i]!=='nus'){o.c=g.cues[i];if(g.uids&&g.uids[i])o.u=g.uids[i]}return o}),t:g.cur,ph:g.phase,bih:g.bih?1:0,brk:g.brk?1:0,
   b:g.balls.map(o=>[o.n,+o.x.toFixed(1),+o.y.toFixed(1),o.out?1:0]),a:+(+g.angle).toFixed(3),
   note:g.note||'',over:g.over?1:0,win:g.win,wt:g.wt,why:g.why||'',gid:g.gid,sn:g.sn,sh:g.phase==='roll'?(g.sh||0):0};
 }
@@ -723,7 +781,7 @@ const push=now=>{if(G&&G.on&&window.OGX&&OGX.push){try{OGX.push(snapOf(G),!!now)
 function fromState(st){
  const g=mkGame(st.v==='team'?'team':'nine',(st.pl||[]).map(p=>String((p&&p.n)||'Pemain').slice(0,14)));
  if(g.names.length<2)g.names=['Pemain 1','Pemain 2'];
- g.cues=(st.pl||[]).map(p=>cueId(p&&p.c));
+ g.cues=(st.pl||[]).map(p=>cueId(p&&p.c));g.uids=(st.pl||[]).map(p=>String((p&&p.u)||'').slice(0,40));
  g.cur=Math.max(0,Math.min(g.names.length-1,st.t|0));
  g.phase=/^(aim|place|roll|over)$/.test(st.ph)?st.ph:'aim';
  g.bih=!!st.bih;g.brk=!!st.brk;
@@ -735,7 +793,7 @@ function fromState(st){
 }
 function doApply(st){
  const on=G.on,my=G.my,es=G.endShown;
- G=fromState(st);G.on=on;G.my=my;G.endShown=es;drag=null;FX=[];
+ G=fromState(st);G.on=on;G.my=my;G.endShown=es;drag=null;FX=[];verifyCues();
  if(G.phase==='roll'&&!G.over)startRoll(st);
  botKey='';ui();
  if(G.over)finish();
@@ -765,7 +823,7 @@ function showOnline(st,seat){
  root.hidden=false;root.classList.add('bl-net');document.body.style.overflow='hidden';document.body.classList.add('lud-on','bl-on');
  $('bl-hub').hidden=true;root.querySelectorAll('.bl-dl').forEach(d=>d.remove());
  musOn();
- useBoard();G=fromState(st);G.on=1;G.my=seat|0;botKey='';
+ useBoard();G=fromState(st);G.on=1;G.my=seat|0;botKey='';verifyCues();
  try{OGX.sub(onNet)}catch(e){}
  try{OGX.redock()}catch(e){}
  requestAnimationFrame(()=>{layout();drawGame(0)});
@@ -779,7 +837,7 @@ const OG={
  init(pl){
   const v=(pl&&pl[0]&&pl[0].v)==='team'?'team':'nine';
   const names=(pl||[]).map(p=>String((p&&p.name)||'Pemain').slice(0,14));
-  const g0=mkGame(v,names);g0.cues=(pl||[]).map(p=>cueId(p&&p.cu));
+  const g0=mkGame(v,names);g0.cues=(pl||[]).map(p=>cueId(p&&p.cu));g0.uids=(pl||[]).map(p=>String((p&&p.u)||'').slice(0,40));
   return snapOf(g0);
  },
  show:showOnline,

@@ -80,7 +80,7 @@ function san(o){
   if(typeof o.cls==='string'&&g.own[o.cls])g.cls=o.cls;
   if(Array.isArray(o.done))g.done=o.done.filter(x=>typeof x==='string'&&x.length<=24).slice(-30);
   /* v7.4: data misi harian (dm), streak (sk), statistik (st) dari harian.js. Diteruskan utuh supaya tidak hilang walau harian.js belum termuat; divalidasi harian.js saat dibaca. */
-  ['dm','sk','st','bq'].forEach(k=>{try{if(o[k]&&typeof o[k]==='object'&&JSON.stringify(o[k]).length<3000)g[k]=JSON.parse(JSON.stringify(o[k]))}catch(e){}});
+  ['dm','sk','st'].forEach(k=>{try{if(o[k]&&typeof o[k]==='object'&&JSON.stringify(o[k]).length<3000)g[k]=JSON.parse(JSON.stringify(o[k]))}catch(e){}});
   return g}
 let G=null,GU=null,syncT=0;
 function readLocal(u){try{return san(JSON.parse(localStorage.getItem(key(u))||'null'))}catch(e){return null}}
@@ -105,15 +105,13 @@ async function push(){
     if(ok===false){clearTimeout(syncT);syncT=setTimeout(push,6000)}   /* gagal simpan ke akun: coba lagi */
   }catch(e){clearTimeout(syncT);syncT=setTimeout(push,6000)}}
 
-/* ===== v7.5: beli kosmetik (papan & stik Walliard) =====
-   buy(harga, fn): koin dipotong + fn(g) mengubah data akun + simpan, SEKALI jalan (tidak ada koin hilang tanpa barang).
-   harga 0 = hanya menyimpan perubahan (mis. ganti stik yang dipakai). */
-function buy(price,fn){
-  const g=ld();if(!g)return{err:'login'};
-  price=ni(price,0,1e7);if(g.coins<price)return{err:'coin',have:g.coins};
-  const bak=JSON.stringify(g);
-  try{g.coins-=price;fn(g)}catch(e){try{Object.keys(g).forEach(k=>delete g[k]);Object.assign(g,JSON.parse(bak))}catch(x){}return{err:'fail'}}
-  save();coinsEvt(g);return{ok:1,coins:g.coins}}
+/* ===== v7.5: terima saldo dari SERVER setelah pembelian (fungsi SQL bil_buy memotong koin di akun) =====
+   Tidak menaikkan rev lewat save(): server sudah menulis rev baru, jadi klien tinggal menyamakan diri. */
+function adopt(coins,rev){
+  const g=ld();if(!g)return;
+  g.coins=ni(coins,0,1e7);g.rev=Math.max(g.rev,ni(rev,0,1e9));
+  try{localStorage.setItem(key(GU),JSON.stringify(g))}catch(e){}
+  coinsEvt(g)}
 
 /* ===== tarik gacha ===== */
 function roll(g){
@@ -358,7 +356,7 @@ function rankHtml(o){
   if(r.st==='nologin')return '<p class="gwin">⚠️ Masuk dengan akun Google dulu agar koin hadiah tersimpan.</p>';
   return ''}
 
-window.GCH={addCoins,buy,save:()=>save(),rewardOG,rewardRank,rankHtml,rewardTable:TM.slice(),CL,T:TIERS,get,pf,fx,skillHtml,ld,pull,equip,finish,apply,sync:push,podium,rankMatch,mrCalc,
+window.GCH={addCoins,adopt,save:()=>save(),rewardOG,rewardRank,rankHtml,rewardTable:TM.slice(),CL,T:TIERS,get,pf,fx,skillHtml,ld,pull,equip,finish,apply,sync:push,podium,rankMatch,mrCalc,
   skillCd:SKILL_CD,cost:{one:PULL_COST,ten:PULL10_COST},pity:{rare:PITY_RARE,legend:PITY_LEGEND},base:BASE_CASH,
   cfg:o=>{try{if(o.priceK!=null)PRICE_K=+o.priceK;RW.bot.win=+o.botWin;RW.bot.extra=+o.botExtra;RW.bot.cap=+o.botCap;RW.bot.lose=+o.botLose;RW.on.win=+o.onWin;RW.on.extra=+o.onExtra;RW.on.cap=+o.onCap;RW.on.lose=+o.onLose}catch(e){}},
   cur:()=>{const g=ld();return g?get(g.cls):null},
