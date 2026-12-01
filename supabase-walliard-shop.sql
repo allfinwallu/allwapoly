@@ -30,7 +30,11 @@ insert into public.bil_catalog (kind, id, name, price) values
   ('b','hit','Hitam Emas Yogyakarta',15000),
   ('b','wyg','Biru Hitam Gunungan',20000),
   ('c','nus','Stik Nusantara',         0),
-  ('c','mgm','Stik Batik Mega Mendung',8000)
+  ('c','mgm','Stik Batik Mega Mendung',8000),
+  ('c','kang_cukur','Stik Kang Cukur',8000),
+  ('c','raja_kutukan','Stik Raja Kutukan',8000),
+  ('c','mata_enam','Stik Mata Enam',8000),
+  ('c','shonen','Stik Pahlawan Shonen',8000)
 on conflict (kind, id) do update set name = excluded.name, price = excluded.price, active = true;
 
 -- ---------- 2. KEPEMILIKAN & PEMAKAIAN --------------------------------

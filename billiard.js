@@ -68,7 +68,11 @@ const BOARDS=[
  {id:'wyg',n:'Biru Hitam Gunungan',d:'Mega mendung, gunungan & kujang',src:'board-biru.webp',p:20000}];
 const CUES=[
  {id:'nus',n:'Stik Nusantara',d:'Merah marun berhias emas',src:'cue-nusantara.webp',p:0,th:1},
- {id:'mgm',n:'Stik Batik Mega Mendung',d:'Biru batik & gunungan emas',src:'cue-batik-biru.webp',p:8000,th:1.3}];
+ {id:'mgm',n:'Stik Batik Mega Mendung',d:'Biru batik & gunungan emas',src:'cue-batik-biru.webp',p:8000,th:1.3},
+ {id:'kang_cukur',n:'Stik Kang Cukur',d:'Tiang barbershop, gunting & pisau cukur',src:'cue-kang-cukur.webp',p:8000,th:1},
+ {id:'raja_kutukan',n:'Stik Raja Kutukan',d:'Merah api, anyaman marun & kutukan',src:'cue-raja-kutukan.webp',p:8000,th:1},
+ {id:'mata_enam',n:'Stik Mata Enam',d:'Biru-ungu, aksara runik & mata bercahaya',src:'cue-mata-enam.webp',p:8000,th:1},
+ {id:'shonen',n:'Stik Pahlawan Shonen',d:'Deretan jagoan anime dalam satu stik',src:'cue-shonen.webp',p:8000,th:1}];
 const LIST=k=>k==='b'?BOARDS:CUES;
 const cueId=x=>CUES.some(c=>c.id===x)?x:'nus';
 const rp=n=>'🪙 '+Number(n).toLocaleString('id-ID');
