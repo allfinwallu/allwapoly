@@ -582,6 +582,15 @@ html:has(#game:not([hidden])) body{background:transparent}
 @keyframes ptic{to{transform:translateY(-4px) rotate(0)}}
 @media(prefers-reduced-motion:reduce){#mgrid .gcard img,#mgrid .gcard::before,#setup.gnew .gtap,#setup.gnew .gtap::after,#setup.gnew #ghint,#ghint span,#pt .ptic span{animation:none!important}
  #setup.gnew .gtap{opacity:1}#mgrid .gcard::before{opacity:.5}}
+
+/* ===== sapaan animasi di atas logo game (spritesheet + suara) ===== */
+#sapa{display:block;width:84px;height:84px;margin:0 auto -4px;pointer-events:none;position:relative;z-index:2;animation:sapain .35s cubic-bezier(.2,1.4,.4,1) both}
+#sapa[hidden]{display:none}
+#sapa i{display:block;width:100%;height:100%;background:url(sapaan-sprite.webp) 0 0/1200% 100% no-repeat;filter:drop-shadow(0 3px 3px #000a);transform-origin:50% 100%}
+#sapa.talk i{animation:sapab .48s ease-in-out infinite alternate}
+@keyframes sapain{from{opacity:0;transform:translateY(10px) scale(.7)}}
+@keyframes sapab{to{transform:translateY(-2px) scaleY(1.025)}}
+@media(prefers-reduced-motion:reduce){#sapa,#sapa.talk i{animation:none!important}}
 </style>
 </head><body>
 <canvas id="dcfx" aria-hidden="true"></canvas>
@@ -593,6 +602,7 @@ html:has(#game:not([hidden])) body{background:transparent}
 <div class="mlogos"><img id="mlogo" alt="ALLWAPOLY - Indonesia's Adventure Guide"></div>
 <div class="mrow"><button class="tbtn" data-t="open">❔ Cara Main</button><button class="tbtn" data-pt="open">🎨 Tutorial</button><button class="tbtn" data-cr="open">💛 Terima Kasih</button></div>
 <div id="ghint" aria-hidden="true"><span>👇</span> Ketuk logo untuk mulai bermain!</div>
+<div id="sapa" aria-hidden="true" hidden><i></i></div>
 <div id="mgrid">
 <button data-m="mono" class="big gcard" aria-label="Monopoli"><img src="logo-monopoli.webp" alt="Allwapoly"><span class="gtap" aria-hidden="true">👆</span></button>
 <button data-ludo="open" class="big gcard" aria-label="Ludo"><img src="logo-ludo.webp" alt="Ludo"><span class="gtap" aria-hidden="true">👆</span></button>
@@ -1468,5 +1478,41 @@ setInterval(kick,500);kick();
 (function(){const su=document.getElementById('setup');if(!su)return;let seen=0;try{seen=localStorage.getItem('aw_gt')==='1'}catch(e){}
 if(!seen)su.classList.add('gnew');
 document.addEventListener('click',e=>{if(!e.target.closest('#mgrid .gcard'))return;su.classList.remove('gnew');try{localStorage.setItem('aw_gt','1')}catch(x){}},true)})();
+</script>
+<script>
+/* Sapaan menu utama: animasi spritesheet (12 pose) + suara.
+   Mulai otomatis saat menu utama terbuka, berhenti saat pemain mengetuk logo game / game dimulai. */
+(function(){
+const VOICE='sapaan-menu.mp3', FRAMES=12, GAP=3500 /* jeda ms sebelum suara diulang */, LOOP=true;
+const su=document.getElementById('setup'), ld=document.getElementById('ld'), box=document.getElementById('sapa');
+if(!su||!box)return;const im=box.firstElementChild;
+let A=null,killed=false,ft=0,gt=0,idx=0,pend=false;
+const musOk=()=>{try{return typeof MUS==='undefined'||!!MUS}catch(e){return true}};
+const menuOpen=()=>!su.hidden&&(!ld||ld.hidden)&&!document.hidden;
+const frame=i=>{im.style.backgroundPositionX=(i/(FRAMES-1)*100)+'%'};
+function animGo(){if(ft)return;box.hidden=false;box.classList.add('talk');
+ const step=()=>{idx=(idx+1)%FRAMES;frame(idx);ft=setTimeout(step,200+Math.random()*130)};ft=setTimeout(step,250)}
+function animStop(){clearTimeout(ft);ft=0;box.classList.remove('talk');box.hidden=true;idx=0;frame(0)}
+function el(){if(A)return A;A=new Audio(VOICE);A.preload='auto';A.volume=1;
+ A.addEventListener('playing',animGo);A.addEventListener('pause',animStop);
+ A.addEventListener('ended',()=>{animStop();if(LOOP&&!killed&&menuOpen()){clearTimeout(gt);gt=setTimeout(go,GAP)}});return A}
+function go(){if(killed||!menuOpen()||!musOk())return;const a=el();if(!a.paused)return;pend=false;
+ const r=a.play();if(r&&r.catch)r.catch(()=>{pend=true})}
+function stop(){clearTimeout(gt);gt=0;pend=false;try{if(A){A.pause();A.currentTime=0}}catch(e){}animStop()}
+function sync(){if(menuOpen()&&musOk()&&!killed)go();else stop()}
+/* menu terbuka lagi (mis. kembali dari game) -> mulai dari awal */
+new MutationObserver(()=>{if(su.hidden){killed=false;stop()}else sync()}).observe(su,{attributes:true,attributeFilter:['hidden']});
+if(ld)new MutationObserver(sync).observe(ld,{attributes:true,attributeFilter:['hidden']});
+/* pemain mengetuk logo game -> suara & animasi berhenti */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mgrid .gcard')){killed=true;stop()}},true);
+/* batal dari pilihan mode Monopoli -> kembali ke menu, sapaan jalan lagi */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-m="mpx"]')){killed=false;setTimeout(sync,60)}});
+/* tombol musik 🔊/🔇 ikut mengatur suara sapaan */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mus'))setTimeout(sync,80)});
+/* browser memblokir autoplay -> jalan di sentuhan pertama */
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,e=>{if(!pend||killed)return;if(e.target.closest&&e.target.closest('#mgrid .gcard'))return;go()},{capture:true,passive:true}));
+document.addEventListener('visibilitychange',sync);
+sync();
+})();
 </script>
 </body></html>
