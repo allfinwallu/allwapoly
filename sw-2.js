@@ -1,0 +1,61 @@
+const CACHE = 'allwapoly-v91';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'center.jpg', 'art.js', 'loading.mp3', 'putar-dadumu.mp3', 'bg-malam.jpg', 'online.js', 'gacha.js', 'skills.js', 'gacha-art.js', 'harian.js', 'gacha-fx.css', 'voice.js', 'bot-ai.js', 'supabase-config.js', 'admin.js', 'tk0.webp', 'tk1.webp', 'tk2.webp', 'tk3.webp', 'tk4.webp', 'tk5.webp', 'tk6.webp', 'tk7.webp', 'ular.js', 'ular.css', 'uno.js', 'uno.css', 'gamelan.js', 'ludo.js', 'ludo-skill.js', 'ludo.css', 'logo-monopoli.webp', 'logo-ludo.webp', 'logo-ulartangga.webp', 'logo-wauno.webp', 'logo-wano-allwa.webp', 'wano.js', 'wao-online.js', 'wano-allwa.html', 'online-game.js', 'friends.js', 'ut-peta.webp', 'catur.js', 'catur.css', 'catur-engine.js', 'catur-papan.webp', 'logo-cawatur.webp', 'cj-raja.webp', 'cj-ratu.webp', 'cj-menteri.webp', 'cj-kuda.webp', 'cj-benteng.webp', 'cj-pion.webp', 'cs-raja.webp', 'cs-ratu.webp', 'cs-menteri.webp', 'cs-kuda.webp', 'cs-benteng.webp', 'cs-pion.webp', 'congklak.js', 'congklak.css', 'billiard.js', 'billiard.css', 'logo-bilyard.webp', 'board-nusantara.webp', 'board-hijau.webp', 'board-merah.webp', 'board-biru.webp', 'board-hitam.webp', 'cue-batik-biru.webp', 'cue-nusantara.webp', 'logo-congklawa.webp', 'sapaan-sprite.webp'];
+const MUSIK = new URL('dadu-dan-tahta.mp3', self.registration.scope).pathname;
+
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE).then(async c => {
+      await c.addAll(CORE);
+      // musik besar: kalau gagal, jangan gagalkan instalasi
+      await c.add('dadu-dan-tahta.mp3').catch(() => {});
+      await c.add('sapaan-menu.mp3').catch(() => {});
+      // audio Wano & Allwa: kalau ada yang belum diunggah, jangan gagalkan instalasi
+      await Promise.all(["aduh-fall-upload", "avice-banten-epic", "avice-emerald-ending", "checkpoint", "emerald-isles-music", "golem-dread-roar", "golem-stone-impact", "human-jump-hup", "shadow-ravine-tension", "switch", "win"].map(n => c.add(n + '.mp3').catch(() => {})));
+    })
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys()
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+// Audio meminta potongan (Range); layani 206 dari cache supaya musik jalan offline.
+async function musik(req) {
+  const c = await caches.match('dadu-dan-tahta.mp3');
+  if (!c) return fetch(req);
+  const buf = await c.arrayBuffer();
+  const total = buf.byteLength;
+  const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
+  if (!m) return new Response(buf, { status: 200, headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': total } });
+  const s = m[1] ? +m[1] : 0;
+  const en = Math.min(m[2] ? +m[2] : total - 1, total - 1);
+  return new Response(buf.slice(s, en + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': 'audio/mpeg',
+      'Content-Range': `bytes ${s}-${en}/${total}`,
+      'Content-Length': en - s + 1,
+      'Accept-Ranges': 'bytes'
+    }
+  });
+}
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  if (new URL(req.url).pathname === MUSIK) { e.respondWith(musik(req)); return; }
+  // Network-first supaya update dari Vercel langsung muncul; fallback ke cache saat offline.
+  e.respondWith(
+    fetch(req)
+      .then(r => {
+        if (r.ok && r.status === 200) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+        return r;
+      })
+      .catch(() => caches.match(req).then(r => r || caches.match('index.html')))
+  );
+});
