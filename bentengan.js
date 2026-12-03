@@ -18,12 +18,23 @@ st.textContent=`
 #bnt .bnl{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#fff0cd;color:#203e43;font:400 22px 'Lilita One','Fredoka',system-ui,sans-serif;pointer-events:none;transition:opacity .3s}
 #bnt .bnc{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;max-width:92%;padding:9px 16px;border-radius:16px;background:linear-gradient(#ffd75e,#f6b73c);color:#3b2314;border:3px solid #3b2314;box-shadow:0 4px 0 #1e0f07;font:400 17px 'Lilita One','Fredoka',system-ui,sans-serif;text-align:center;pointer-events:none}
 #bnt .bnc[hidden]{display:none}
-/* Chat & suara online: kolom kanan, di bawah tombol pengaturan/kamera game.
-   Joystick (kiri-bawah), tombol Tangkap/Dash (kanan-bawah), skor & status benteng tetap bebas. */
-body.bnt-on #ogcf{right:calc(10px + env(safe-area-inset-right,0px))!important;bottom:auto!important;top:calc(132px + env(safe-area-inset-top,0px))!important;width:42px!important;height:42px!important;font-size:19px!important}
-body.bnt-on #ogcp{right:calc(10px + env(safe-area-inset-right,0px))!important;bottom:auto!important;top:calc(180px + env(safe-area-inset-top,0px))!important;height:min(36vh,260px)!important;width:min(calc(100vw - 20px),320px)!important}
-body.bnt-on #ogbub{top:calc(132px + env(safe-area-inset-top,0px))!important;left:auto!important;right:60px!important;align-items:flex-end!important;max-width:min(60vw,260px)}
-body.bnt-on #vc.fx.og{left:auto!important;bottom:auto!important;right:calc(58px + env(safe-area-inset-right,0px))!important;top:calc(132px + env(safe-area-inset-top,0px))!important;max-width:min(150px,calc(100vw - 150px))!important;min-width:0!important}
+/* Chat & suara online: kolom kanan, di bawah tombol pengaturan/kamera/petunjuk kamera.
+   Joystick (kiri-bawah), tombol Tangkap/Dash (kanan-bawah), skor & status benteng tetap bebas.
+   Desktop: petunjuk kamera ada di top 128px, jadi tombol chat mulai 168px.
+   Layar kecil (lebar<=820 atau tinggi<=480): petunjuk kamera di top 86px, tombol chat 132px.
+   Landscape pendek (tinggi<=480): panel chat dipindah ke atas (di kiri kolom tombol) agar tidak menutup Tangkap/Dash. */
+body.bnt-on #ogcf{right:calc(10px + env(safe-area-inset-right,0px))!important;bottom:auto!important;top:calc(168px + env(safe-area-inset-top,0px))!important;width:42px!important;height:42px!important;font-size:19px!important}
+body.bnt-on #ogcp{right:calc(10px + env(safe-area-inset-right,0px))!important;bottom:auto!important;top:calc(216px + env(safe-area-inset-top,0px))!important;height:min(36vh,260px)!important;width:min(calc(100vw - 20px),320px)!important}
+body.bnt-on #ogbub{top:calc(168px + env(safe-area-inset-top,0px))!important;left:auto!important;right:60px!important;align-items:flex-end!important;max-width:min(60vw,260px)}
+body.bnt-on #vc.fx.og{left:auto!important;bottom:auto!important;right:calc(58px + env(safe-area-inset-right,0px))!important;top:calc(168px + env(safe-area-inset-top,0px))!important;max-width:min(150px,calc(100vw - 150px))!important;min-width:0!important}
+@media(max-width:820px),(max-height:480px){
+body.bnt-on #ogcf{top:calc(132px + env(safe-area-inset-top,0px))!important}
+body.bnt-on #ogcp{top:calc(180px + env(safe-area-inset-top,0px))!important}
+body.bnt-on #ogbub,body.bnt-on #vc.fx.og{top:calc(132px + env(safe-area-inset-top,0px))!important}
+}
+@media(max-height:480px){
+body.bnt-on #ogcp{top:calc(52px + env(safe-area-inset-top,0px))!important;right:calc(84px + env(safe-area-inset-right,0px))!important;width:min(48vw,300px)!important;height:min(46vh,190px)!important}
+}
 body.bnt-on #vc.og button{padding:6px 9px;font-size:13px}
 body.bnt-on #vc.og .vb{justify-content:flex-end}
 body.bnt-on #vc.og .vl{max-height:14vh;font-size:11px}
