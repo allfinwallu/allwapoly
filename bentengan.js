@@ -18,26 +18,32 @@ st.textContent=`
 #bnt .bnl{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#fff0cd;color:#203e43;font:400 22px 'Lilita One','Fredoka',system-ui,sans-serif;pointer-events:none;transition:opacity .3s}
 #bnt .bnc{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;max-width:92%;padding:9px 16px;border-radius:16px;background:linear-gradient(#ffd75e,#f6b73c);color:#3b2314;border:3px solid #3b2314;box-shadow:0 4px 0 #1e0f07;font:400 17px 'Lilita One','Fredoka',system-ui,sans-serif;text-align:center;pointer-events:none}
 #bnt .bnc[hidden]{display:none}
-/* Chat & suara online: kolom kanan, di bawah tombol pengaturan/kamera/petunjuk kamera.
-   Joystick (kiri-bawah), tombol Tangkap/Dash (kanan-bawah), skor & status benteng tetap bebas.
-   Desktop: petunjuk kamera ada di top 128px, jadi tombol chat mulai 168px.
-   Layar kecil (lebar<=820 atau tinggi<=480): petunjuk kamera di top 86px, tombol chat 132px.
-   Landscape pendek (tinggi<=480): panel chat dipindah ke atas (di kiri kolom tombol) agar tidak menutup Tangkap/Dash. */
-body.bnt-on #ogcf{right:calc(10px + env(safe-area-inset-right,0px))!important;bottom:auto!important;top:calc(168px + env(safe-area-inset-top,0px))!important;width:42px!important;height:42px!important;font-size:19px!important}
-body.bnt-on #ogcp{right:calc(10px + env(safe-area-inset-right,0px))!important;bottom:auto!important;top:calc(216px + env(safe-area-inset-top,0px))!important;height:min(36vh,260px)!important;width:min(calc(100vw - 20px),320px)!important}
-body.bnt-on #ogbub{top:calc(168px + env(safe-area-inset-top,0px))!important;left:auto!important;right:60px!important;align-items:flex-end!important;max-width:min(60vw,260px)}
-body.bnt-on #vc.fx.og{left:auto!important;bottom:auto!important;right:calc(58px + env(safe-area-inset-right,0px))!important;top:calc(168px + env(safe-area-inset-top,0px))!important;max-width:min(150px,calc(100vw - 150px))!important;min-width:0!important}
-@media(max-width:820px),(max-height:480px){
-body.bnt-on #ogcf{top:calc(132px + env(safe-area-inset-top,0px))!important}
-body.bnt-on #ogcp{top:calc(180px + env(safe-area-inset-top,0px))!important}
-body.bnt-on #ogbub,body.bnt-on #vc.fx.og{top:calc(132px + env(safe-area-inset-top,0px))!important}
-}
-@media(max-height:480px){
-body.bnt-on #ogcp{top:calc(52px + env(safe-area-inset-top,0px))!important;right:calc(84px + env(safe-area-inset-right,0px))!important;width:min(48vw,300px)!important;height:min(46vh,190px)!important}
-}
+/* Chat & suara online: kolom kanan, di bawah tombol pengaturan/kamera game.
+   Joystick (kiri-bawah), tombol Tangkap/Dash (kanan-bawah), skor & status benteng tetap bebas. */
+body.bnt-on #ogcf{right:calc(10px + env(safe-area-inset-right,0px))!important;bottom:auto!important;top:calc(132px + env(safe-area-inset-top,0px))!important;width:42px!important;height:42px!important;font-size:19px!important}
+body.bnt-on #ogcp{right:calc(10px + env(safe-area-inset-right,0px))!important;bottom:auto!important;top:calc(180px + env(safe-area-inset-top,0px))!important;height:min(36vh,260px)!important;width:min(calc(100vw - 20px),320px)!important}
+body.bnt-on #ogbub{top:calc(132px + env(safe-area-inset-top,0px))!important;left:auto!important;right:60px!important;align-items:flex-end!important;max-width:min(60vw,260px)}
+body.bnt-on #vc.fx.og{left:auto!important;bottom:auto!important;right:calc(58px + env(safe-area-inset-right,0px))!important;top:calc(132px + env(safe-area-inset-top,0px))!important;max-width:min(150px,calc(100vw - 150px))!important;min-width:0!important}
 body.bnt-on #vc.og button{padding:6px 9px;font-size:13px}
 body.bnt-on #vc.og .vb{justify-content:flex-end}
 body.bnt-on #vc.og .vl{max-height:14vh;font-size:11px}
+
+/* LANDSCAPE: chat + voice satu baris di pojok kiri-atas, panel chat jadi laci kiri, bubble & toast ke bawah-tengah. */
+@media (orientation:landscape) and (max-height:520px){
+#bnt .bnc{bottom:calc(98px + env(safe-area-inset-bottom,0px));font-size:15px;padding:6px 12px}
+body.bnt-on #ogcf{left:calc(8px + env(safe-area-inset-left,0px))!important;right:auto!important;top:calc(8px + env(safe-area-inset-top,0px))!important;bottom:auto!important;width:38px!important;height:38px!important;font-size:17px!important}
+body.bnt-on #ogcp{left:calc(8px + env(safe-area-inset-left,0px))!important;right:auto!important;top:calc(54px + env(safe-area-inset-top,0px))!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;height:auto!important;width:min(46vw,300px)!important}
+body.bnt-on #ogbub{top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;left:122px!important;right:212px!important;align-items:center!important;justify-content:flex-end;max-width:none}
+body.bnt-on #ogbub .bb.me{align-self:center}
+body.bnt-on #vc.fx.og{left:calc(54px + env(safe-area-inset-left,0px))!important;right:auto!important;top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px;max-width:150px!important}
+body.bnt-on #vc.og button{padding:4px 8px;font-size:13px;box-shadow:0 2px 0 #3b2314}
+body.bnt-on #vc.og .vb{flex-wrap:nowrap;gap:4px}
+body.bnt-on #vc.og .tx,body.bnt-on #vc.og .vt{display:none}
+body.bnt-on #vc.og .vr{flex-wrap:nowrap;gap:2px;font-size:13px}
+body.bnt-on #vc.og .vr input{width:44px;min-width:0;flex:none}
+body.bnt-on #vc.og .vl{flex-basis:100%;flex-direction:row;gap:8px;max-height:22px;overflow:hidden;white-space:nowrap;padding:2px 8px;font-size:11px}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:620px){body.bnt-on #vc.og .vr{display:none}}
 `;
 document.head.appendChild(st);
 
