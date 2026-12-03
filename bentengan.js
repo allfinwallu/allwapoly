@@ -39,6 +39,7 @@ st.textContent=`
 @media(prefers-reduced-motion:reduce){#bnt .bnl-tr i{animation:none;transform:translateX(95%)}}
 #bnt .bnc{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;max-width:92%;padding:9px 16px;border-radius:16px;background:linear-gradient(#ffd75e,#f6b73c);color:#3b2314;border:3px solid #3b2314;box-shadow:0 4px 0 #1e0f07;font:400 17px 'Lilita One','Fredoka',system-ui,sans-serif;text-align:center;pointer-events:none}
 #bnt .bnc[hidden]{display:none}
+#fw{z-index:99980!important;pointer-events:none!important}
 /* Chat & suara online: kolom kanan, di bawah tombol pengaturan/kamera game.
    Joystick (kiri-bawah), tombol Tangkap/Dash (kanan-bawah), skor & status benteng tetap bebas. */
 body.bnt-on #ogcf{right:calc(10px + env(safe-area-inset-right,0px))!important;bottom:auto!important;top:calc(132px + env(safe-area-inset-top,0px))!important;width:42px!important;height:42px!important;font-size:19px!important}
@@ -117,6 +118,12 @@ document.addEventListener('click',e=>{
   if(t.dataset.bnt==='open')open();else if(t.dataset.bnt==='exit')exit();
 });
 
+/* petasan kemenangan: memakai celebrate() global milik induk (sama seperti Monopoli) */
+function fx(m){
+  if(!m||!m.win)return;
+  try{if(typeof celebrate==='function')celebrate()}catch(e){}
+}
+
 /* hadiah koin offline: hanya menang di Latihan vs Bot. id unik per laga -> anti ganda */
 function pay(m){
   if(!BNT_COIN||!m.win||m.online)return;
@@ -144,7 +151,7 @@ addEventListener('message',e=>{
   }else if(m.k==='online'){
     openOnline();
   }else if(m.k==='end'){
-    pay(m);
+    fx(m);pay(m);
   }else if(m.k==='exit'){
     exit();
   }
