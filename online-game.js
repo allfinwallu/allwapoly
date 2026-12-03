@@ -23,7 +23,8 @@ const GM={
   wano:{n:'Wano & Allwa',e:'🧭',max:2,mod:()=>window.WANO&&window.WANO.og},
   catur:{n:'Cawatur',e:'♟️',max:2,mod:()=>window.CATUR&&window.CATUR.og},
   cong:{n:'Congklawa',e:'🐚',max:2,mod:()=>window.CONG&&window.CONG.og},
-  bil:{n:'Walliard',e:'🎱',max:4,mod:()=>window.BIL&&window.BIL.og}};
+  bil:{n:'Walliard',e:'🎱',max:4,mod:()=>window.BIL&&window.BIL.og},
+  bnt:{n:'Bentengan',e:'🏰',max:8,mod:()=>window.BNT&&window.BNT.og}};
 const IDLE_MS=30000;                     /* tombol "Lewati Giliran" muncul bila tak ada gerakan selama ini */
 const O=()=>window.ONL;
 const rc=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
@@ -289,6 +290,7 @@ function seatRank(st,k){
       return 1+pl.filter((p,i)=>i!==k&&(i===w||(p.pos|0)>me||((p.pos|0)===me&&i<k))).length}
     if(st.g==='bil'){if(st.v==='team'&&st.wt>=0)return (k%2)===st.wt?1:2;return st.win===k?1:2}   /* Walliard: tim pemenang sama-sama juara 1 */
     if(st.g==='catur')return st.win===k?1:2;   /* catur: pemenang juara 1, lawan juara 2, seri = keduanya juara 2 */
+    if(st.g==='bnt'){const t=pl[k]?pl[k].team:-1;return t===st.wt?1:2}   /* Bentengan: tim menang = juara 1 */
     if(st.g==='wano')return 1;   /* co-op: selesai bersama = keduanya juara 1 */
     if(st.g==='uno'){const w=st.win,me=pl[k]?pl[k].h.length:99;if(k===w)return 1;
       return 1+pl.filter((p,i)=>i!==k&&(i===w||p.h.length<me||(p.h.length===me&&i<k))).length}
