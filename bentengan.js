@@ -9,13 +9,34 @@
 (()=>{
 const BNT_COIN=true,WIN_RANK=1;
 const call=(n,...a)=>{try{if(typeof window[n]==='function')return window[n](...a)}catch(e){}};
-let ROOT=null,FR=null,TOAST_T=0,ONL=false,CFG=null,CUR=null;
+let ROOT=null,FR=null,TOAST_T=0,ONL=false,CFG=null,CUR=null,TIP_T=0;
+const TIPS=['Satu arena, dua tim, satu kemenangan.','Rebut Pos Kunci di tengah arena selama 3 detik.','Sentuh penjara lawan untuk membebaskan semua teman.','Kembali ke benteng sendiri untuk refresh status.','Tim pertama yang meraih 3 poin jadi juara!'];
 
 const st=document.createElement('style');
 st.textContent=`
 #bnt{position:fixed;inset:0;z-index:80;background:#8dcbd1}
 #bnt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-#bnt .bnl{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#fff0cd;color:#203e43;font:400 22px 'Lilita One','Fredoka',system-ui,sans-serif;pointer-events:none;transition:opacity .3s}
+#bnt .bnl{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#244e44;color:#fff7df;font:800 14px system-ui,-apple-system,sans-serif;pointer-events:none;transition:opacity .3s;overflow:hidden}
+#bnt .bnl[hidden]{display:none}
+#bnt .bnl-bg{position:absolute;inset:0;opacity:.65;background:radial-gradient(ellipse at 8% 95%,#152e26 0 13%,transparent 13.5%),radial-gradient(ellipse at 92% 95%,#152e26 0 13%,transparent 13.5%),radial-gradient(ellipse at 13% 100%,#244934 0 24%,transparent 24.5%),radial-gradient(ellipse at 87% 100%,#244934 0 24%,transparent 24.5%),repeating-linear-gradient(110deg,transparent 0 30px,#f5d79208 30px 31px,transparent 31px 60px)}
+#bnt .bnl-bg:before,#bnt .bnl-bg:after{content:"";position:absolute;left:50%;top:50%;width:min(110vw,900px);aspect-ratio:1;border:1px solid #ffd88740;border-radius:50%;transform:translate(-50%,-50%)}
+#bnt .bnl-bg:after{width:min(98vw,800px);border-style:dashed;opacity:.65}
+#bnt .bnl-in{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;width:min(560px,90vw);padding:12px}
+#bnt .bnl-k{display:flex;align-items:center;gap:10px;font-size:clamp(8px,1.3vw,12px);font-weight:900;letter-spacing:2.5px;color:#f9d98e}
+#bnt .bnl-k span{width:24px;height:1px;background:#e3bc70}
+#bnt .bnl-logo{display:block;width:100%;max-width:min(460px,70vw);max-height:min(36vh,230px);object-fit:contain;filter:drop-shadow(0 12px 16px #10251bba)}
+#bnt .bnl-fb{font-size:clamp(32px,9vh,70px);letter-spacing:-1px;color:#ffe0a1;text-shadow:0 4px #67432c}
+#bnt .bnl-tm{display:flex;align-items:center;gap:10px;color:#f7dfaf;font-size:11px;letter-spacing:2px;font-weight:900}
+#bnt .bnl-tm i{width:22px;height:5px;border-radius:9px;background:#ee6554}#bnt .bnl-tm i:last-child{background:#76aaf7}
+#bnt .bnl-tm em{font-style:normal;color:#ffcb60;font-size:15px}
+#bnt .bnl-tr{height:9px;width:min(340px,80%);border-radius:8px;border:1px solid #ddbd7860;background:#122e25;overflow:hidden}
+#bnt .bnl-tr i{display:block;width:35%;height:100%;border-radius:8px;background:linear-gradient(90deg,#edaa4c,#fff2ab,#e8b44d);box-shadow:0 0 14px #eec16688;animation:bntld 1.6s ease-in-out infinite}
+@keyframes bntld{0%{transform:translateX(-100%)}100%{transform:translateX(390%)}}
+#bnt .bnl-st{font-size:clamp(14px,2vw,18px);letter-spacing:.25px}
+#bnt .bnl-dt{margin:-4px 0 0;font-size:12px;color:#d5d8b5;min-height:1.3em;font-weight:600}
+#bnt .bnl-ft{position:absolute;bottom:max(12px,3vh);left:0;right:0;text-align:center;font-size:10px;letter-spacing:3px;font-weight:900;color:#ddbe7d;opacity:.8}
+@media(orientation:landscape) and (max-height:480px){#bnt .bnl-in{gap:6px}#bnt .bnl-logo{max-height:34vh}#bnt .bnl-ft{display:none}}
+@media(prefers-reduced-motion:reduce){#bnt .bnl-tr i{animation:none;transform:translateX(95%)}}
 #bnt .bnc{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;max-width:92%;padding:9px 16px;border-radius:16px;background:linear-gradient(#ffd75e,#f6b73c);color:#3b2314;border:3px solid #3b2314;box-shadow:0 4px 0 #1e0f07;font:400 17px 'Lilita One','Fredoka',system-ui,sans-serif;text-align:center;pointer-events:none}
 #bnt .bnc[hidden]{display:none}
 /* Chat & suara online: kolom kanan, di bawah tombol pengaturan/kamera game.
@@ -53,14 +74,16 @@ function toast(t){
 }
 function mkRoot(src){
   ROOT=document.createElement('div');ROOT.id='bnt';
-  ROOT.innerHTML='<iframe title="Bentengan" allow="autoplay; fullscreen" tabindex="0"></iframe><div class="bnl">Menyiapkan lapangan...</div><div class="bnc" hidden></div>';
+  ROOT.innerHTML='<iframe title="Bentengan" allow="autoplay; fullscreen" tabindex="0"></iframe><div class="bnl"><div class="bnl-bg"></div><div class="bnl-in"><div class="bnl-k"><span></span>PERMAINAN TRADISIONAL NUSANTARA<span></span></div><img class="bnl-logo" src="logo-bentengan.webp" alt="Bentengan" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><b class="bnl-fb" style="display:none">BENTENGAN</b><div class="bnl-tm"><i></i><b>MERAH</b><em>◆</em><b>BIRU</b><i></i></div><div class="bnl-tr"><i></i></div><b class="bnl-st">Menyiapkan lapangan…</b><p class="bnl-dt">'+TIPS[0]+'</p></div><div class="bnl-ft">ALLWAPOLY &nbsp;·&nbsp; BENTENGAN</div></div><div class="bnc" hidden></div>';
   document.body.appendChild(ROOT);
   FR=ROOT.querySelector('iframe');
-  const ld=ROOT.querySelector('.bnl');
-  FR.addEventListener('load',()=>{ld.style.opacity='0';setTimeout(()=>{ld.hidden=true},320);try{FR.focus();FR.contentWindow.focus()}catch(e){}});
+  const ld=ROOT.querySelector('.bnl'),dt=ROOT.querySelector('.bnl-dt');let ti=0;
+  clearInterval(TIP_T);TIP_T=setInterval(()=>{ti=(ti+1)%TIPS.length;if(dt)dt.textContent=TIPS[ti]},2400);
+  FR.addEventListener('load',()=>{clearInterval(TIP_T);ld.style.opacity='0';setTimeout(()=>{ld.hidden=true},320);try{FR.focus();FR.contentWindow.focus()}catch(e){}});
   FR.src=src;
 }
 function closeUI(full){
+  clearInterval(TIP_T);
   if(ROOT){try{FR.src='about:blank'}catch(e){}ROOT.remove()}
   ROOT=null;FR=null;
   if(full){
