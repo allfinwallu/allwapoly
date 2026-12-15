@@ -142,7 +142,7 @@ function row(f,kind){
   const p=f.p,pr=kind==='fr'?presOf(f.uid):null,dot=pr?(pr==='idle'?'on':'pl'):'',lbl=pr?({idle:'Online',lobby:'Di lobi',play:'Sedang main'}[pr]||'Online'):'Offline';
   const sub=kind==='fr'?lbl+(p.username?' · @'+E(p.username):''):(p.username?'@'+E(p.username):'ID '+E(p.friend_id||'-'));
   let ac='';
-  if(kind==='fr')ac=`<button class="sm" data-f="inv" data-v="${f.uid}">🎮 Ajak</button><button class="sm sec" data-f="rm" data-v="${f.id}" title="Hapus teman">✕</button>`;
+  if(kind==='fr')ac=`<button class="sm sec" data-f="chat" data-v="${f.uid}" data-n="${E(p.display_name||'Pemain')}" title="Chat">💬${(window.AWChat&&AWChat.unread(f.uid))?' <b>'+AWChat.unread(f.uid)+'</b>':''}</button><button class="sm" data-f="inv" data-v="${f.uid}">🎮 Ajak</button><button class="sm sec" data-f="rm" data-v="${f.id}" title="Hapus teman">✕</button>`;
   else if(kind==='in')ac=`<button class="sm" data-f="ok" data-v="${f.id}">Terima</button><button class="sm sec" data-f="no" data-v="${f.id}">Tolak</button>`;
   else ac=`<button class="sm sec" data-f="no" data-v="${f.id}">Batalkan</button>`;
   return `<div class="frr"><div class="fa">${av(p)}${kind==='fr'?`<i class="dot ${dot}"></i>`:''}</div><div class="fi"><b>${E(p.display_name||'Pemain')}</b><small>${sub}</small></div><div class="ac">${ac}</div></div>`}
@@ -183,6 +183,7 @@ async function onClick(e){
   else if(k==='no')act(()=>rpc('friend_respond',{fid:+v,accept:false}),'');
   else if(k==='rm'){if(confirm('Hapus dari daftar teman?'))act(async()=>{const {error}=await sb.from('friendships').delete().eq('id',+v);if(error)throw error},'')}
   else if(k==='inv')invite(v);
+  else if(k==='chat'){hideP();if(window.AWChat)AWChat.open(v,{name:b.dataset.n});else toast('Chat belum tersedia.')}
   else if(k==='copy'){try{await navigator.clipboard.writeText(ME.friend_id);b.textContent='✅ Tersalin'}catch(x){b.textContent=ME.friend_id}}}
 
 /* ---------- lencana + notifikasi undangan ---------- */
@@ -191,7 +192,7 @@ function ui(){
   const host=$('setup'),logged=!!uid;let b=$('frb');
   if(host&&logged&&!b){b=document.createElement('button');b.id='frb';b.type='button';b.setAttribute('aria-label','Teman');b.textContent='👥';b.onclick=()=>open();document.body.appendChild(b)}
   if(b){const vis=logged&&host&&!host.hidden;b.hidden=!vis;const ac=$('acct');if(ac&&!ac.hidden)b.style.left=Math.round(ac.getBoundingClientRect().right+8)+'px';
-    const n=FR.filter(x=>x.st==='pending'&&!x.mine).length+INV.filter(x=>!DISM.has(x.id)).length,i=b.querySelector('i');
+    const n=FR.filter(x=>x.st==='pending'&&!x.mine).length+INV.filter(x=>!DISM.has(x.id)).length+(window.AWChat?AWChat.unreadTotal():0),i=b.querySelector('i');
     if(n){if(!i)b.insertAdjacentHTML('beforeend',`<i>${n}</i>`);else i.textContent=n}else if(i)i.remove()}
   const live=INV.filter(x=>!DISM.has(x.id)&&Date.now()-new Date(x.created_at).getTime()<TTL);
   const c=$('frt');
@@ -231,5 +232,6 @@ function mini(){
   const r=fr.slice(0,6).map(f=>{const pr=presOf(f.uid),dot=pr?(pr==='idle'?'on':'pl'):'',lbl=pr?({idle:'Online',lobby:'Di lobi',play:'Sedang main'}[pr]||'Online'):'Offline';
     return `<div class="frr"><div class="fa">${av(f.p)}<i class="dot ${dot}"></i></div><div class="fi"><b>${E(f.p.display_name||'Pemain')}</b><small>${lbl}${f.p.username?' · @'+E(f.p.username):''}</small></div></div>`}).join('');
   return `<div class="pfl">Teman (${fr.length})${inc?` · ${inc} permintaan baru`:''}</div><div class="frl" style="max-height:170px;color:inherit">${r||'<small>Belum ada teman.</small>'}${fr.length>6?`<small>+${fr.length-6} lainnya</small>`:''}</div>`}
-window.FRD={open,ready:true,refresh,mini};
+window.addEventListener('aw:chat-unread',()=>{try{ui()}catch(e){}});
+window.FRD={open,ready:true,refresh,mini,invite,hide:hideP,nameOf:u=>{const f=FR.find(x=>x.uid===u);return f?{name:f.p.display_name||'Teman',photo:photo(f.p)}:null}};
 })();

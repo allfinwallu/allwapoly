@@ -57,11 +57,13 @@ window.addEventListener('aw:coins',chipCoins);setInterval(chipCoins,2500);
 async function syncUser(){await client();try{const {data}=await sb.auth.getSession();applyUser(data&&data.session&&data.session.user||null)}catch(e){applyUser(null)}return USER}
 async function googleLogin(){
   try{await client();
+    if(window.AWNative&&AWNative.isNative){await AWNative.googleLogin(sb);return}
     const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
     if(error)loginScreen('Gagal membuka Google: '+error.message)}
   catch(e){loginScreen(e.message)}}
 async function logout(){
   try{if(ON)await ONL.leave()}catch(e){}
+  try{if(window.AWNative&&AWNative.beforeLogout)await AWNative.beforeLogout()}catch(e){}
   try{await sb.auth.signOut()}catch(e){}
   LS('aw_room',null);applyUser(null);loginScreen()}
 function loginScreen(msg){
@@ -401,6 +403,10 @@ if(fromOAuth&&configured()){(async()=>{
   catch(e){loginScreen(e.message)}})()}
 else setTimeout(autoRejoin,400);
 if(!fromOAuth&&configured()){try{if(localStorage.getItem('aw_auth'))setTimeout(()=>{syncUser().catch(()=>{})},600)}catch(e){}}
+
+/* aplikasi Android: login Google selesai lewat deep link */
+window.addEventListener('aw:native-login',async ev=>{const er=ev.detail&&ev.detail.error;
+  try{await syncUser();if(USER)profile('✅ Berhasil masuk dengan Google. Pilih tampilan pemainmu, lalu mulai Main Online.');else loginScreen(er||'Login belum selesai, coba lagi.')}catch(e){loginScreen(e.message)}});
 
 window.ONL={
   on:()=>!!ON&&!!ON.started,
