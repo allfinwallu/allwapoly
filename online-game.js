@@ -478,6 +478,7 @@ const OGX=window.OGX={on:false,seat:-1,
   dock:()=>{try{const m=MOD();return m&&m.dock?m.dock():null}catch(e){return null}},redock,
   push,exit:exitGame};
 window.OGAME={open,exit:exitGame,hostQuick,joinQuick,out:()=>leaveLobby(),menu:g=>menu(g),
-  state:()=>ON?{game:ON.game,code:ON.code,started:!!ON.started,host:!!ON.host}:null};
+  state:()=>ON?{game:ON.game,code:ON.code,started:!!ON.started,host:!!ON.host,n:(ON.players||[]).length}:null,
+  start:()=>startRoom()};
 setTimeout(autoRejoin,1200);
 })();

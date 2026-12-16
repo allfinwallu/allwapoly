@@ -414,7 +414,8 @@ window.ONL={
   info:()=>(ON&&ON.started)?{code:ON.code,seat:ON.seat,cid:CID,name:((ON.players||[])[ON.seat]||{}).name}:null,
   sb:()=>sb,
   hostQuick,joinQuick,out:()=>leaveLobby(),menu:m=>menu(m),
-  state:()=>ON?{game:'mono',code:ON.code,started:!!ON.started,host:!!ON.host}:null,
+  state:()=>ON?{game:'mono',code:ON.code,started:!!ON.started,host:!!ON.host,n:(ON.players||[]).length}:null,
+  start:()=>startRoom(),
   /* dipakai online-game.js (Ludo & Ular Tangga) */
   client:()=>client(),syncUser:()=>syncUser(),user:()=>USER,cid:()=>CID,configured:()=>configured(),google:()=>googleLogin(),
   me:()=>({id:CID,name:(nm()||gName()||'Pemain').slice(0,12),av:myAv(),ph:myPh(),cls:(()=>{try{const c=window.GCH&&GCH.cur();return c?c.id:undefined}catch(e){return undefined}})()}),

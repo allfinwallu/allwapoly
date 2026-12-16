@@ -153,6 +153,7 @@ function render(){
   const s=rstate(),inLobby=s&&!s.started;
   const fr=FR.filter(x=>x.st==='accepted').sort((a,b)=>(presOf(b.uid)?1:0)-(presOf(a.uid)?1:0)||String(a.p.display_name).localeCompare(String(b.p.display_name)));
   const inc=FR.filter(x=>x.st==='pending'&&!x.mine),out=FR.filter(x=>x.st==='pending'&&x.mine);
+  const mm=inLobby?'':`<button data-f="mm" style="width:100%;margin-top:6px">🎲 Cari Lawan Acak — ${G[game].e} ${G[game].n}</button>`;
   const kode=inLobby?'':`<button class="sec" data-f="kode" style="width:100%;margin-top:6px">🔑 Buat / Gabung dengan Kode Ruang</button>`;
   const gsel=inLobby?`<p style="margin:4px 0">Mengundang ke ruang <b>${G[s.game].e} ${G[s.game].n}</b></p>`:
     `<div class="frg">${Object.keys(G).map(k=>`<button data-f="g" data-v="${k}" class="${game===k?'on':''}">${G[k].e} ${G[k].n}</button>`).join('')}</div>`;
@@ -165,7 +166,7 @@ function render(){
   body(`<h3>👥 Teman</h3>
   <div class="frme"><span>ID kamu <b>${E(ME.friend_id)}</b></span><small>@${E(ME.username)}</small><button class="sm sec" data-f="copy" style="margin-left:auto">📋 Salin ID</button></div>
   <div class="frt"><button data-f="t" data-v="f" class="${tab==='f'?'on':''}">Teman (${fr.length})</button><button data-f="t" data-v="r" class="${tab==='r'?'on':''}">Permintaan${inc.length?' ('+inc.length+')':''}</button><button data-f="t" data-v="a" class="${tab==='a'?'on':''}">➕ Tambah</button></div>
-  ${c}${tab==='f'?kode:''}${note?`<div class="frn${/^✅/.test(note)?' ok':''}">${E(note)}</div>`:''}
+  ${c}${tab==='f'?mm+kode:''}${note?`<div class="frn${/^✅/.test(note)?' ok':''}">${E(note)}</div>`:''}
   <button class="sec" data-f="close" style="width:100%;margin-top:6px">Tutup</button>`)}
 
 async function onClick(e){
@@ -174,6 +175,7 @@ async function onClick(e){
   else if(k==='google'){try{await O().google()}catch(x){note=msgOf(x);loginView()}}
   else if(k==='saveuser')saveUser();
   else if(k==='kode'){hideP();try{game==='mono'?O().menu():OGAME.menu(game)}catch(x){toast('Menu kode ruang tidak tersedia.')}}
+  else if(k==='mm'){hideP();if(window.AWMM)AWMM.find(game);else toast('Fitur cari lawan belum tersedia.')}
   else if(k==='retry'){booted='';open({game})}
   else if(k==='t'){tab=v;note='';res=undefined;render()}
   else if(k==='g'){game=v;try{localStorage.setItem('aw_fgame',v)}catch(x){}render()}
@@ -233,5 +235,5 @@ function mini(){
     return `<div class="frr"><div class="fa">${av(f.p)}<i class="dot ${dot}"></i></div><div class="fi"><b>${E(f.p.display_name||'Pemain')}</b><small>${lbl}${f.p.username?' · @'+E(f.p.username):''}</small></div></div>`}).join('');
   return `<div class="pfl">Teman (${fr.length})${inc?` · ${inc} permintaan baru`:''}</div><div class="frl" style="max-height:170px;color:inherit">${r||'<small>Belum ada teman.</small>'}${fr.length>6?`<small>+${fr.length-6} lainnya</small>`:''}</div>`}
 window.addEventListener('aw:chat-unread',()=>{try{ui()}catch(e){}});
-window.FRD={open,ready:true,refresh,mini,invite,hide:hideP,nameOf:u=>{const f=FR.find(x=>x.uid===u);return f?{name:f.p.display_name||'Teman',photo:photo(f.p)}:null}};
+window.FRD={open,ready:true,refresh,mini,invite,hide:hideP,toast:t=>toast(t),nameOf:u=>{const f=FR.find(x=>x.uid===u);return f?{name:f.p.display_name||'Teman',photo:photo(f.p)}:null}};
 })();
