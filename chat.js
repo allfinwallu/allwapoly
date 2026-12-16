@@ -1,13 +1,18 @@
 /* Allwapoly - Chat Teman. Pemain yang sudah berteman bisa saling kirim pesan & ajakan main.
    Notifikasi saat aplikasi tertutup dikirim oleh Edge Function push-notify (lihat supabase-chat.sql).
+   Notifikasi di iPad/iPhone/browser memakai Web Push (supabase-webpush.sql).
    Butuh: supabase-chat.sql, online.js (ONL), friends.js (FRD). */
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const O=()=>window.ONL;
+const VAPID_PUB='BHFt2zFqPPcr6VJAKjreMmpF56QBUL8D-cBzHgHjEN-EqwCs7jC0_3N6WcgwbYwiX06HnQ5G4-4So-8SRSerE2U';
+const NATIVE=!!(window.AWNative&&AWNative.isNative);
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 const QUICK=['🎮 Ayo main!','Online sekarang?','Gas Monopoli 🎩','Siap! 👍'];
-let sb=null,uid=null,ch=null,peer=null,pinfo={},msgs=[],UN={},seen=new Set(),booting=0,sending=0,isOpen=0;
+let sb=null,uid=null,ch=null,peer=null,pinfo={},msgs=[],UN={},seen=new Set(),booting=0,sending=0,isOpen=0,pending=null,wpSynced='';
 
 const rpc=async(n,a)=>{const {data,error}=await sb.rpc(n,a||{});if(error)throw error;return data};
 const ERR={NOT_FRIENDS:'Kalian belum berteman.',TOO_FAST:'Terlalu cepat, tunggu sebentar.',EMPTY:'Pesan kosong.',NOT_LOGGED_IN:'Masuk dulu dengan Google.'};
@@ -23,7 +28,7 @@ async function boot(){
   if(!u){if(uid)reset();return}
   if(uid===u.id&&sb)return;
   booting=1;
-  try{await o.client();sb=o.sb();uid=u.id;listen();await unread()}
+  try{await o.client();sb=o.sb();uid=u.id;listen();await unread();wpSync()}
   catch(e){uid=null}
   finally{booting=0}}
 function reset(){try{ch&&sb&&sb.removeChannel(ch)}catch(e){}ch=null;uid=null;UN={};msgs=[];peer=null;seen.clear();if(isOpen)close();badge()}
@@ -60,6 +65,7 @@ function css(){if($('awccss'))return;const s=document.createElement('style');s.i
 .awm.me{align-self:flex-end;background:#d4163c;color:#fff;border-bottom-right-radius:4px}
 .awm.th{align-self:flex-start;background:#8883;border-bottom-left-radius:4px}
 .awe{margin:auto;text-align:center;opacity:.65;padding:20px}
+#awb{margin:8px 12px 0;padding:8px 10px;border-radius:12px;background:#8882;font-size:12.5px;display:flex;align-items:center;gap:8px}#awb[hidden]{display:none}#awb span{flex:1}#awb button{padding:6px 10px;font-size:12.5px}
 #awq{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 0}#awq button{flex:none;background:#8884;color:inherit;padding:6px 10px;font-size:13px;font-weight:600}
 #awf{display:flex;gap:6px;padding:8px 12px}
 #awi{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:2px solid #8886;background:transparent;color:inherit;box-sizing:border-box}
@@ -73,11 +79,11 @@ function toast(html,fn){css();let c=$('awt');if(!c){c=document.createElement('di
 function shell(){css();let o=$('awc');if(o)return o;
   o=document.createElement('div');o.id='awc';o.hidden=true;
   o.innerHTML=`<div id="awcc"><header><button class="sec" data-c="back" aria-label="Kembali">←</button><span id="awa"></span><b id="awh"></b><button data-c="inv">🎮 Ajak</button></header>
-  <div id="awl"></div><div id="awn"></div><div id="awq">${QUICK.map(q=>`<button data-c="q" data-v="${E(q)}">${E(q)}</button>`).join('')}</div>
+  <div id="awb" hidden></div><div id="awl"></div><div id="awn"></div><div id="awq">${QUICK.map(q=>`<button data-c="q" data-v="${E(q)}">${E(q)}</button>`).join('')}</div>
   <div id="awf"><input id="awi" maxlength="500" placeholder="Tulis pesan…" autocomplete="off"><button data-c="send">Kirim</button></div></div>`;
   document.body.appendChild(o);
   o.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){const k=b.dataset.c;
-    if(k==='back'){close();try{FRD.open()}catch(x){}}else if(k==='send')send();else if(k==='q')send(b.dataset.v);
+    if(k==='back'){close();try{FRD.open()}catch(x){}}else if(k==='send')send();else if(k==='q')send(b.dataset.v);else if(k==='wp')wpEnable();
     else if(k==='inv'){const p=peer;close();try{FRD.invite(p)}catch(x){}}}else if(e.target===o)close()});
   o.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='awi'){e.preventDefault();send()}});
   return o}
@@ -97,7 +103,7 @@ async function open(u,info){
   peer=u;msgs=[];isOpen=1;$('awc').hidden=false;
   const w=who(u);$('awh').textContent=w.name;
   $('awa').innerHTML=w.photo?`<img src="${E(w.photo)}" alt="" referrerpolicy="no-referrer">`:'<span class="a0">👤</span>';
-  note('');paint();
+  note('');paint();wpBanner();
   try{try{window.FRD&&FRD.hide&&FRD.hide()}catch(e){}
     const {data,error}=await sb.from('friend_messages').select('*')
       .or(`and(from_uid.eq.${uid},to_uid.eq.${u}),and(from_uid.eq.${u},to_uid.eq.${uid})`).order('created_at',{ascending:false}).limit(60);
@@ -118,8 +124,50 @@ async function send(text){
 async function sync(){await boot();if(uid){await unread();if(isOpen&&peer){try{const {data}=await sb.from('friend_messages').select('*').or(`and(from_uid.eq.${uid},to_uid.eq.${peer}),and(from_uid.eq.${peer},to_uid.eq.${uid})`).order('created_at',{ascending:false}).limit(60);
     const fresh=(data||[]).reverse();if(fresh.length&&(fresh.length!==msgs.length||fresh[fresh.length-1].id!==(msgs[msgs.length-1]||{}).id)){msgs=fresh;fresh.forEach(m=>seen.add(m.id));paint();rpc('chat_mark_read',{p_from:peer}).catch(()=>{})}}catch(e){}}}}
 
+/* ---------- notifikasi Web Push (iPad / iPhone / browser) ---------- */
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function wpState(){
+  if(NATIVE)return 'native';
+  if(IOS&&!STANDALONE)return 'install';
+  if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window))return 'unsupported';
+  if(Notification.permission==='denied')return 'denied';
+  try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    return(sub&&Notification.permission==='granted')?'on':'off'}catch(e){return 'unsupported'}}
+async function wpSub(){const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription()}
+async function wpRegister(sub){const j=sub.toJSON();if(!j.endpoint||!j.keys)return;
+  await rpc('register_web_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})}
+/* setelah login: pastikan langganan perangkat ini tercatat atas akun yang sedang masuk */
+async function wpSync(){try{if(!uid||wpSynced===uid||(await wpState())!=='on')return;await wpRegister(await wpSub());wpSynced=uid}catch(e){}}
+async function wpEnable(){
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){wpBanner();return}
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+    await wpRegister(sub);wpSynced=uid;
+  }catch(e){note('Notifikasi gagal diaktifkan: '+(e&&e.message||e))}
+  wpBanner()}
+async function wpBanner(){
+  const el=$('awb');if(!el)return;const s=await wpState();
+  if(s==='off')el.innerHTML='<span>🔔 Dapatkan notifikasi saat ada pesan atau ajakan main.</span><button data-c="wp">Aktifkan</button>';
+  else if(s==='install')el.innerHTML='<span>🔔 Untuk notifikasi di iPad/iPhone: ketuk <b>Bagikan</b> › <b>Tambah ke Layar Utama</b>, lalu buka game dari ikon itu.</span>';
+  else if(s==='denied')el.innerHTML='<span>🔕 Notifikasi diblokir. Aktifkan lewat Pengaturan perangkat › Notifikasi › Allwapoly (atau pengaturan situs).</span>';
+  else{el.hidden=true;return}
+  el.hidden=false}
+/* dipanggil online.js sebelum logout: lepas perangkat ini dari akun */
+async function beforeLogout(){try{if(!sb||!uid||NATIVE)return;const s=await wpSub();if(s){await rpc('unregister_web_push',{p_endpoint:s.endpoint})}}catch(e){}wpSynced=''}
+/* ketukan notifikasi: dari service worker (aplikasi sudah terbuka) atau lewat alamat ?aw=chat&from=... (aplikasi tertutup) */
+function openFrom(d){if(!d)return;
+  if(d.type==='chat'&&d.from_uid)open(d.from_uid,{name:d.name});
+  else if(d.type==='invite'){try{FRD.open()}catch(e){}}}
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const m=e.data;if(m&&m.type==='aw-open')pending=m.data})}catch(e){}
+try{const q=new URLSearchParams(location.search);if(q.get('aw')){pending={type:q.get('aw'),from_uid:q.get('from')||'',name:q.get('name')||''};
+  history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+setInterval(()=>{if(pending&&(pending.type==='invite'||uid)){const d=pending;pending=null;openFrom(d)}},700);
+
 setInterval(boot,3000);
 setInterval(()=>{if(uid&&!document.hidden)unread()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
-window.AWChat={open,close,sync,ready:()=>!!uid,unread:u=>UN[u]||0,unreadTotal:total};
+window.AWChat={open,close,sync,beforeLogout,ready:()=>!!uid,unread:u=>UN[u]||0,unreadTotal:total};
 })();

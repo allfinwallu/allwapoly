@@ -1,4 +1,4 @@
-const CACHE = 'allwapoly-v95';
+const CACHE = 'allwapoly-v96';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'center.jpg', 'art.js', 'loading.mp3', 'putar-dadumu.mp3', 'bg-malam.jpg', 'online.js', 'gacha.js', 'skills.js', 'gacha-art.js', 'harian.js', 'gacha-fx.css', 'voice.js', 'bot-ai.js', 'supabase-config.js', 'admin.js', 'tk0.webp', 'tk1.webp', 'tk2.webp', 'tk3.webp', 'tk4.webp', 'tk5.webp', 'tk6.webp', 'tk7.webp', 'ular.js', 'ular.css', 'uno.js', 'uno.css', 'gamelan.js', 'ludo.js', 'ludo-skill.js', 'ludo.css', 'logo-monopoli.webp', 'logo-ludo.webp', 'logo-ulartangga.webp', 'logo-wauno.webp', 'logo-wano-allwa.webp', 'wano.js', 'wao-online.js', 'wano-allwa.html', 'online-game.js', 'friends.js', 'chat.js', 'native-bridge.js', 'ut-peta.webp', 'catur.js', 'catur.css', 'catur-engine.js', 'catur-papan.webp', 'logo-cawatur.webp', 'cj-raja.webp', 'cj-ratu.webp', 'cj-menteri.webp', 'cj-kuda.webp', 'cj-benteng.webp', 'cj-pion.webp', 'cs-raja.webp', 'cs-ratu.webp', 'cs-menteri.webp', 'cs-kuda.webp', 'cs-benteng.webp', 'cs-pion.webp', 'congklak.js', 'congklak.css', 'billiard.js', 'billiard.css', 'logo-bilyard.webp', 'board-nusantara.webp', 'board-hijau.webp', 'board-merah.webp', 'board-biru.webp', 'board-hitam.webp', 'cue-batik-biru.webp', 'cue-nusantara.webp', 'logo-congklawa.webp', 'sapaan-sprite.webp', 'bentengan.js', 'bentengan.html', 'logo-bentengan.webp'];
 const MUSIK = new URL('dadu-dan-tahta.mp3', self.registration.scope).pathname;
 
@@ -58,4 +58,33 @@ self.addEventListener('fetch', e => {
       })
       .catch(() => caches.match(req).then(r => r || caches.match('index.html')))
   );
+});
+
+/* ---------- Web Push (iPad/iPhone/browser): tampilkan notifikasi & buka chat saat diketuk ---------- */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'Allwapoly', body: e.data ? e.data.text() : '' }; }
+  /* iOS mewajibkan setiap push menampilkan notifikasi, jadi selalu tampilkan */
+  e.waitUntil(self.registration.showNotification(d.title || 'Allwapoly', {
+    body: d.body || '',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    tag: d.tag || undefined,
+    renotify: !!d.tag,
+    data: d.data || {}
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const d = e.notification.data || {};
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const c = cs.find(x => 'focus' in x);
+    if (c) { c.postMessage({ type: 'aw-open', data: d }); return c.focus(); }
+    const u = new URL(self.registration.scope);
+    if (d.type) u.searchParams.set('aw', d.type);
+    if (d.from_uid) u.searchParams.set('from', d.from_uid);
+    if (d.name) u.searchParams.set('name', d.name);
+    return clients.openWindow(u.href);
+  }));
 });

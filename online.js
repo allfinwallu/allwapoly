@@ -64,6 +64,7 @@ async function googleLogin(){
 async function logout(){
   try{if(ON)await ONL.leave()}catch(e){}
   try{if(window.AWNative&&AWNative.beforeLogout)await AWNative.beforeLogout()}catch(e){}
+  try{if(window.AWChat&&AWChat.beforeLogout)await AWChat.beforeLogout()}catch(e){}
   try{await sb.auth.signOut()}catch(e){}
   LS('aw_room',null);applyUser(null);loginScreen()}
 function loginScreen(msg){
