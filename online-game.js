@@ -23,6 +23,7 @@ const GM={
   wano:{n:'Wano & Allwa',e:'🧭',max:2,mod:()=>window.WANO&&window.WANO.og},
   catur:{n:'Cawatur',e:'♟️',max:2,mod:()=>window.CATUR&&window.CATUR.og},
   cong:{n:'Congklawa',e:'🐚',max:2,mod:()=>window.CONG&&window.CONG.og},
+  nadawa:{n:'Nadawa',e:'🎵',max:2,mod:()=>window.NADAWA&&window.NADAWA.og},
   bil:{n:'Walliard',e:'🎱',max:4,mod:()=>window.BIL&&window.BIL.og},
   bnt:{n:'Bentengan',e:'🏰',max:8,mod:()=>window.BNT&&window.BNT.og}};
 const IDLE_MS=30000;                     /* tombol "Lewati Giliran" muncul bila tak ada gerakan selama ini */

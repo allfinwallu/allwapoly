@@ -65,5 +65,3 @@
 #nd .ndvs b{font:400 24px 'Lilita One','Fredoka',system-ui,sans-serif}
 #nd .ndc2 p.ndj{font-size:12px;color:#7a5230}
 @media (prefers-reduced-motion:reduce){#nd .ndbar i{transition:none}}
-#nd[data-sty=tuts] .ndh b{color:#1c1640;text-shadow:0 2px 0 #fff8}
-#nd[data-sty=tuts] .ndh span{color:#b8661a;text-shadow:0 2px 0 #fff8}

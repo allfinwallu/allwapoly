@@ -9,7 +9,7 @@ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const O=()=>window.ONL;
 /* t = jumlah pemain yang ditunggu; bila sudah ada >=2 pemain dan tidak ada yang masuk selama GRACE, game dimulai */
 const CFG={mono:{n:'Monopoli',e:'🎩',t:4},ludo:{n:'Ludo',e:'🎲',t:4},ut:{n:'Ular Tangga',e:'🐍',t:4},uno:{n:'WAUNO',e:'🦅',t:4},
-  wano:{n:'Wano & Allwa',e:'🧭',t:2},catur:{n:'Cawatur',e:'♟️',t:2},cong:{n:'Congklawa',e:'🐚',t:2},bil:{n:'Walliard',e:'🎱',t:2},bnt:{n:'Bentengan',e:'🏰',t:4}};
+  wano:{n:'Wano & Allwa',e:'🧭',t:2},catur:{n:'Cawatur',e:'♟️',t:2},cong:{n:'Congklawa',e:'🐚',t:2},nadawa:{n:'Nadawa',e:'🎵',t:2},bil:{n:'Walliard',e:'🎱',t:2},bnt:{n:'Bentengan',e:'🏰',t:4}};
 const GRACE=15000,HB=6000,TICK=1000,JOIN_WAIT=60000;
 let tok=0,active=0,game='',code='',phase='',t0=0,lastN=0,lastChange=0,hbAt=0,startAt=0,joinAt=0,timer=0,busy=0;
 

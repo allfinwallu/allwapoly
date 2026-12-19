@@ -546,6 +546,7 @@ html:has(#game:not([hidden])) body{background:transparent}
 <link rel="stylesheet" href="uno.css">
 <link rel="stylesheet" href="catur.css">
 <link rel="stylesheet" href="congklak.css">
+<link rel="stylesheet" href="nadawa.css">
 <link rel="stylesheet" href="billiard.css">
 <style id="mfx">
 /* ===== animasi logo menu (petunjuk "ketuk logo = mulai main"), dadu melayang, ikon tutorial ===== */
@@ -614,6 +615,7 @@ html:has(#game:not([hidden])) body{background:transparent}
 <button data-cong="open" class="big gcard" aria-label="Congklawa"><img src="logo-congklawa.webp" alt="Congklawa"><span class="gtap" aria-hidden="true">👆</span></button>
 <button data-bil="open" class="big gcard" aria-label="Walliard"><img src="logo-bilyard.webp" alt="Walliard"><span class="gtap" aria-hidden="true">👆</span></button>
 <button data-bnt="open" class="big gcard" aria-label="Bentengan"><img src="logo-bentengan.webp" alt="Bentengan Online &amp; Offline"><span class="gtap" aria-hidden="true">👆</span></button>
+<button data-nadawa="open" class="big gcard" aria-label="Nadawa"><img src="logo-nadawa.webp" alt="Nadawa Ritme &amp; Battle Online"><span class="gtap" aria-hidden="true">👆</span></button>
 </div>
 <div id="mph" hidden><div class="mphc"><img class="mphl" src="logo-monopoli.webp" alt="Allwapoly">
 <div class="mpms">
@@ -1383,6 +1385,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#of
 <script src="congklak.js"></script>
 <script src="billiard.js"></script>
 <script src="bentengan.js"></script>
+<script src="nadawa.js"></script>
 <script>
 /* ===== DONASI — ISI DATA DI SINI ===== */
 (function(){
