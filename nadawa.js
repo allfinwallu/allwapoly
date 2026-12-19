@@ -20,11 +20,13 @@ const SONGS=[
  {id:'gp',n:'Gamelan Pagi',e:'🥁',syn:1,seed:7,bpm:104},
  {id:'sn',n:'Senja Nusantara',e:'🌅',syn:1,seed:21,bpm:88},
  {id:'bn',n:'Banten Epic',e:'⚔️',src:'avice-banten-epic.mp3'}];
-const DIFF={mudah:{gap:380,fall:2000,hp:.26,n:'Mudah'},sedang:{gap:260,fall:1600,hp:.30,n:'Sedang'},sulit:{gap:170,fall:1300,hp:.34,n:'Sulit'}};
+/* gap = jarak minimum antar nada (ms), fall = lama nada jatuh (ms, besar = lebih lambat), win = jendela PERFECT/GREAT/GOOD (ms, besar = lebih longgar) */
+const DIFF={mudah:{gap:560,fall:2300,hp:.2,win:[75,140,210],n:'Mudah'},sedang:{gap:340,fall:1750,hp:.28,win:[55,105,155],n:'Sedang'},sulit:{gap:200,fall:1350,hp:.34,win:[45,90,130],n:'Sulit'}};
 const STY={jalur:{n:'Jalur',e:'🎸'},tuts:{n:'Tuts',e:'🎹'}};
 const COL=['#38c24a','#e8473a','#f6d33c','#3b8cff'],WIN=[50,100,150],PTS=[300,200,100],JN=['PERFECT','GREAT','GOOD'];
 const KEYS={d:0,f:1,j:2,k:3,a:0,s:1,l:2,';':3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3};
 let CF=Object.assign({sty:'jalur',dif:'sedang',song:'pd'},LS('aw_nd_cfg')||{}),CUS=[],root,cv,cx,oc,ox,AC=null,G=null,TK=0,raf=0,netT=0,waitT=0,D={W:0,H:0},busy=0,PT=new Map(),LW=0;
+let LQ=LS('aw_nd_lq')===1,OFS=+LS('aw_nd_ofs')||0,FE=16,LF=0;   /* LQ = Mode Ringan (HP lemah), OFS = kalibrasi waktu (ms), FE = rata-rata ms per frame */
 let BM=null,OPPR=null,RDY=0;   /* BM = lagu host yang sudah diunggah untuk battle; OPPR/RDY = status lawan sebelum main */
 const BMAX=12e6;
 const BGI=new Image();BGI.src='bg-malam.jpg';
@@ -136,7 +138,10 @@ function build(){if(root)return;
  addEventListener('blur',()=>{if(G)for(let l=0;l<4;l++)release(l)});
  addEventListener('keydown',e=>{if(!G||root.hidden||e.repeat)return;const l=KEYS[e.key]!==undefined?KEYS[e.key]:KEYS[e.key.toLowerCase()];if(l!==undefined){e.preventDefault();tap(l)}});
  if(window.ResizeObserver)new ResizeObserver(fit).observe(root);addEventListener('resize',fit)}
-function fit(){if(!cv||root.hidden)return;const d=Math.min(2,window.devicePixelRatio||1);
+const DPR=()=>LQ?1:Math.min(2,window.devicePixelRatio||1);
+/* Mode Ringan: kanvas resolusi 1x dan semua efek cahaya (shadowBlur, yang berat di HP) dimatikan */
+function applyLQ(){for(const x of[cx,ox]){if(!x)continue;try{if(LQ)Object.defineProperty(x,'shadowBlur',{configurable:true,get:()=>0,set:()=>{}});else delete x.shadowBlur}catch(e){}}}
+function fit(){if(!cv||root.hidden)return;applyLQ();const d=DPR();
  for(const[c,x]of[[cv,cx],[oc,ox]]){const r=c.getBoundingClientRect();if(!r.width)continue;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);x.setTransform(d,0,0,d,0,0);if(c===cv){D.W=r.width;D.H=r.height}else{D.ow=r.width;D.oh=r.height}}}
 const sc=h=>{const e=$('ndsc');if(h==null){e.hidden=true;e.innerHTML='';return}e.hidden=false;e.innerHTML='<div class="ndc2">'+h+'</div>'};
 
@@ -145,7 +150,7 @@ async function openHub(){build();stopAll();root.hidden=false;root.classList.remo
  CUS=(await idbAll()).map(r=>({id:r.id,n:r.n,e:'📁',custom:1,blob:r.blob,ch:r.ch}));hub();sweepOld()}
 function hub(msg){const best=LS('aw_nd_best')||{};
  const row=s=>{const b=best[s.id+'|'+CF.sty+'|'+CF.dif];return'<div class="nds'+(CF.song===s.id?' on':'')+'" data-a="song" data-v="'+esc(s.id)+'"><i>'+s.e+'</i><span><b>'+esc(s.n)+'</b><small>'+(s.custom?'Lagumu · solo & battle (host)':s.syn?'Melodi bawaan':'Chart otomatis')+(b?' · terbaik '+b:'')+'</small></span>'+(s.custom?'<button data-a="del" data-v="'+esc(s.id)+'" aria-label="Hapus">🗑</button>':'')+'</div>'};
- sc('<h3>🎵 Nadawa</h3><p>Ketuk nada tepat waktu. Mode Tuts: ketuk tuts di bagian mana saja pada layar, tidak harus di garis bawah. Nada panjang: tahan sampai habis. Di komputer pakai tombol D F J K.</p><div class="ndg">'+Object.keys(STY).map(k=>'<button class="'+(CF.sty===k?'on':'')+'" data-a="sty" data-v="'+k+'">'+STY[k].e+' '+STY[k].n+'</button>').join('')+'</div><div class="ndg">'+Object.keys(DIFF).map(k=>'<button class="'+(CF.dif===k?'on':'')+'" data-a="dif" data-v="'+k+'">'+DIFF[k].n+'</button>').join('')+'</div><div class="ndl">'+songs().map(row).join('')+'</div><label class="ndadd">➕ Tambah lagu (mp3)<input type="file" id="ndfile" accept="audio/*" hidden></label><button data-a="solo">▶ Main Solo</button><button data-a="online">⚔️ Battle Online (2 pemain)</button><button class="sec" data-a="close">Tutup</button>'+(msg?'<div class="ndmsg">'+esc(msg)+'</div>':''));
+ sc('<h3>🎵 Nadawa</h3><p>Ketuk nada tepat waktu. Mode Tuts: ketuk tuts di bagian mana saja pada layar, tidak harus di garis bawah. Nada panjang: tahan sampai habis. Di komputer pakai tombol D F J K.</p><div class="ndg">'+Object.keys(STY).map(k=>'<button class="'+(CF.sty===k?'on':'')+'" data-a="sty" data-v="'+k+'">'+STY[k].e+' '+STY[k].n+'</button>').join('')+'</div><div class="ndg">'+Object.keys(DIFF).map(k=>'<button class="'+(CF.dif===k?'on':'')+'" data-a="dif" data-v="'+k+'">'+DIFF[k].n+'</button>').join('')+'</div><div class="ndg"><button data-a="ofs" data-v="-20">−</button><button class="on" data-a="ofs" data-v="reset">⏱ Kalibrasi '+OFS+' ms</button><button data-a="ofs" data-v="20">+</button></div><p style="font-size:12px;opacity:.8;margin:0 0 6px">Sering Telat/Miss padahal merasa sudah tepat? Tambah kalibrasi (+). Terlalu cepat? Kurangi (−).</p><div class="ndg"><button class="'+(LQ?'on':'')+'" data-a="lq">⚡ Mode Ringan (HP ngelag): '+(LQ?'ON':'OFF')+'</button></div><div class="ndl">'+songs().map(row).join('')+'</div><label class="ndadd">➕ Tambah lagu (mp3)<input type="file" id="ndfile" accept="audio/*" hidden></label><button data-a="solo">▶ Main Solo</button><button data-a="online">⚔️ Battle Online (2 pemain)</button><button class="sec" data-a="close">Tutup</button>'+(msg?'<div class="ndmsg">'+esc(msg)+'</div>':''));
  const f=$('ndfile');if(f)f.onchange=()=>addSong(f.files&&f.files[0])}
 async function addSong(f){if(!f)return;if(f.size>25e6)return hub('File terlalu besar (maks 25 MB).');
  const s={id:'u'+Date.now().toString(36),n:f.name.replace(/\.[^.]+$/,'').slice(0,28),e:'📁',custom:1,blob:f};
@@ -155,6 +160,8 @@ async function addSong(f){if(!f)return;if(f.size>25e6)return hub('File terlalu b
  catch(e){hub('Gagal: '+(e&&e.message||'file audio tidak bisa dibaca'))}}
 function onClick(e){const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;e.stopPropagation();
  if(a==='sty'||a==='dif'){CF[a]=v;LS('aw_nd_cfg',CF);hub()}
+ else if(a==='ofs'){OFS=v==='reset'?0:Math.max(-200,Math.min(300,OFS+(+v)));LS('aw_nd_ofs',OFS);hub()}
+ else if(a==='lq'){LQ=!LQ;LS('aw_nd_lq',LQ?1:0);applyLQ();hub()}
  else if(a==='song'){CF.song=v;LS('aw_nd_cfg',CF);hub()}
  else if(a==='del'){idbDel(v);CUS=CUS.filter(s=>s.id!==v);if(CF.song===v)CF.song='pd';hub()}
  else if(a==='solo')play({song:byId(CF.song),sty:CF.sty,dif:CF.dif,mode:'solo'});
@@ -197,9 +204,9 @@ async function play(o){build();stopAll();quiet();const tk=++TK;root.hidden=false
  if(o.mode==='online'){sc('<h3>⏳ Menunggu lawan siap…</h3><p>'+esc(o.song.n)+'</p>');const w0=Date.now();
   while(tk===TK&&!RDY&&Date.now()-w0<45000){if(OX()&&window.OGX.net)window.OGX.net({k:'r'});await new Promise(r=>setTimeout(r,250))}
   if(tk!==TK)return}
- const df=DIFF[o.dif]||DIFF.sedang,notes=filt(P.notes,df.gap).map(n=>({t:n[0],l:n[1],s:0}));mkHold(notes,df.hp);mkHoldMin(notes,o.sty);
+ const df=DIFF[o.dif]||DIFF.sedang;WIN[0]=df.win[0];WIN[1]=df.win[1];WIN[2]=df.win[2];FE=16;LF=0;const notes=filt(P.notes,df.gap).map(n=>({t:n[0],l:n[1],s:0}));mkHold(notes,df.hp);mkHoldMin(notes,o.sty);
  G={o,mode:o.mode,sty:o.sty,fall:df.fall,notes,sc:0,cb:0,mx:0,cn:[0,0,0,0],pr:[0,0,0,0],hold:[null,null,null,null],pt:[],rg:[],brk:0,sa:0,fx:[],opp:OPPR,over:0,
-  t0:AC.currentTime+2.8,p0:performance.now()+2800,src:[],hud:'',last:notes.reduce((m,n)=>Math.max(m,n.t+(n.len||0)),0),now(){return AC.state==='running'?(AC.currentTime-this.t0)*1000:performance.now()-this.p0}};
+  t0:AC.currentTime+2.8,p0:performance.now()+2800,src:[],hud:'',last:notes.reduce((m,n)=>Math.max(m,n.t+(n.len||0)),0),now(){return (AC.state==='running'?(AC.currentTime-(AC.outputLatency||AC.baseLatency||0)-this.t0)*1000:performance.now()-this.p0)-OFS}};
  G.max=notes.length;
  if(P.buf){const s=AC.createBufferSource();s.buffer=P.buf;s.connect(AC.destination);s.start(G.t0);G.src.push(s)}
  else{for(const e of P.syn.ev)G.src.push(tone(G.t0+e.t/1000,e.f,.5,.22));for(const e of P.syn.bass)G.src.push(tone(G.t0+e.t/1000,e.f,1.1,.2,'sine'))}
@@ -236,6 +243,8 @@ function release(l){if(!G||G.over)return;const n=G.hold[l];if(!n)return;const t=
 function holdDone(n){G.sc+=Math.round(150*(1+Math.min(G.cb,50)/50));fx(n.l,'HOLD!','#ffe27a');spark(n.l,16);flame(n.l,18,1);zapBurst(n.l,3);G.rg.push({l:n.l,at:performance.now()})}
 function fx(l,txt,c,y){G.fx.push({l,txt,c,y,at:performance.now()});if(G.fx.length>12)G.fx.shift()}
 function loop(){raf=requestAnimationFrame(loop);if(!G)return;const t=G.now();
+ const Tn=performance.now();if(LF&&!document.hidden)FE=FE*.97+Math.min(100,Tn-LF)*.03;LF=Tn;
+ if(!LQ&&!G.over&&t>2500&&FE>26){LQ=true;LS('aw_nd_lq',1);fit()}   /* terlalu lambat (<~38 fps): otomatis ke Mode Ringan */
  if(!G.over){const late=G.sty==='tuts'?Math.max(40,G.fall*.0417+20):WIN[2];for(const n of G.notes){if(n.s)continue;if(n.t<t-late){n.s=2;G.cb=0;fx(n.l,'MISS','#ff7a6e');wrong()}else if(n.t>t)break}
   const T=performance.now(),dt=Math.min(100,T-(G.lt||T));G.lt=T;
   for(let l=0;l<4;l++){const n=G.hold[l];if(!n)continue;
@@ -244,7 +253,7 @@ function loop(){raf=requestAnimationFrame(loop);if(!G)return;const t=G.now();
   if(t>G.last+1800)finish()}
  draw(t);hud();if(G.o.mode==='online')drawOpp()}
 function hud(){const s=G.sc+'|'+G.cb;if(s!==G.hud){G.hud=s;$('nds').textContent=G.sc;$('ndcb').textContent=G.cb>=3?G.cb+' combo':''}
- $('ndpg').style.width=Math.max(0,Math.min(100,G.now()/(G.last+1800)*100))+'%'}
+ const pg=Math.round(Math.max(0,Math.min(100,G.now()/(G.last+1800)*100))*5)/5;if(pg!==G.pg){G.pg=pg;$('ndpg').style.width=pg+'%'}}
 /*FX-BEGIN*/
 /* ===== EFEK COMBO: LISTRIK & NEON (Jalur dan Tuts) =====
    Combo 10 = garis rel/bingkai menyala neon cyan | 25 = neon magenta + listrik menjalar di rel & bingkai tuts + banner | 50 = neon pelangi, semua rel menyetrum, cahaya membara.
@@ -262,10 +271,10 @@ const bpos=(l,py)=>{const a=AF(),w=a[1]*D.W/4;return[a[0]*D.W+(l+.5)*w,py!=null?
 function lx(i,y){const W=D.W,H=D.H;if(G.sty==='tuts'){const a=AF();return a[0]*W+i*a[1]*W/4}const sT=1/2.7,s=1-(1-y/(H*.84))*(1-sT);return W/2+(i*W/4-W/2)*s}
 function flame(l,n,big){if(!G||G.sty!=='jalur'||!D.W)return;G.fl=G.fl||[];const p=bpos(l),k=D.H/800,lw=D.W/4,T=performance.now();
  for(let i=0;i<n;i++)G.fl.push({x:p[0]+(Math.random()-.5)*lw*.7,y:p[1]+(Math.random()-.3)*8*k,vx:(Math.random()-.5)*50*k,vy:-(140+Math.random()*(big?340:200))*k,at:T,life:(big?700:380)+Math.random()*(big?500:260),sz:(big?30:20)*k*(.7+Math.random()*.6),ph:Math.random()*6.28});
- if(G.fl.length>260)G.fl.splice(0,G.fl.length-260)}
+ {const cap=LQ?90:260;if(G.fl.length>cap)G.fl.splice(0,G.fl.length-cap)}}
 function jag(x1,y1,x2,y2){const n=8,pts=[[x1,y1]],dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,amp=len*.1;
  for(let i=1;i<n;i++){const q=i/n,o=(Math.random()-.5)*2*amp;pts.push([x1+dx*q+nx*o,y1+dy*q+ny*o])}pts.push([x2,y2]);return pts}
-function bolt(x1,y1,x2,y2,life,w){if(!G)return;G.bo=G.bo||[];const T=performance.now();G.bo.push({x1,y1,x2,y2,p:jag(x1,y1,x2,y2),at:T,jt:T,life,w:w||1});if(G.bo.length>70)G.bo.shift()}
+function bolt(x1,y1,x2,y2,life,w){if(!G)return;G.bo=G.bo||[];const T=performance.now();G.bo.push({x1,y1,x2,y2,p:jag(x1,y1,x2,y2),at:T,jt:T,life,w:w||1});if(G.bo.length>(LQ?28:70))G.bo.shift()}
 function zapBurst(l,n,py){if(!G||!D.W)return;const p=bpos(l,py),k=D.H/800;
  for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.3,d=(70+Math.random()*140)*k;bolt(p[0],p[1],p[0]+Math.cos(a)*d,p[1]+Math.sin(a)*d,700+Math.random()*450,1)}}
 /* sambaran petir sepanjang semua rel + kilatan layar (tiap kelipatan 10 combo) */
@@ -320,12 +329,22 @@ function fxDraw(g){const{W,H,hy,now}=g;if(!G)return;
   cx.textAlign='center';cx.font="700 "+Math.round(W*.13*pop)+"px 'Lilita One','Fredoka',system-ui,sans-serif";cx.lineWidth=6;cx.strokeStyle='#000';cx.fillStyle=G.bn.c;cx.shadowColor=G.bn.c;cx.shadowBlur=22;
   cx.strokeText(G.bn.txt,W/2,H*.3);cx.fillText(G.bn.txt,W/2,H*.3);cx.restore()}}}
 /*FX-END*/
-function draw(t){const W=D.W,H=D.H;if(!W)return;const AX=AF()[0]*W,lw=AF()[1]*W/4,hy=H*.84,tiles=G.sty==='tuts',now=performance.now();cx.clearRect(0,0,W,H);G.vt=[];const TR=tiles?tierOf(G.cb):0,NC=neonC(TR,now);
+/* latar + papan bergambar dilukis SEKALI ke kanvas cadangan, lalu tiap frame cukup satu drawImage (sebelumnya gambar besar diskalakan ulang 60x/detik) */
+let BGC=null,BGK2='';
+function paintBG(W,H,AX,lw,tiles){
  if(tiles){cx.fillStyle='#1b1030';cx.fillRect(0,0,W,H);
   if(BGI.complete&&BGI.naturalWidth){const k=Math.max(W/BGI.naturalWidth,H/BGI.naturalHeight),iw=BGI.naturalWidth*k,ih=BGI.naturalHeight*k;cx.drawImage(BGI,(W-iw)/2,H-ih,iw,ih)}
   const tg=cx.createLinearGradient(0,0,0,H);tg.addColorStop(0,'rgba(0,0,0,.35)');tg.addColorStop(.45,'rgba(0,0,0,.12)');tg.addColorStop(1,'rgba(0,0,0,.45)');cx.fillStyle=tg;cx.fillRect(0,0,W,H)}else{const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d0a1c');g.addColorStop(1,'#2a1752');cx.fillStyle=g;cx.fillRect(0,0,W,H);
   if(BGJ.complete&&BGJ.naturalWidth){const k=Math.max(W/BGJ.naturalWidth,H/BGJ.naturalHeight),iw=BGJ.naturalWidth*k,ih=BGJ.naturalHeight*k;cx.drawImage(BGJ,(W-iw)/2,(H-ih)/2,iw,ih);
    const dk=cx.createLinearGradient(0,0,0,H);dk.addColorStop(0,'rgba(8,5,24,.78)');dk.addColorStop(.6,'rgba(8,5,24,.70)');dk.addColorStop(1,'rgba(8,5,24,.84)');cx.fillStyle=dk;cx.fillRect(0,0,W,H)}}
+ const IM=!tiles&&BGP.complete&&BGP.naturalWidth>0,TH=tiles&&TUI();
+ if(TH){const dw=lw*4/(IR-IL);cx.drawImage(BGT,AX-IL*dw,0,dw,H)}else if(IM)cx.drawImage(BGP,0,0,W,H)}
+function bgDraw(W,H,AX,lw,tiles){const d=DPR(),k=[tiles,W,H,d,BGI.complete,BGJ.complete,BGP.complete,BGT.complete].join('|');
+ if(!BGC)BGC=document.createElement('canvas');
+ if(k!==BGK2){BGK2=k;BGC.width=Math.round(W*d);BGC.height=Math.round(H*d);const sv=cx;cx=BGC.getContext('2d');cx.setTransform(d,0,0,d,0,0);try{paintBG(W,H,AX,lw,tiles)}finally{cx=sv}}
+ cx.drawImage(BGC,0,0,W,H)}
+function draw(t){const W=D.W,H=D.H;if(!W)return;const AX=AF()[0]*W,lw=AF()[1]*W/4,hy=H*.84,tiles=G.sty==='tuts',now=performance.now();cx.clearRect(0,0,W,H);G.vt=[];const TR=tiles?tierOf(G.cb):0,NC=neonC(TR,now);
+ bgDraw(W,H,AX,lw,tiles);
  /* ===== LAJUR & NOTE =====
     Tuts  : ala Piano Tiles 2 -> tile hitam polos selebar jalur, tile yang sudah diketuk jadi abu-abu transparan berbingkai.
     Jalur : ala Guitar Hero 2 -> papan gitar perspektif, senar biru bercahaya, tombol oval berwarna, note bulat bercincin putih. */
@@ -335,12 +354,10 @@ function draw(t){const W=D.W,H=D.H;if(!W)return;const AX=AF()[0]*W,lw=AF()[1]*W/
  const ell=(x,y,rx,ry)=>{cx.beginPath();cx.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,7)};
  if(tiles){
   const TH=TUI();
-  if(TH){const dw=lw*4/(IR-IL);cx.drawImage(BGT,AX-IL*dw,0,dw,H)}   /* papan bergambar (garis emas sudah ada di gambar) */
   for(let l=0;l<4;l++){const x=AX+l*lw;if(now-G.pr[l]<130){cx.fillStyle=TH?'rgba(255,214,120,.28)':'rgba(255,255,255,.18)';cx.fillRect(x,0,lw,H)}
    if(l&&!TH){cx.strokeStyle='rgba(255,255,255,.42)';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}}}
  else{
   if(IM){
-   cx.drawImage(BGP,0,0,W,H);                         /* papan + senar + tombol sudah ada di gambar */
    for(let l=0;l<4;l++)if(now-G.pr[l]<130){const x=LX(l,1);cx.fillStyle=COL[l]+'44';cx.beginPath();cx.moveTo(bx(l,0),0);cx.lineTo(bx(l+1,0),0);cx.lineTo(bx(l+1,H),H);cx.lineTo(bx(l,H),H);cx.closePath();cx.fill();
     cx.shadowColor=COL[l];cx.shadowBlur=26;ell(x,hy,lw*.40,H*.026);cx.fillStyle=COL[l];cx.globalAlpha=.75;cx.fill();cx.globalAlpha=1;cx.shadowBlur=0}
   }else{
@@ -376,7 +393,7 @@ function draw(t){const W=D.W,H=D.H;if(!W)return;const AX=AF()[0]*W,lw=AF()[1]*W/
   if(tiles){const top=(L?yt:y)-th/2,hgt=(L?by:y)+th/2-top,lit=held||n.done||(n.s===1&&!L),TH=TUI();
    if(lit){cx.globalAlpha=1;cx.fillStyle=TH?'rgba(255,214,120,.55)':'rgba(165,168,208,.6)';cx.fillRect(x+2,top+2,lw-4,hgt-4);cx.strokeStyle=TH?'#d9a22a':'#6b6f8d';cx.lineWidth=4;cx.strokeRect(x+2,top+2,lw-4,hgt-4)}
    else{const norm=n.s!==2&&!n.br;cx.fillStyle=n.s===2?'#e8473a':n.br?'#6a6585':TH?'#15100e':'#000';cx.fillRect(x,top,lw,hgt);
-    if(TH&&norm){const pt=batik(lw);if(pt){cx.save();cx.translate(x,top);cx.fillStyle=pt;cx.fillRect(0,0,lw,hgt);cx.restore()}
+    if(TH&&norm){const pt=LQ?null:batik(lw);if(pt){cx.save();cx.translate(x,top);cx.fillStyle=pt;cx.fillRect(0,0,lw,hgt);cx.restore()}
      cx.strokeStyle='#d9a22a';cx.lineWidth=2;cx.strokeRect(x+1.5,top+1.5,lw-3,hgt-3);cx.strokeStyle='rgba(255,236,170,.35)';cx.lineWidth=1;cx.strokeRect(x+5,top+5,lw-10,hgt-10)}
     if(norm){const c=L?'#ff8a3a':'#fff1b8',bw=lw-8;   /* garis tepi tebal: tuts pendek = krem, tuts panjang = oranye + sekat kepala */
      cx.lineJoin='round';cx.strokeStyle='#000';cx.lineWidth=8;cx.strokeRect(x+4,top+4,bw,hgt-8);cx.strokeStyle=c;cx.lineWidth=4;cx.strokeRect(x+4,top+4,bw,hgt-8);
