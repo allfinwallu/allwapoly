@@ -378,6 +378,9 @@ function draw(t){const W=D.W,H=D.H;if(!W)return;const AX=AF()[0]*W,lw=AF()[1]*W/
    else{const norm=n.s!==2&&!n.br;cx.fillStyle=n.s===2?'#e8473a':n.br?'#6a6585':TH?'#15100e':'#000';cx.fillRect(x,top,lw,hgt);
     if(TH&&norm){const pt=batik(lw);if(pt){cx.save();cx.translate(x,top);cx.fillStyle=pt;cx.fillRect(0,0,lw,hgt);cx.restore()}
      cx.strokeStyle='#d9a22a';cx.lineWidth=2;cx.strokeRect(x+1.5,top+1.5,lw-3,hgt-3);cx.strokeStyle='rgba(255,236,170,.35)';cx.lineWidth=1;cx.strokeRect(x+5,top+5,lw-10,hgt-10)}
+    if(norm){const c=L?'#ff8a3a':'#fff1b8',bw=lw-8;   /* garis tepi tebal: tuts pendek = krem, tuts panjang = oranye + sekat kepala */
+     cx.lineJoin='round';cx.strokeStyle='#000';cx.lineWidth=8;cx.strokeRect(x+4,top+4,bw,hgt-8);cx.strokeStyle=c;cx.lineWidth=4;cx.strokeRect(x+4,top+4,bw,hgt-8);
+     if(L&&hgt>th+10){const sy2=top+hgt-th;cx.strokeStyle='#000';cx.lineWidth=7;cx.beginPath();cx.moveTo(x+4,sy2);cx.lineTo(x+lw-4,sy2);cx.stroke();cx.strokeStyle=c;cx.lineWidth=3;cx.stroke()}}
     if(norm){G.vt.push({x,w:lw,top,bot:top+hgt});if(NC){cx.save();cx.shadowColor=NC;cx.shadowBlur=10+TR*7;cx.strokeStyle=NC;cx.lineWidth=2+TR*.7;cx.strokeRect(x+1.5,top+1.5,lw-3,hgt-3);cx.restore()}}   /* bingkai tuts menyala neon saat combo */
     if(L){cx.fillStyle=TH?'rgba(255,214,120,.55)':'rgba(255,255,255,.3)';cx.fillRect(cxm-3,top+10,6,Math.max(0,hgt-20))}}}
   else{const c=n.br?'#6a6585':COL[n.l],s0=PS(dn),sh=held?1:s0,nx=LX(n.l,sh),ny=held?hy:y;
