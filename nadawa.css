@@ -1,0 +1,69 @@
+/* Nadawa — tampilan. Layar menu mengikuti gaya kartu krem/cokelat Allwapoly; arena permainan gelap agar nada terbaca jelas.
+   Battle online: HP tegak = panel lawan mini di ATAS, arenamu penuh di bawah. HP miring = panel lawan di KANAN. */
+#nd{position:fixed;inset:0;z-index:99000;display:flex;flex-direction:column;background:#0d0a1c;color:#fff;font-family:'Fredoka','Baloo 2',Nunito,system-ui,sans-serif;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#nd[hidden]{display:none}
+#nd *{box-sizing:border-box}
+#nd .ndm{flex:1;min-height:0;display:none;flex-direction:column}
+#nd.ndplay .ndm{display:flex}
+#nd .ndf{position:relative;flex:1;min-height:0;min-width:0}
+#nd canvas{display:block;width:100%;height:100%}
+#nd .ndh{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:baseline;padding:calc(8px + env(safe-area-inset-top,0px)) 56px 0 14px;pointer-events:none;text-shadow:0 2px 0 #000a}
+#nd .ndh b{font:400 28px 'Lilita One','Fredoka',system-ui,sans-serif;color:#ffe27a}
+#nd .ndh span{font:400 18px 'Lilita One','Fredoka',system-ui,sans-serif;color:#fff}
+#nd .ndpg{position:absolute;left:0;bottom:0;height:4px;width:0;background:#f6b73c}
+#nd:not(.ndplay) .ndx{display:none}
+#nd .ndx{position:absolute;z-index:3;right:10px;top:calc(8px + env(safe-area-inset-top,0px));width:38px;height:38px;border-radius:50%;border:3px solid #3b2314;background:#fff6dc;color:#3b2314;font:700 16px system-ui;cursor:pointer}
+
+/* panel lawan (hanya battle) */
+#nd .ndo{display:none;background:#1b1233;border-bottom:3px solid #3b2314;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;gap:6px 10px;grid-template-columns:1fr 84px;grid-template-rows:auto auto;height:calc(112px + env(safe-area-inset-top,0px))}
+#nd.ndbt .ndo{display:grid}
+#nd .ndo[hidden]{display:none}
+#nd .ndon{display:flex;align-items:baseline;gap:8px;min-width:0;padding-right:44px}
+#nd .ndon span{max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nd .ndon b{font:400 22px 'Lilita One','Fredoka',system-ui,sans-serif;color:#9cc6ff}
+#nd .ndon small{font-size:12px;color:#c9bff0}
+#nd .ndbar{height:12px;border-radius:8px;background:#9cc6ff;border:2px solid #3b2314;overflow:hidden;align-self:center}
+#nd .ndbar i{display:block;height:100%;width:50%;background:#f6b73c;transition:width .25s}
+#nd .ndo canvas{grid-column:2;grid-row:1/3;width:84px;height:100%;border:2px solid #3b2314;border-radius:8px}
+
+#nd.ndbt .ndx{top:calc(120px + env(safe-area-inset-top,0px))}
+/* HP miring: lawan di kanan */
+@media (orientation:landscape) and (max-height:520px){
+ #nd .ndm{flex-direction:row-reverse}
+ #nd .ndf{flex:1}
+ #nd .ndo{width:30%;max-width:240px;height:auto;border-bottom:0;border-left:3px solid #3b2314;grid-template-columns:1fr;grid-template-rows:auto auto 1fr;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+ #nd .ndon{padding-right:0}
+ #nd.ndbt .ndx{top:calc(8px + env(safe-area-inset-top,0px));right:calc(min(30%,240px) + 10px)}
+ #nd .ndo canvas{grid-column:1;grid-row:3;width:100%;min-height:0}
+}
+
+/* layar menu / hasil */
+#nd .ndsc{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(ellipse at 50% 40%,#2a120acc,#000d);overflow:auto}
+#nd .ndsc[hidden]{display:none}
+#nd .ndc2{width:min(100%,380px);max-height:94vh;overflow:auto;background:linear-gradient(#fff6dc,#f9e2b0);border:5px solid #3b2314;border-radius:24px;box-shadow:0 8px 0 #1e0f07,0 16px 30px #000a,inset 0 0 0 3px #f6b73c;padding:16px;text-align:center;color:#3b2314;touch-action:pan-y}
+#nd h3{display:inline-block;margin:2px 0 8px;padding:4px 16px;font:400 22px 'Lilita One','Fredoka',system-ui,sans-serif;color:#fff;background:linear-gradient(#b06be0,#6d34b3 55%,#43207a);border:3px solid #3b2314;border-radius:14px;text-shadow:0 2px 0 #3b2314}
+#nd .ndc2 p{margin:0 0 10px;font-size:14px;color:#5a3a1a}
+#nd .ndc2 button,#nd .ndadd{display:block;width:100%;margin:8px 0 0;font:inherit;font-weight:700;cursor:pointer;color:#fff;text-shadow:0 2px 0 #3b231488;border:3px solid #3b2314;border-radius:14px;background:linear-gradient(#ffa02e,#e8651a 55%,#c0392b);box-shadow:0 4px 0 #3b2314,inset 0 2px 0 #fff6;padding:10px 14px}
+#nd .ndc2 button:active{transform:translateY(3px);box-shadow:0 1px 0 #3b2314,inset 0 2px 0 #fff6}
+#nd .ndc2 button.sec,#nd .ndadd{background:linear-gradient(#b07a45,#7a5230)}
+#nd .ndadd{font-size:14px;padding:8px 12px}
+#nd .ndg{display:flex;gap:6px;margin:0 0 8px}
+#nd .ndg button{margin:0;padding:8px 6px;font-size:14px;background:#fffdf5;color:#3b2314;text-shadow:none;box-shadow:0 3px 0 #3b2314}
+#nd .ndg button.on{background:linear-gradient(#6fd479,#2a9a44);color:#fff;text-shadow:0 2px 0 #3b231488}
+#nd .ndl{margin:0 0 4px;max-height:38vh;overflow:auto;text-align:left;-webkit-overflow-scrolling:touch}
+#nd .nds{display:flex;align-items:center;gap:10px;padding:6px 8px;margin:4px 0;background:#fffdf5;border:3px solid #3b2314;border-radius:12px;cursor:pointer}
+#nd .nds.on{outline:3px solid #f6b73c;background:#fff1c9}
+#nd .nds i{font-style:normal;font-size:24px}
+#nd .nds span{flex:1;min-width:0;display:flex;flex-direction:column}
+#nd .nds small{font-size:11px;color:#7a5230;font-weight:600}
+#nd .ndc2 .nds button{width:auto;margin:0;padding:4px 8px;font-size:14px;box-shadow:0 2px 0 #3b2314}
+#nd .ndmsg{margin:8px 0 0;padding:6px 8px;border-radius:10px;background:#ffe3e0;color:#b3261e;font-size:13px}
+#nd .ndgr{font:400 76px/1 'Lilita One','Fredoka',system-ui,sans-serif;color:#e8651a;text-shadow:0 4px 0 #3b2314;margin:4px 0 6px}
+#nd .ndvs{display:flex;justify-content:center;gap:16px;margin:0 0 8px}
+#nd .ndvs span{display:flex;flex-direction:column;min-width:96px;padding:6px 10px;background:#fffdf5;border:3px solid #3b2314;border-radius:12px}
+#nd .ndvs small{font-size:12px;color:#7a5230}
+#nd .ndvs b{font:400 24px 'Lilita One','Fredoka',system-ui,sans-serif}
+#nd .ndc2 p.ndj{font-size:12px;color:#7a5230}
+@media (prefers-reduced-motion:reduce){#nd .ndbar i{transition:none}}
+#nd[data-sty=tuts] .ndh b{color:#1c1640;text-shadow:0 2px 0 #fff8}
+#nd[data-sty=tuts] .ndh span{color:#b8661a;text-shadow:0 2px 0 #fff8}
