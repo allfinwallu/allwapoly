@@ -7,7 +7,7 @@
    LAGU
    - Bawaan sintetis  : SONGS (syn:1) melodi dibuat dari seed -> chart identik di semua perangkat, tanpa file audio.
    - Bawaan mp3       : SONGS (src:'file.mp3') chart dibuat otomatis (deteksi ketukan). Host mengirim chart ke tamu lewat state ruang.
-   - Upload sendiri   : tombol "Tambah lagu" (disimpan di IndexedDB perangkat, hanya untuk solo).
+   - Upload sendiri   : tombol "Tambah lagu" (disimpan di IndexedDB perangkat; solo, atau battle: host membagikan lewat Supabase Storage bucket 'nadawa-lagu', lihat nadawa-lagu.sql).
    Tambah lagu bawaan baru = tambah 1 baris di SONGS.                                                                        */
 (function(){'use strict';
 const $=id=>document.getElementById(id);
@@ -25,6 +25,8 @@ const STY={jalur:{n:'Jalur',e:'🎸'},tuts:{n:'Tuts',e:'🎹'}};
 const COL=['#38c24a','#e8473a','#f6d33c','#3b8cff'],WIN=[50,100,150],PTS=[300,200,100],JN=['PERFECT','GREAT','GOOD'];
 const KEYS={d:0,f:1,j:2,k:3,a:0,s:1,l:2,';':3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3};
 let CF=Object.assign({sty:'jalur',dif:'sedang',song:'pd'},LS('aw_nd_cfg')||{}),CUS=[],root,cv,cx,oc,ox,AC=null,G=null,TK=0,raf=0,netT=0,waitT=0,D={W:0,H:0},busy=0,PT=new Map(),LW=0;
+let BM=null,OPPR=null,RDY=0;   /* BM = lagu host yang sudah diunggah untuk battle; OPPR/RDY = status lawan sebelum main */
+const BMAX=12e6;
 const BGI=new Image();BGI.src='bg-malam.jpg';
 const BGP=new Image();BGP.src='papan-nadawa.webp';   /* papan gitar bergambar (batik, wayang, landmark); bila gagal dimuat, dipakai papan bawaan */
 /*TUTS-BEGIN*/
@@ -90,7 +92,14 @@ function wrong(){if(!AC||!G)return;const T=performance.now();if(T-LW<70)return;L
 /* nada panjang dibuat dari indeks nada (deterministik) -> sama persis di kedua perangkat saat battle */
 function mkHold(ns,hp){for(let i=0;i<ns.length;i++){const n=ns[i],nx=ns[i+1],av=(nx?nx.t:n.t+3000)-n.t,h=(((i+1)*2654435761)>>>0)%1000/1000;
  if(av>=620&&h<(hp||.3))n.len=Math.min(1800,Math.round((av-170)/10)*10)}}
-function spark(l,n,c){if(!G||!D.W)return;const af=AF(),ax=af[0]*D.W,lw=af[1]*D.W/4,hy=D.H*.84,T=performance.now();
+/* Tuts: pastikan setiap lagu punya tuts panjang (minimal ~10% nada, paling sedikit 5), deterministik -> sama di kedua perangkat saat battle */
+function mkHoldMin(ns,sty){if(sty!=='tuts'||ns.length<6)return;let c=ns.filter(n=>n.len).length;const want=Math.max(5,Math.round(ns.length*.1));if(c>=want)return;
+ for(let i=0;i<ns.length&&c<want;i++){const n=ns[i],nx=ns[i+1];if(n.len)continue;const av=(nx?nx.t:n.t+3000)-n.t;if(av>=430&&i%3===1){n.len=Math.min(1800,Math.round((av-150)/10)*10);c++}}
+ /* chart rapat: jarangkan nada di belakang tuts terpilih (tiap ~8 nada) supaya tuts panjang benar-benar muat */
+ for(let i=4;i<ns.length&&c<want;i+=8){const n=ns[i];if(n.len)continue;const end=n.t+800;
+  while(ns[i+1]&&ns[i+1].t<end+170){if(ns[i+1].len)c--;ns.splice(i+1,1)}
+  const nx=ns[i+1],av=(nx?nx.t:n.t+3000)-n.t;n.len=Math.min(1800,Math.round((av-170)/10)*10);c++}}
+function spark(l,n,c,py){if(!G||!D.W)return;const af=AF(),ax=af[0]*D.W,lw=af[1]*D.W/4,hy=py!=null?py:D.H*.84,T=performance.now();
  for(let i=0;i<n;i++)G.pt.push({x:ax+l*lw+lw/2+(Math.random()-.5)*lw*.5,y:hy,vx:(Math.random()-.5)*240,vy:-120-Math.random()*280,c:c||(G.sty==='tuts'?'#ffd75e':COL[l]),at:T,life:380+Math.random()*320});
  if(G.pt.length>140)G.pt.splice(0,G.pt.length-140)}
 /* deteksi ketukan: energi rendah & tinggi per 10 ms -> puncak fluks, lane dari dominasi bass/treble */
@@ -104,9 +113,10 @@ function analyze(buf,seed){const d=buf.getChannelData(0),sr=buf.sampleRate,H=Mat
    const q=lo[i]/(lo[i]+hi[i]+1e-9);let l=q>.62?0:q>.48?1:q>.32?2:3;
    if(l===pl&&++rep>1){l=(l+1+Math.floor(r()*3))%4;rep=0}else if(l!==pl)rep=0;pl=l;out.push([i*10,l])}}
  return out}
+const fetchAB=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('Lagu tidak bisa diunduh ('+r.status+').');return r.arrayBuffer()};
 async function prep(song,chs){await ac();
  if(song.syn){const g=synGen(song.seed,song.bpm);return{notes:g.ev.map(e=>[e.t,e.l]),syn:g}}
- const ab=song.blob?await song.blob.arrayBuffer():await(await fetch(song.src)).arrayBuffer();
+ const ab=song.blob?await song.blob.arrayBuffer():await fetchAB(song.url||song.src);
  const buf=await dAudio(ab);let ch=chs?dec(chs):dec(song.ch||CC()[song.id]);
  if(!ch.length){ch=analyze(buf,song.id.length*97+buf.length%9973);if(song.custom){song.ch=enc(ch);idbPut({id:song.id,n:song.n,blob:song.blob,ch:song.ch})}else setCC(song.id,ch)}
  if(ch.length<8)throw new Error('Lagu terlalu sepi, chart tidak bisa dibuat.');
@@ -120,7 +130,7 @@ function build(){if(root)return;
  document.body.appendChild(root);
  cv=$('ndc');cx=cv.getContext('2d');oc=$('ndoc');ox=oc.getContext('2d');
  root.addEventListener('click',onClick);
- cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),l=Math.max(0,Math.min(3,Math.floor(((e.clientX-r.left)/r.width-AF()[0])/AF()[1]*4)));PT.set(e.pointerId,l);try{cv.setPointerCapture(e.pointerId)}catch(x){}tap(l)});
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),l=Math.max(0,Math.min(3,Math.floor(((e.clientX-r.left)/r.width-AF()[0])/AF()[1]*4)));PT.set(e.pointerId,l);try{cv.setPointerCapture(e.pointerId)}catch(x){}tap(l,e.clientY-r.top)});
  const up=e=>{const l=PT.get(e.pointerId);if(l!==undefined){PT.delete(e.pointerId);release(l)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  addEventListener('keyup',e=>{if(!G||root.hidden)return;const l=KEYS[e.key]!==undefined?KEYS[e.key]:KEYS[e.key.toLowerCase()];if(l!==undefined)release(l)});
  addEventListener('blur',()=>{if(G)for(let l=0;l<4;l++)release(l)});
@@ -132,10 +142,10 @@ const sc=h=>{const e=$('ndsc');if(h==null){e.hidden=true;e.innerHTML='';return}e
 
 /* ---------- menu utama Nadawa ---------- */
 async function openHub(){build();stopAll();root.hidden=false;root.classList.remove('ndbt','ndplay');quiet();
- CUS=(await idbAll()).map(r=>({id:r.id,n:r.n,e:'📁',custom:1,blob:r.blob,ch:r.ch}));hub()}
+ CUS=(await idbAll()).map(r=>({id:r.id,n:r.n,e:'📁',custom:1,blob:r.blob,ch:r.ch}));hub();sweepOld()}
 function hub(msg){const best=LS('aw_nd_best')||{};
- const row=s=>{const b=best[s.id+'|'+CF.sty+'|'+CF.dif];return'<div class="nds'+(CF.song===s.id?' on':'')+'" data-a="song" data-v="'+esc(s.id)+'"><i>'+s.e+'</i><span><b>'+esc(s.n)+'</b><small>'+(s.custom?'Lagumu · solo saja':s.syn?'Melodi bawaan':'Chart otomatis')+(b?' · terbaik '+b:'')+'</small></span>'+(s.custom?'<button data-a="del" data-v="'+esc(s.id)+'" aria-label="Hapus">🗑</button>':'')+'</div>'};
- sc('<h3>🎵 Nadawa</h3><p>Ketuk nada tepat waktu. Nada panjang: tahan sampai habis. Di komputer pakai tombol D F J K.</p><div class="ndg">'+Object.keys(STY).map(k=>'<button class="'+(CF.sty===k?'on':'')+'" data-a="sty" data-v="'+k+'">'+STY[k].e+' '+STY[k].n+'</button>').join('')+'</div><div class="ndg">'+Object.keys(DIFF).map(k=>'<button class="'+(CF.dif===k?'on':'')+'" data-a="dif" data-v="'+k+'">'+DIFF[k].n+'</button>').join('')+'</div><div class="ndl">'+songs().map(row).join('')+'</div><label class="ndadd">➕ Tambah lagu (mp3)<input type="file" id="ndfile" accept="audio/*" hidden></label><button data-a="solo">▶ Main Solo</button><button data-a="online">⚔️ Battle Online (2 pemain)</button><button class="sec" data-a="close">Tutup</button>'+(msg?'<div class="ndmsg">'+esc(msg)+'</div>':''));
+ const row=s=>{const b=best[s.id+'|'+CF.sty+'|'+CF.dif];return'<div class="nds'+(CF.song===s.id?' on':'')+'" data-a="song" data-v="'+esc(s.id)+'"><i>'+s.e+'</i><span><b>'+esc(s.n)+'</b><small>'+(s.custom?'Lagumu · solo & battle (host)':s.syn?'Melodi bawaan':'Chart otomatis')+(b?' · terbaik '+b:'')+'</small></span>'+(s.custom?'<button data-a="del" data-v="'+esc(s.id)+'" aria-label="Hapus">🗑</button>':'')+'</div>'};
+ sc('<h3>🎵 Nadawa</h3><p>Ketuk nada tepat waktu. Mode Tuts: ketuk tuts di bagian mana saja pada layar, tidak harus di garis bawah. Nada panjang: tahan sampai habis. Di komputer pakai tombol D F J K.</p><div class="ndg">'+Object.keys(STY).map(k=>'<button class="'+(CF.sty===k?'on':'')+'" data-a="sty" data-v="'+k+'">'+STY[k].e+' '+STY[k].n+'</button>').join('')+'</div><div class="ndg">'+Object.keys(DIFF).map(k=>'<button class="'+(CF.dif===k?'on':'')+'" data-a="dif" data-v="'+k+'">'+DIFF[k].n+'</button>').join('')+'</div><div class="ndl">'+songs().map(row).join('')+'</div><label class="ndadd">➕ Tambah lagu (mp3)<input type="file" id="ndfile" accept="audio/*" hidden></label><button data-a="solo">▶ Main Solo</button><button data-a="online">⚔️ Battle Online (2 pemain)</button><button class="sec" data-a="close">Tutup</button>'+(msg?'<div class="ndmsg">'+esc(msg)+'</div>':''));
  const f=$('ndfile');if(f)f.onchange=()=>addSong(f.files&&f.files[0])}
 async function addSong(f){if(!f)return;if(f.size>25e6)return hub('File terlalu besar (maks 25 MB).');
  const s={id:'u'+Date.now().toString(36),n:f.name.replace(/\.[^.]+$/,'').slice(0,28),e:'📁',custom:1,blob:f};
@@ -154,103 +164,163 @@ function onClick(e){const b=e.target.closest('[data-a]');if(!b)return;const a=b.
  else if(a==='x')quit();
  else if(a==='again')play(G.o);
  else if(a==='out'){if(OX())window.OGX.exit();else openHub()}}
-async function goOnline(){const s=byId(CF.song);if(s.custom)return hub('Lagu upload hanya untuk solo. Pilih lagu bawaan untuk battle online.');
+async function goOnline(){const s=byId(CF.song);
  if(!window.OGAME)return hub('Main Online belum siap (online-game.js belum dipasang).');
- if(!s.syn&&!CC()[s.id]){sc('<h3>⏳ Menyiapkan chart…</h3><p>Chart lagu dibuat sekali, lalu disimpan.</p>');try{await prep(s)}catch(e){return hub('Gagal menyiapkan lagu: '+(e&&e.message||e))}}
+ if(s.custom){const O=window.ONL;
+  if(s.blob&&s.blob.size>BMAX)return hub('Untuk battle online, ukuran lagu maksimal 12 MB supaya pemain lain cepat mengunduhnya.');
+  if(!O||!O.configured||!O.configured())return hub('Main Online belum aktif (isi supabase-config.js).');
+  try{await O.syncUser()}catch(e){}
+  if(!O.user()){root.hidden=true;return window.OGAME.open('nadawa')}   /* belum masuk: layar login Google tampil; setelah masuk pilih lagu & Battle lagi */
+  try{await shareSong(s)}catch(e){return hub('Gagal membagikan lagu: '+(e&&e.message||e)+' (sudah menjalankan nadawa-lagu.sql di Supabase?)')}}
+ else if(!s.syn&&!CC()[s.id]){sc('<h3>⏳ Menyiapkan chart…</h3><p>Chart lagu dibuat sekali, lalu disimpan.</p>');try{await prep(s)}catch(e){return hub('Gagal menyiapkan lagu: '+(e&&e.message||e))}}
  root.hidden=true;window.OGAME.open('nadawa')}
+/* host: unggah lagu dari perangkat ke Supabase Storage (bucket publik 'nadawa-lagu'); alamatnya dikirim ke tamu lewat state ruang */
+async function shareSong(s){if(BM&&BM.id===s.id&&BM.url)return;await cleanBM();await sweepOld();
+ sc('<h3>⏳ Membagikan lagu…</h3><p>Mengunggah “'+esc(s.n)+'” supaya lawan bisa ikut mendengarkan.</p>');
+ const O=window.ONL,sbx=await O.client(),uid=O.uid();if(!uid)throw new Error('belum masuk akun');
+ const path=uid+'/'+Date.now().toString(36)+'.mp3',B=sbx.storage.from('nadawa-lagu');
+ const {error}=await B.upload(path,s.blob,{contentType:s.blob.type||'audio/mpeg',cacheControl:'3600',upsert:true});if(error)throw error;
+ BM={id:s.id,n:s.n,url:B.getPublicUrl(path).data.publicUrl,path,blob:s.blob}}
+async function cleanBM(){const b=BM;BM=null;if(!b||!b.path)return;try{const c=await window.ONL.client();await c.storage.from('nadawa-lagu').remove([b.path])}catch(e){}}
+/* pembersih otomatis: hapus file lagu milik sendiri yang lebih dari 1 jam (sisa dari aplikasi yang ditutup di tengah battle). Dipanggil saat menu dibuka & sebelum membagikan lagu baru. */
+async function sweepOld(){try{const O=window.ONL;if(!O||!O.user||!O.user())return;const c=await O.client(),uid=O.uid(),B=c.storage.from('nadawa-lagu'),{data}=await B.list(uid,{limit:100});
+ const old=(data||[]).filter(f=>f&&f.name&&(!BM||uid+'/'+f.name!==BM.path)&&Date.now()-new Date(f.created_at||0)>36e5).map(f=>uid+'/'+f.name);if(old.length)await B.remove(old)}catch(e){}}
+/* tamu hanya mau mengunduh dari bucket nadawa-lagu milik project Supabase yang sama */
+const okUrl=u=>{try{const x=new URL(u),b=window.ONL&&ONL.sb&&ONL.sb();return x.protocol==='https:'&&!!b&&!!b.supabaseUrl&&x.host===new URL(b.supabaseUrl).host&&x.pathname.indexOf('/storage/v1/object/public/nadawa-lagu/')===0}catch(e){return false}};
 
 /* ---------- permainan ---------- */
-async function play(o){build();stopAll();quiet();const tk=++TK;root.hidden=false;root.classList.add('ndplay');root.classList.toggle('ndbt',o.mode==='online');$('ndsc').hidden=false;sc('<h3>⏳ Menyiapkan lagu…</h3><p>'+esc(o.song.n)+'</p>');
+async function play(o){build();stopAll();quiet();const tk=++TK;root.hidden=false;root.classList.add('ndplay');root.classList.toggle('ndbt',o.mode==='online');$('ndsc').hidden=false;sc('<h3>'+(o.song.remote?'📡 Mengunduh lagu dari host…':'⏳ Menyiapkan lagu…')+'</h3><p>'+esc(o.song.n)+'</p>');
+ OPPR=null;RDY=0;if(o.mode==='online'&&OX()&&window.OGX.sub)window.OGX.sub(d=>{if(!d)return;if(d.k==='r')RDY=1;else if(d.k==='p'){RDY=1;OPPR=Object.assign({},d,{rx:performance.now()});if(G)G.opp=OPPR}});
  let P;try{P=await prep(o.song,o.chs)}catch(e){if(tk!==TK)return;return sc('<h3>Gagal memuat lagu</h3><p>'+esc(e&&e.message||e)+'</p><button data-a="'+(o.mode==='online'?'out':'hub')+'">Kembali</button>')}
  if(tk!==TK)return;await ac();
- const df=DIFF[o.dif]||DIFF.sedang,notes=filt(P.notes,df.gap).map(n=>({t:n[0],l:n[1],s:0}));mkHold(notes,df.hp);
- G={o,mode:o.mode,sty:o.sty,fall:df.fall,notes,sc:0,cb:0,mx:0,cn:[0,0,0,0],pr:[0,0,0,0],hold:[null,null,null,null],pt:[],rg:[],brk:0,sa:0,fx:[],opp:null,over:0,
+ /* battle: tunggu lawan selesai menyiapkan lagu (host mungkin masih mengunggah / tamu masih mengunduh) supaya mulai hampir bersamaan */
+ if(o.mode==='online'){sc('<h3>⏳ Menunggu lawan siap…</h3><p>'+esc(o.song.n)+'</p>');const w0=Date.now();
+  while(tk===TK&&!RDY&&Date.now()-w0<45000){if(OX()&&window.OGX.net)window.OGX.net({k:'r'});await new Promise(r=>setTimeout(r,250))}
+  if(tk!==TK)return}
+ const df=DIFF[o.dif]||DIFF.sedang,notes=filt(P.notes,df.gap).map(n=>({t:n[0],l:n[1],s:0}));mkHold(notes,df.hp);mkHoldMin(notes,o.sty);
+ G={o,mode:o.mode,sty:o.sty,fall:df.fall,notes,sc:0,cb:0,mx:0,cn:[0,0,0,0],pr:[0,0,0,0],hold:[null,null,null,null],pt:[],rg:[],brk:0,sa:0,fx:[],opp:OPPR,over:0,
   t0:AC.currentTime+2.8,p0:performance.now()+2800,src:[],hud:'',last:notes.reduce((m,n)=>Math.max(m,n.t+(n.len||0)),0),now(){return AC.state==='running'?(AC.currentTime-this.t0)*1000:performance.now()-this.p0}};
  G.max=notes.length;
  if(P.buf){const s=AC.createBufferSource();s.buffer=P.buf;s.connect(AC.destination);s.start(G.t0);G.src.push(s)}
  else{for(const e of P.syn.ev)G.src.push(tone(G.t0+e.t/1000,e.f,.5,.22));for(const e of P.syn.bass)G.src.push(tone(G.t0+e.t/1000,e.f,1.1,.2,'sine'))}
  sc(null);root.dataset.sty=o.sty;const op=document.querySelector('.ndo');op.hidden=o.mode!=='online';
  if(o.mode==='online'){$('ndon').textContent=o.opp||'Lawan';$('ndos').textContent='0';$('ndoc2').textContent='';$('ndbm').style.width='50%';
-  if(OX()&&window.OGX.sub)window.OGX.sub(d=>{if(G&&d&&d.k==='p')G.opp=Object.assign({},d,{rx:performance.now()})});
   netT=setInterval(()=>sendNet(0),140)}
  setTimeout(fit,0);fit();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function sendNet(fin){if(!G||!OX()||!window.OGX.net)return;window.OGX.net({k:'p',t:Math.round(G.now()),sc:G.sc,cb:G.cb,ac:acc(),fin:fin?1:0})}
 const acc=()=>G&&G.max?Math.max(0,Math.round((G.cn[0]*100+G.cn[1]*80+G.cn[2]*50-G.brk*40)/G.max*10)/10):0;
-function tap(l){if(!G||G.over||G.hold[l])return;const t=G.now();G.pr[l]=performance.now();
- if(t<-WIN[2])return;let best=null;
+function tap(l,py){if(!G||G.over||G.hold[l])return;const t=G.now();G.pr[l]=performance.now();
+ if(t<-WIN[2])return;
+ if(G.sty==='tuts')return tapTile(l,py,t);
+ let best=null;
  for(const n of G.notes){if(n.t>t+WIN[2])break;if(n.s||n.l!==l)continue;if(Math.abs(n.t-t)<=WIN[2]&&(!best||Math.abs(n.t-t)<Math.abs(best.t-t)))best=n}
- if(best){const d=Math.abs(best.t-t),j=d<=WIN[0]?0:d<=WIN[1]?1:2;best.s=1;best.j=j;G.cn[j]++;G.cb++;if(G.cb>G.mx)G.mx=G.cb;
-  G.sc+=Math.round(PTS[j]*(1+Math.min(G.cb,50)/50));fx(l,JN[j],j===0?'#ffe27a':j===1?'#9be3a7':'#9cc6ff');blip();
-  spark(l,j===0?12:7);if(j===0)perfectFx(l);else if(j===1)flame(l,8,0);G.rg.push({l,at:performance.now()});if(best.len)G.hold[l]=best}
+ if(best){const d=Math.abs(best.t-t);hit(best,l,d<=WIN[0]?0:d<=WIN[1]?1:2)}
  else{G.cb=0;fx(l,'✗','#ff7a6e');wrong()}}
+function hit(n,l,j,py){n.s=1;n.j=j;G.cn[j]++;G.cb++;if(G.cb>G.mx)G.mx=G.cb;
+ G.sc+=Math.round(PTS[j]*(1+Math.min(G.cb,50)/50));fx(l,JN[j],j===0?'#ffe27a':j===1?'#9be3a7':'#9cc6ff',py);blip();
+ spark(l,j===0?12:7,null,py);if(j===0)perfectFx(l,py);else if(j===1){flame(l,8,0);if(G.sty==='tuts')zapBurst(l,1,py)}
+ G.rg.push({l,at:performance.now(),y:py});if(G.cb%10===0)strike();if(n.len)G.hold[l]=n}
+/* Tuts ala Piano Tiles: ketuk tuts di MANA SAJA pada layar (atas/tengah/bawah). Ketukan tepat di garis = PERFECT/GREAT/GOOD menurut waktu;
+   ketukan lebih awal dari jendela waktu (tuts masih di atas) tetap kena dan dihitung GREAT. Tanpa py (papan ketik) = tuts terbawah di lajur itu. */
+function tapTile(l,py,t){const H=D.H,hy=H*.84,th=H*.25,tol=Math.max(14,th*.12);let best=null,bd=1e9;
+ for(const n of G.notes){if(n.l!==l||n.s)continue;
+  const L=n.len||0,y=hy*(1-(n.t-t)/G.fall),yt=L?hy*(1-(n.t+L-t)/G.fall):y,top=yt-th/2,bot=y+th/2;
+  if(bot<-tol)break;if(top>H)continue;
+  if(py==null){best=n;break}
+  if(py>=top&&py<=bot){best=n;break}
+  const d=py<top?top-py:py-bot;if(d<=tol&&d<bd){bd=d;best=n}}
+ if(best){const dd=t-best.t,ad=Math.abs(dd);hit(best,l,ad<=WIN[0]?0:ad<=WIN[1]?1:dd<0?1:2,py)}
+ else{G.cb=0;fx(l,'✗','#ff7a6e',py);wrong()}}
 function release(l){if(!G||G.over)return;const n=G.hold[l];if(!n)return;const t=G.now();G.hold[l]=null;
  if(t>=n.t+n.len-140){n.done=1;holdDone(n)}else{n.br=1;G.cb=0;G.brk++;fx(l,'LEPAS','#ff7a6e');wrong()}}
 function holdDone(n){G.sc+=Math.round(150*(1+Math.min(G.cb,50)/50));fx(n.l,'HOLD!','#ffe27a');spark(n.l,16);flame(n.l,18,1);zapBurst(n.l,3);G.rg.push({l:n.l,at:performance.now()})}
-function fx(l,txt,c){G.fx.push({l,txt,c,at:performance.now()});if(G.fx.length>12)G.fx.shift()}
+function fx(l,txt,c,y){G.fx.push({l,txt,c,y,at:performance.now()});if(G.fx.length>12)G.fx.shift()}
 function loop(){raf=requestAnimationFrame(loop);if(!G)return;const t=G.now();
- if(!G.over){for(const n of G.notes){if(n.s)continue;if(n.t<t-WIN[2]){n.s=2;G.cb=0;fx(n.l,'MISS','#ff7a6e');wrong()}else if(n.t>t)break}
+ if(!G.over){const late=G.sty==='tuts'?Math.max(40,G.fall*.0417+20):WIN[2];for(const n of G.notes){if(n.s)continue;if(n.t<t-late){n.s=2;G.cb=0;fx(n.l,'MISS','#ff7a6e');wrong()}else if(n.t>t)break}
   const T=performance.now(),dt=Math.min(100,T-(G.lt||T));G.lt=T;
   for(let l=0;l<4;l++){const n=G.hold[l];if(!n)continue;
    if(t>=n.t+n.len){G.hold[l]=null;n.done=1;holdDone(n)}
-   else{G.pr[l]=T;G.sa+=dt*.035*(1+Math.min(G.cb,50)/50);if(G.sa>=1){const k=Math.floor(G.sa);G.sc+=k;G.sa-=k}if(T-(G.sp||0)>60){G.sp=T;spark(l,2);flame(l,3,1)}}}
+   else{G.pr[l]=T;G.sa+=(t>=n.t?dt:0)*.035*(1+Math.min(G.cb,50)/50);if(G.sa>=1){const k=Math.floor(G.sa);G.sc+=k;G.sa-=k}if(T-(G.sp||0)>60){G.sp=T;spark(l,2);flame(l,3,1)}}}
   if(t>G.last+1800)finish()}
  draw(t);hud();if(G.o.mode==='online')drawOpp()}
 function hud(){const s=G.sc+'|'+G.cb;if(s!==G.hud){G.hud=s;$('nds').textContent=G.sc;$('ndcb').textContent=G.cb>=3?G.cb+' combo':''}
  $('ndpg').style.width=Math.max(0,Math.min(100,G.now()/(G.last+1800)*100))+'%'}
 /*FX-BEGIN*/
-/* ===== EFEK ALA GUITAR HERO (hanya mode Jalur) =====
-   - PERFECT      : ledakan api di tombol + percikan listrik biru yang bertahan ~1 detik.
-   - Menahan nada : api terus menyala di tombol selama ditahan.
-   - Streak (combo): 10 = tepi papan menyala | 25 = listrik menjalar di papan + banner | 50 = semua tombol berapi + cahaya membara.
-   Ubah ambang combo lewat TIERS; ubah teks/warna banner lewat TIERN / TIERC. */
+/* ===== EFEK COMBO: LISTRIK & NEON (Jalur dan Tuts) =====
+   Combo 10 = garis rel/bingkai menyala neon cyan | 25 = neon magenta + listrik menjalar di rel & bingkai tuts + banner | 50 = neon pelangi, semua rel menyetrum, cahaya membara.
+   Tiap kelipatan 10 combo = sambaran petir sepanjang semua rel + kilatan layar. PERFECT / HOLD = percikan listrik di titik ketukan. Jalur juga punya api di tombol.
+   Ubah ambang lewat TIERS; teks/warna banner lewat TIERN / TIERC; warna neon lewat neonC. */
 const TIERS=[0,10,25,50],TIERN=['','COMBO!','ROCK ON!','ON FIRE!'],TIERC=['','#7fd6ff','#ffe27a','#ff8a3a'];
+const tierOf=cb=>cb>=TIERS[3]?3:cb>=TIERS[2]?2:cb>=TIERS[1]?1:0;
+const neonC=(tier,now)=>tier<1?null:tier===1?'#35f0ff':tier===2?'#ff3df0':'hsl('+Math.round(now/5%360)+',100%,62%)';
 let FSP=null;
 function fsprite(){if(FSP)return FSP;
  FSP=[['255,252,225','255,200,70'],['255,170,60','255,60,20']].map(([a,b])=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
   r.addColorStop(0,'rgba('+a+',1)');r.addColorStop(.35,'rgba('+b+',.85)');r.addColorStop(1,'rgba('+b+',0)');g.fillStyle=r;g.fillRect(0,0,64,64);return c});return FSP}
-const bpos=l=>[(l+.5)*D.W/4,D.H*.84];
+const bpos=(l,py)=>{const a=AF(),w=a[1]*D.W/4;return[a[0]*D.W+(l+.5)*w,py!=null?py:D.H*.84]};
+/* posisi x garis ke-i (0..4) pada ketinggian y: Tuts = garis emas lurus; Jalur = rel perspektif */
+function lx(i,y){const W=D.W,H=D.H;if(G.sty==='tuts'){const a=AF();return a[0]*W+i*a[1]*W/4}const sT=1/2.7,s=1-(1-y/(H*.84))*(1-sT);return W/2+(i*W/4-W/2)*s}
 function flame(l,n,big){if(!G||G.sty!=='jalur'||!D.W)return;G.fl=G.fl||[];const p=bpos(l),k=D.H/800,lw=D.W/4,T=performance.now();
  for(let i=0;i<n;i++)G.fl.push({x:p[0]+(Math.random()-.5)*lw*.7,y:p[1]+(Math.random()-.3)*8*k,vx:(Math.random()-.5)*50*k,vy:-(140+Math.random()*(big?340:200))*k,at:T,life:(big?700:380)+Math.random()*(big?500:260),sz:(big?30:20)*k*(.7+Math.random()*.6),ph:Math.random()*6.28});
  if(G.fl.length>260)G.fl.splice(0,G.fl.length-260)}
 function jag(x1,y1,x2,y2){const n=8,pts=[[x1,y1]],dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,amp=len*.1;
  for(let i=1;i<n;i++){const q=i/n,o=(Math.random()-.5)*2*amp;pts.push([x1+dx*q+nx*o,y1+dy*q+ny*o])}pts.push([x2,y2]);return pts}
-function bolt(x1,y1,x2,y2,life,w){if(!G)return;G.bo=G.bo||[];const T=performance.now();G.bo.push({x1,y1,x2,y2,p:jag(x1,y1,x2,y2),at:T,jt:T,life,w:w||1});if(G.bo.length>46)G.bo.shift()}
-function zapBurst(l,n){if(!G||G.sty!=='jalur'||!D.W)return;const p=bpos(l),k=D.H/800;
+function bolt(x1,y1,x2,y2,life,w){if(!G)return;G.bo=G.bo||[];const T=performance.now();G.bo.push({x1,y1,x2,y2,p:jag(x1,y1,x2,y2),at:T,jt:T,life,w:w||1});if(G.bo.length>70)G.bo.shift()}
+function zapBurst(l,n,py){if(!G||!D.W)return;const p=bpos(l,py),k=D.H/800;
  for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.3,d=(70+Math.random()*140)*k;bolt(p[0],p[1],p[0]+Math.cos(a)*d,p[1]+Math.sin(a)*d,700+Math.random()*450,1)}}
-function perfectFx(l){flame(l,20,1);zapBurst(l,5)}
-function fxDraw(g){const{W,H,hy,lw,bx,now}=g;if(!G)return;
- const cb=G.cb,tier=cb>=TIERS[3]?3:cb>=TIERS[2]?2:cb>=TIERS[1]?1:0;
+/* sambaran petir sepanjang semua rel + kilatan layar (tiap kelipatan 10 combo) */
+function strike(){if(!G||!D.W)return;const H=D.H;for(let i=0;i<5;i++){const y1=H*Math.random()*.15,y2=H*(.72+Math.random()*.15);bolt(lx(i,y1),y1,lx(i,y2),y2,520+Math.random()*320,1.3)}
+ G.fh=performance.now();if(AC)try{noise(AC.currentTime,.18,.12,3200)}catch(e){}}
+function perfectFx(l,py){flame(l,20,1);zapBurst(l,G.sty==='tuts'&&!G.tier?2:5,py)}
+function fxDraw(g){const{W,H,hy,now}=g;if(!G)return;
+ const tuts=G.sty==='tuts',cb=G.cb,tier=tierOf(cb),nc=neonC(tier,now);
  if(tier!==(G.tier||0)){
-  if(tier>(G.tier||0)){G.bn={txt:TIERN[tier],c:TIERC[tier],at:now};
+  if(tier>(G.tier||0)){G.bn={txt:TIERN[tier],c:TIERC[tier],at:now};if(cb%10)strike();
    if(AC)try{const t=AC.currentTime;tone(t,tier*220+330,.3,.07,'sawtooth');tone(t+.08,tier*330+440,.25,.06,'square');noise(t,.22,.14,2600)}catch(e){}}
   G.tier=tier}
- /* listrik menjalar di papan & api terus-menerus */
- if(tier>=2&&now-(G.nb||0)>(tier>=3?45:85)){G.nb=now;const side=Math.random()<.5?0:4,y1=H*(.22+Math.random()*.62),y2=y1-H*(.07+Math.random()*.12);
-  bolt(bx(side,y1),y1,bx(side?3.3+Math.random()*.4:.3+Math.random()*.4,y2),y2,260+Math.random()*200,.9);
+ /* listrik menjalar di rel & bingkai tuts, api terus-menerus (Jalur) */
+ if(tier>=2&&now-(G.nb||0)>(tier>=3?45:85)){G.nb=now;const y1=H*(.22+Math.random()*.62),y2=y1-H*(.07+Math.random()*.12);
+  if(tuts){const i=tier>=3?Math.floor(Math.random()*5):(Math.random()<.5?0:4),j=Math.random()<.45?Math.max(0,Math.min(4,i+(Math.random()<.5?-1:1))):i;
+   bolt(lx(i,y1),y1,lx(j,y2),y2,260+Math.random()*200,.9);
+   const V=G.vt;if(V&&V.length&&Math.random()<.65){const v=V[Math.floor(Math.random()*V.length)],ex=Math.random()<.5?v.x:v.x+v.w,h=v.bot-v.top,a=v.top+h*Math.random()*.5;bolt(ex,a,ex,a+h*(.3+Math.random()*.4),220+Math.random()*180,.7)}}
+  else{const side=Math.random()<.5?0:4;bolt(lx(side,y1),y1,lx(side?3.3+Math.random()*.4:.3+Math.random()*.4,y2),y2,260+Math.random()*200,.9)}
   if(tier>=3&&Math.random()<.6)zapBurst(Math.floor(Math.random()*4),1)}
- if(tier>=3&&now-(G.nf||0)>50){G.nf=now;for(let l=0;l<4;l++)flame(l,1,0)}
+ if(tier>=3&&!tuts&&now-(G.nf||0)>50){G.nf=now;for(let l=0;l<4;l++)flame(l,1,0)}
  cx.save();cx.globalCompositeOperation='lighter';cx.lineJoin='round';cx.lineCap='round';
- /* tepi papan menyala */
- if(tier>=1){const pu=.75+.25*Math.sin(now/90);cx.strokeStyle='rgba(90,190,255,'+(.10+.07*tier)*pu+')';cx.lineWidth=6+tier*3;
-  cx.beginPath();cx.moveTo(bx(0,0),0);cx.lineTo(bx(0,H),H);cx.moveTo(bx(4,0),0);cx.lineTo(bx(4,H),H);cx.stroke()}
- if(tier>=3){const gl=cx.createLinearGradient(0,H,0,H*.55);gl.addColorStop(0,'rgba(255,130,40,'+(.3+.08*Math.sin(now/70))+')');gl.addColorStop(1,'rgba(255,130,40,0)');cx.fillStyle=gl;cx.fillRect(0,H*.55,W,H*.45)}
+ /* NEON: garis rel/bingkai lajur + garis tekan */
+ if(tier>=1){const pu=.72+.28*Math.sin(now/(tier>=3?55:95)),rails=[0,1,2,3,4].map(i=>[lx(i,0),lx(i,H)]);
+  cx.shadowColor=nc;
+  for(const[w,a,sb]of[[8+tier*4,.16,0],[3+tier,.6,14+tier*8],[1.4,.95,6]]){
+   cx.strokeStyle=w<2?'#fff':nc;cx.globalAlpha=Math.min(1,a*pu);cx.lineWidth=w;cx.shadowBlur=sb;cx.beginPath();
+   for(const[a0,a1]of rails){cx.moveTo(a0,0);cx.lineTo(a1,H)}
+   cx.moveTo(lx(0,hy),hy);cx.lineTo(lx(4,hy),hy);cx.stroke()}
+  cx.shadowBlur=0;
+  if(!tuts){cx.strokeStyle=nc;cx.globalAlpha=.5*pu;cx.lineWidth=2;cx.beginPath();for(let i=0;i<4;i++){cx.moveTo(lx(i+.5,0),0);cx.lineTo(lx(i+.5,H),H)}cx.stroke()}   /* senar ikut menyala */
+  cx.globalAlpha=1}
+ if(tier>=3){const gl=cx.createLinearGradient(0,H,0,H*.55);
+  if(tuts){gl.addColorStop(0,nc);gl.addColorStop(1,'rgba(0,0,0,0)');cx.globalAlpha=.22+.08*Math.sin(now/70)}
+  else{gl.addColorStop(0,'rgba(255,130,40,'+(.3+.08*Math.sin(now/70))+')');gl.addColorStop(1,'rgba(255,130,40,0)')}
+  cx.fillStyle=gl;cx.fillRect(0,H*.55,W,H*.45);cx.globalAlpha=1}
  /* listrik */
  if(G.bo){G.bo=G.bo.filter(b=>now-b.at<b.life);
   for(const b of G.bo){const k=(now-b.at)/b.life;if(now-b.jt>70){b.p=jag(b.x1,b.y1,b.x2,b.y2);b.jt=now}
-   const a=Math.min(1,(1-k)*1.4)*(.55+.45*Math.random());
-   for(const[c,w]of[['rgba(70,150,255,'+a*.4+')',8],['rgba(127,214,255,'+a*.8+')',3.2],['rgba(255,255,255,'+a+')',1.3]]){
-    cx.strokeStyle=c;cx.lineWidth=w*b.w;cx.beginPath();cx.moveTo(b.p[0][0],b.p[0][1]);for(let i=1;i<b.p.length;i++)cx.lineTo(b.p[i][0],b.p[i][1]);cx.stroke()}}}
+   const a=Math.min(1,(1-k)*1.4)*(.55+.45*Math.random()),
+    P=nc?[[nc,a*.45,8],[nc,a*.85,3.2],['#fff',a,1.3]]:[['rgb(70,150,255)',a*.4,8],['rgb(127,214,255)',a*.8,3.2],['#fff',a,1.3]];
+   for(const[c,al,w]of P){cx.globalAlpha=Math.min(1,al);cx.strokeStyle=c;cx.lineWidth=w*b.w;cx.beginPath();cx.moveTo(b.p[0][0],b.p[0][1]);for(let i=1;i<b.p.length;i++)cx.lineTo(b.p[i][0],b.p[i][1]);cx.stroke()}
+   cx.globalAlpha=1}}
  /* api */
  if(G.fl){G.fl=G.fl.filter(f=>now-f.at<f.life);const sp=fsprite();
   for(const f of G.fl){const k=(now-f.at)/f.life,q=(now-f.at)/1000,sz=f.sz*(1.05-k*.7);cx.globalAlpha=(1-k*k)*.7;
-   cx.drawImage(sp[k<.4?0:1],f.x+f.vx*q+Math.sin(q*9+f.ph)*6-sz,f.y+f.vy*q-sz,sz*2,sz*2)}}
+   cx.drawImage(sp[k<.4?0:1],f.x+f.vx*q+Math.sin(q*9+f.ph)*6-sz,f.y+f.vy*q-sz,sz*2,sz*2)}cx.globalAlpha=1}
+ /* kilatan layar saat sambaran petir */
+ if(G.fh){const k=(now-G.fh)/260;if(k>=1)G.fh=0;else{cx.globalAlpha=(1-k)*.32;cx.fillStyle=nc||'#bfe8ff';cx.fillRect(0,0,W,H);cx.globalAlpha=1}}
  cx.restore();
  /* banner tingkat streak */
  if(G.bn){const age=now-G.bn.at;if(age>1400)G.bn=null;else{const pop=1+Math.max(0,1-age/200)*.5;cx.save();cx.globalAlpha=age<1000?1:1-(age-1000)/400;
   cx.textAlign='center';cx.font="700 "+Math.round(W*.13*pop)+"px 'Lilita One','Fredoka',system-ui,sans-serif";cx.lineWidth=6;cx.strokeStyle='#000';cx.fillStyle=G.bn.c;cx.shadowColor=G.bn.c;cx.shadowBlur=22;
   cx.strokeText(G.bn.txt,W/2,H*.3);cx.fillText(G.bn.txt,W/2,H*.3);cx.restore()}}}
 /*FX-END*/
-function draw(t){const W=D.W,H=D.H;if(!W)return;const AX=AF()[0]*W,lw=AF()[1]*W/4,hy=H*.84,tiles=G.sty==='tuts',now=performance.now();cx.clearRect(0,0,W,H);
+function draw(t){const W=D.W,H=D.H;if(!W)return;const AX=AF()[0]*W,lw=AF()[1]*W/4,hy=H*.84,tiles=G.sty==='tuts',now=performance.now();cx.clearRect(0,0,W,H);G.vt=[];const TR=tiles?tierOf(G.cb):0,NC=neonC(TR,now);
  if(tiles){cx.fillStyle='#1b1030';cx.fillRect(0,0,W,H);
   if(BGI.complete&&BGI.naturalWidth){const k=Math.max(W/BGI.naturalWidth,H/BGI.naturalHeight),iw=BGI.naturalWidth*k,ih=BGI.naturalHeight*k;cx.drawImage(BGI,(W-iw)/2,H-ih,iw,ih)}
   const tg=cx.createLinearGradient(0,0,0,H);tg.addColorStop(0,'rgba(0,0,0,.35)');tg.addColorStop(.45,'rgba(0,0,0,.12)');tg.addColorStop(1,'rgba(0,0,0,.45)');cx.fillStyle=tg;cx.fillRect(0,0,W,H)}else{const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d0a1c');g.addColorStop(1,'#2a1752');cx.fillStyle=g;cx.fillRect(0,0,W,H);
@@ -308,6 +378,7 @@ function draw(t){const W=D.W,H=D.H;if(!W)return;const AX=AF()[0]*W,lw=AF()[1]*W/
    else{const norm=n.s!==2&&!n.br;cx.fillStyle=n.s===2?'#e8473a':n.br?'#6a6585':TH?'#15100e':'#000';cx.fillRect(x,top,lw,hgt);
     if(TH&&norm){const pt=batik(lw);if(pt){cx.save();cx.translate(x,top);cx.fillStyle=pt;cx.fillRect(0,0,lw,hgt);cx.restore()}
      cx.strokeStyle='#d9a22a';cx.lineWidth=2;cx.strokeRect(x+1.5,top+1.5,lw-3,hgt-3);cx.strokeStyle='rgba(255,236,170,.35)';cx.lineWidth=1;cx.strokeRect(x+5,top+5,lw-10,hgt-10)}
+    if(norm){G.vt.push({x,w:lw,top,bot:top+hgt});if(NC){cx.save();cx.shadowColor=NC;cx.shadowBlur=10+TR*7;cx.strokeStyle=NC;cx.lineWidth=2+TR*.7;cx.strokeRect(x+1.5,top+1.5,lw-3,hgt-3);cx.restore()}}   /* bingkai tuts menyala neon saat combo */
     if(L){cx.fillStyle=TH?'rgba(255,214,120,.55)':'rgba(255,255,255,.3)';cx.fillRect(cxm-3,top+10,6,Math.max(0,hgt-20))}}}
   else{const c=n.br?'#6a6585':COL[n.l],s0=PS(dn),sh=held?1:s0,nx=LX(n.l,sh),ny=held?hy:y;
    if(L){const bw=Math.min(r*.9,lw*.28),st=PS(dt),y2=held?hy:y,xs=held?1:s0,xt2=LX(n.l,st),xb2=LX(n.l,xs);
@@ -322,11 +393,11 @@ function draw(t){const W=D.W,H=D.H;if(!W)return;const AX=AF()[0]*W,lw=AF()[1]*W/
    ell(nx,ny,rx*.34,ry*.32);cx.fillStyle='rgba(20,20,30,.55)';cx.fill();           /* lubang tengah */
    ell(nx-rx*.28,ny-ry*.3,rx*.22,ry*.16);cx.fillStyle='rgba(255,255,255,.6)';cx.fill()}
   cx.globalAlpha=1}
- if(!tiles)fxDraw({W,H,hy,lw,bx,now});
- G.rg=G.rg.filter(g=>now-g.at<420);for(const g of G.rg){const k=(now-g.at)/420;cx.globalAlpha=(1-k)*.9;cx.strokeStyle=tiles?'#f6b73c':COL[g.l];cx.lineWidth=4*(1-k)+1;cx.beginPath();cx.arc(AX+g.l*lw+lw/2,hy,r+k*lw*.45,0,7);cx.stroke();cx.globalAlpha=1}
+ fxDraw({W,H,hy,now});
+ G.rg=G.rg.filter(g=>now-g.at<420);for(const g of G.rg){const k=(now-g.at)/420;cx.globalAlpha=(1-k)*.9;cx.strokeStyle=tiles?'#f6b73c':COL[g.l];cx.lineWidth=4*(1-k)+1;cx.beginPath();cx.arc(AX+g.l*lw+lw/2,g.y!=null?g.y:hy,r+k*lw*.45,0,7);cx.stroke();cx.globalAlpha=1}
  G.pt=G.pt.filter(p=>now-p.at<p.life);for(const p of G.pt){const k=(now-p.at)/p.life,q=(now-p.at)/1000;cx.globalAlpha=1-k;cx.fillStyle=p.c;cx.fillRect(p.x+p.vx*q-2,p.y+p.vy*q+520*q*q-2,4,4)}cx.globalAlpha=1
  cx.textAlign='center';cx.font='700 '+Math.round(Math.min(26,lw*.2))+"px 'Lilita One','Fredoka',system-ui,sans-serif";
- G.fx=G.fx.filter(f=>now-f.at<420);for(const f of G.fx){const k=(now-f.at)/420;cx.globalAlpha=1-k;cx.fillStyle=f.c;cx.strokeStyle='#000';cx.lineWidth=3;cx.strokeText(f.txt,AX+f.l*lw+lw/2,hy-r-14-k*26);cx.fillText(f.txt,AX+f.l*lw+lw/2,hy-r-14-k*26);cx.globalAlpha=1}
+ G.fx=G.fx.filter(f=>now-f.at<420);for(const f of G.fx){const k=(now-f.at)/420;cx.globalAlpha=1-k;cx.fillStyle=f.c;cx.strokeStyle='#000';cx.lineWidth=3;const fy=Math.max(30,f.y!=null?f.y-r-14:hy-r-14)-k*26;cx.strokeText(f.txt,AX+f.l*lw+lw/2,fy);cx.fillText(f.txt,AX+f.l*lw+lw/2,fy);cx.globalAlpha=1}
  if(t<0){cx.fillStyle='#fff';cx.font="700 "+Math.round(W*.28)+"px 'Lilita One',system-ui,sans-serif";cx.fillText(Math.ceil(-t/1000),W/2,H*.45)}}
 function drawOpp(){const W=D.ow,H=D.oh;if(!W)return;const o=G.opp,t=o?o.t+(performance.now()-o.rx):-2000,hy=H*.85,lw=W/4;
  ox.clearRect(0,0,W,H);ox.fillStyle='#120d24';ox.fillRect(0,0,W,H);ox.strokeStyle='rgba(255,255,255,.12)';ox.lineWidth=1;
@@ -354,12 +425,21 @@ function showRes(){if(!G)return;const f=G.fin,a=f.ac,gr=a>=95?'S':a>=85?'A':a>=7
   '<p>Akurasi '+a+'% · combo maks '+f.mx+nb+'</p><p class="ndj">Perfect '+f.cn[0]+' · Great '+f.cn[1]+' · Good '+f.cn[2]+' · Miss '+f.ms+(f.brk?' · Putus '+f.brk:'')+'</p>'+(coins?'<p>🪙 +'+coins+' koin</p>':'')+
   (on?'<button data-a="out">Keluar Ruang</button>':'<button data-a="again">↻ Main Lagi</button><button class="sec" data-a="hub">Menu Nadawa</button>'))}
 function quit(){if(OX()&&((G&&G.mode==='online')||root.classList.contains('ndbt'))){window.OGX.exit();return}stopAll();openHub()}
-function closeAll(){stopAll();if(root)root.hidden=true;try{typeof menuMus==='function'&&menuMus()}catch(e){}try{window.OGX&&window.OGX.sub&&window.OGX.sub(null)}catch(e){}}
+function closeAll(){stopAll();cleanBM();if(root)root.hidden=true;try{typeof menuMus==='function'&&menuMus()}catch(e){}try{window.OGX&&window.OGX.sub&&window.OGX.sub(null)}catch(e){}}
 
 /* ---------- online (online-game.js) ---------- */
-function ogInit(pls){const s=byId(CF.song),bi=SONGS.find(x=>x.id===s.id)||SONGS[0];
- return{t:-1,song:bi.id,sty:CF.sty,dif:CF.dif,ch:bi.syn?'':(CC()[bi.id]||''),pl:pls.slice(0,2).map(p=>({n:String(p.name||'Pemain').slice(0,12)}))}}
-function ogShow(st,seat){build();const pl=st.pl||[];play({song:byId(st.song),sty:STY[st.sty]?st.sty:'jalur',dif:DIFF[st.dif]?st.dif:'sedang',chs:st.ch||'',mode:'online',seat,opp:(pl[1-seat]||{}).n||'Lawan'})}
-window.NADAWA={open:openHub,close:closeAll,og:{init:ogInit,show:ogShow,apply:()=>{},skip:st=>st,stop:closeAll}};
+function ogInit(pls){const s=byId(CF.song),pl=pls.slice(0,2).map(p=>({n:String(p.name||'Pemain').slice(0,12)}));
+ /* lagu dari perangkat host: alamat file di Storage + chart dikirim lewat state ruang; tamu mengunduh & ikut mendengarkan */
+ if(s.custom&&BM&&BM.id===s.id)return{t:-1,song:'up',up:{u:BM.url,n:BM.n},sty:CF.sty,dif:CF.dif,ch:s.ch||'',pl};
+ const bi=SONGS.find(x=>x.id===s.id)||SONGS[0];
+ return{t:-1,song:bi.id,sty:CF.sty,dif:CF.dif,ch:bi.syn?'':(CC()[bi.id]||''),pl}}
+function ogShow(st,seat){build();const pl=st.pl||[];let song;
+ if(st.song==='up'&&st.up&&okUrl(st.up.u)){song={id:'up'+String(st.up.u).split('/').pop().replace(/\W/g,'').slice(-10),n:String(st.up.n||'Lagu host').slice(0,28),e:'📡',remote:1,url:st.up.u};if(BM&&BM.url===st.up.u)song.blob=BM.blob}
+ else song=byId(st.song==='up'?'pd':st.song);
+ play({song,sty:STY[st.sty]?st.sty:'jalur',dif:DIFF[st.dif]?st.dif:'sedang',chs:st.ch||'',mode:'online',seat,opp:(pl[1-seat]||{}).n||'Lawan'})}
+function ogInfo(pl){const h=pl&&pl[0],me=window.ONL&&ONL.cid&&ONL.cid(),s=byId(CF.song);
+ if(h&&me&&h.id===me)return s.custom&&BM&&BM.id===s.id?'🎵 Lagu dari perangkatmu: <b>'+esc(BM.n)+'</b> · pemain lain ikut mendengarkan.':'🎵 Lagu: <b>'+esc(s.n)+'</b>';
+ return '🎵 Lagu mengikuti pilihan host.'}
+window.NADAWA={open:openHub,close:closeAll,og:{init:ogInit,show:ogShow,info:ogInfo,apply:()=>{},skip:st=>st,stop:closeAll}};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-nadawa]')){try{typeof window.ac==='function'&&window.ac()}catch(x){}openHub()}});
 })();
