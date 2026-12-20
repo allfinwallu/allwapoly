@@ -163,13 +163,14 @@ function hub(msg){build();stopLoop();S=null;drag=null;root.hidden=false;root.cla
    <li>Bukan giliranmu? Ketuk papan untuk memberi isyarat tempat yang bagus, atau kirim emoji.</li>
    <li>Tamat bila tidak ada blok yang muat. Online: skor tim ${BLOK_R1}+ = juara 1 untuk berdua.</li></ul></details>
   <button class="sec" data-b="close">Tutup</button>`)}
-function closeAll(){stopLoop();S=null;drag=null;if(root){root.hidden=true;root.classList.remove('hub');modal(null)}
+function quiet(){try{typeof mtStop==='function'&&mtStop()}catch(e){}try{if(typeof MT!=='undefined'&&MT)MT.pause()}catch(e){}try{if(typeof LA!=='undefined'&&LA)LA.pause()}catch(e){}try{typeof bgStop==='function'&&bgStop()}catch(e){}try{window.GML&&GML.stop()}catch(e){}}
+function closeAll(){stopLoop();S=null;drag=null;if(root){root.hidden=true;root.classList.remove('hub');modal(null)}try{typeof menuMus==='function'&&menuMus()}catch(e){}
  try{window.OGX&&window.OGX.sub&&window.OGX.sub(null)}catch(e){}}
 function startLocal(m){const nm=[($('bkn1')&&$('bkn1').value.trim())||'Kamu',($('bkn2')&&$('bkn2').value.trim())||'Dia'];LS('aw_blok_nm',nm);
  mode=m;ME=0;S=newState(m==='solo'?1:2,nm);save();enter()}
 function resume(){const sv=LS('aw_blok_save');if(!sv||!sv.S)return hub();mode=sv.mode;ME=0;S=sv.S;enter()}
 const save=()=>{if(mode==='online')return;if(S&&!S.over)LS('aw_blok_save',{mode,S});else LS('aw_blok_save',null)};
-function enter(){build();root.hidden=false;root.classList.remove('hub');modal(null);FX.pt=[];FX.tx=[];FX.fl=[];FX.pop=[];FX.pg=[];FX.em=[];drag=null;disp=S.sc;
+function enter(){build();quiet();root.hidden=false;root.classList.remove('hub');modal(null);FX.pt=[];FX.tx=[];FX.fl=[];FX.pop=[];FX.pg=[];FX.em=[];drag=null;disp=S.sc;
  $('bke').innerHTML=mode==='online'?['❤️','👍','🤔','🙏','🎉'].map(e=>`<button data-e="${e}">${e}</button>`).join(''):'';
  $('bkl').textContent=S.np>1?'SKOR TIM':'SKOR';
  setTimeout(()=>{fit();hud()},0);fit();hud();startLoop();if(S.over)setTimeout(endScreen,300)}
@@ -300,6 +301,7 @@ function ogApply(st){if(mode!=='online'||!S)return;const old=S;S=clone(st);
  hud();if(S.over){S._rec=null;setTimeout(endScreen,1100)}}
 function ogSkip(st){const n=clone(st);if(n.np>1)n.t=1-n.t;n.sk=(n.sk|0)+1;return n}
 const ogInfo=()=>'💞 <b>Kerja sama!</b> Satu papan &amp; satu skor, gantian menaruh blok. Bergantian menghancurkan baris = bonus DUO. Skor tim '+BLOK_R1+'+ = juara 1 berdua.';
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-blokwa]')){try{typeof window.ac==='function'&&window.ac()}catch(x){}hub()}});
 window.BLOKWA={open:()=>hub(),close:closeAll,og:{init:ogInit,show:ogShow,apply:ogApply,skip:ogSkip,stop:closeAll,info:ogInfo}};
 window.BLOKWA._engine={P,newState,applyMove,endTurn,genTray,fits,anyFit,fullLines,solvable};   /* untuk uji */
 })();
