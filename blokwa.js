@@ -43,12 +43,13 @@ function solvable(b0,ids){let nodes=0;
     const nb=b.slice();for(const[a,c]of p.c)nb[(y+c)*N+x+a]=1;const L=fullLines(nb);clearLines(nb,L);if(rec(nb,nr))return true}}
   return false};
  return rec(b0,ids)}
-function pickPiece(fill){let tot=0;const w=P.map((p,i)=>{let k=WT[i];
+function pickPiece(fill,rd){let tot=0;const rr_=Math.max(0,(rd||1)-1);const w=P.map((p,i)=>{let k=WT[i];
   if(fill>.45){const f=fill-.45;if(p.n<=3)k*=1+f*4;else if(p.n>=6)k*=Math.max(.2,1-f*1.6)}
+  if(rr_){if(p.n>=5)k*=Math.min(2.2,1+.14*rr_);else if(p.n<=2)k*=Math.max(.3,1-.09*rr_)}   /* ronde tinggi: blok makin besar & rumit */
   tot+=k;return k});
  let r=Math.random()*tot;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}return 0}
 function genTray(S){const fill=S.bd.reduce((a,v)=>a+(v?1:0),0)/64;let best=null;
- for(let t=0;t<40;t++){const ids=[pickPiece(fill),pickPiece(fill),pickPiece(fill)];if(!best)best=ids;if(solvable(S.bd,ids)){best=ids;break}}
+ for(let t=0;t<40;t++){const ids=[pickPiece(fill,S.rd),pickPiece(fill,S.rd),pickPiece(fill,S.rd)];if(!best)best=ids;if(solvable(S.bd,ids)){best=ids;break}}
  S.tr=best;S.cl=best.map(()=>1+Math.floor(Math.random()*7))}
 /* RINTANGAN (ala Block Blast). Sel khusus disimpan di S.sp (64 angka) dan SELALU juga terisi di S.bd supaya blok tidak bisa menimpanya:
      sp 2 / 1 = 🧊 es utuh / retak : dihitung terisi untuk baris penuh, tapi tiap baris hancur hanya meretakkan (butuh 2x)
@@ -56,21 +57,27 @@ function genTray(S){const fill=S.bd.reduce((a,v)=>a+(v?1:0),0)/64;let best=null;
      sp 11-19 = 💣 bom            : angka = 10 + sisa langkah. Tiap blok yang ditaruh menghitung mundur. Hancurkan barisnya = +150,
                                     kalau habis meledak: nyawa tim -1 dan skor -150.
    Nyawa tim: mulai 3, maks 5, habis = tamat. */
-const BOMB_CD=7,GEM_MISI=5;
+const GEM_MISI=5;
+/* ===== RONDE & TARGET =====
+   Tiap ronde punya TARGET skor tim (kumulatif). Capai target = naik ronde (+1 nyawa) dan tantangan naik:
+   bom meledak lebih cepat & lebih banyak, es lebih sering, kombo lebih mudah putus, blok lebih besar/rumit. */
+const tgt=r=>500*r+100*r*(r+1);                      /* 700, 1600, 2700, 4000, 5500, 7200 ... */
+function rdp(r){r=Math.max(1,r|0);return{cd:Math.max(4,8-r),mb:r>=6?3:r>=3?2:1,mi:Math.min(9,4+r),pi:Math.min(.2+.07*r,.75),pb:Math.min(.12+.06*r,.6),ti:Math.max(0,4-r),tb:Math.max(1,5-r),cl:r>=5?2:3}}
 function seedBoard(S){                                   /* papan awal tidak kosong, seperti Block Blast */
  for(let k=0;k<3;k++){const ids=[];P.forEach((p,i)=>{if(p.n<=4)ids.push(i)});const p=P[ids[Math.random()*ids.length|0]],col=1+Math.random()*7|0,pos=[];
   for(let y=0;y<=N-p.h;y++)for(let x=0;x<=N-p.w;x++)if(fits(S.bd,p,x,y))pos.push([x,y]);
   if(!pos.length)continue;const[x,y]=pos[Math.random()*pos.length|0];for(const[a,c]of p.c)S.bd[(y+c)*N+x+a]=col}}
-function spawnObs(S){const tn=Math.floor(S.n/3),mv=S.mv||(S.mv={sp:[],bm:[]});mv.sp=mv.sp||[];
+function spawnObs(S){const rd=S.rd||1,q=rdp(rd),tn=Math.floor(S.n/3),mv=S.mv||(S.mv={sp:[],bm:[]});mv.sp=mv.sp||[];
  let gem=0,ice=0,bomb=0,free=0;for(let i=0;i<64;i++){const s=S.sp[i];if(s===3)gem++;else if(s===1||s===2)ice++;else if(s>=11)bomb++;if(!S.bd[i])free++}
- const put=(t,bd,sp)=>{if(free<18)return;const e=[];for(let i=0;i<64;i++)if(!S.bd[i])e.push(i);if(!e.length)return;const i=e[Math.random()*e.length|0];
-  S.bd[i]=bd;S.sp[i]=sp;free--;mv.sp.push([i,t])};
- if(gem<3&&Math.random()<.55)put('gem',1+Math.random()*7|0,3);
- if(tn>=3&&ice<5&&Math.random()<Math.min(.25+.04*(tn-3),.65)){put('ice',8,2);if(tn>=12&&ice<4&&Math.random()<.4)put('ice',8,2)}
- if(tn>=4&&bomb<(tn>=16?2:1)&&Math.random()<Math.min(.2+.03*(tn-4),.5))put('bomb',9,10+Math.max(5,BOMB_CD+1-Math.floor(tn/10)))}
+ const put=(t,bd,sp)=>{if(free<18)return false;const e=[];for(let i=0;i<64;i++)if(!S.bd[i])e.push(i);if(!e.length)return false;const i=e[Math.random()*e.length|0];
+  S.bd[i]=bd;S.sp[i]=sp;free--;mv.sp.push([i,t]);if(t==='gem')gem++;else if(t==='ice')ice++;else bomb++;return true};
+ if(S.pr){S.pr=0;const ni=Math.min(1+rd,5);for(let k=0;k<ni&&ice<q.mi;k++)put('ice',8,2);if(rd>=3&&bomb<q.mb)put('bomb',9,10+q.cd)}   /* kejutan awal ronde */
+ if(gem<3&&Math.random()<.5)put('gem',1+Math.random()*7|0,3);
+ if(tn>=q.ti&&ice<q.mi&&Math.random()<Math.min(q.pi+.02*Math.max(0,tn-q.ti),.85)){put('ice',8,2);if(tn>=12&&ice<q.mi&&Math.random()<.4)put('ice',8,2)}
+ if(tn>=q.tb&&bomb<q.mb&&Math.random()<Math.min(q.pb+.015*Math.max(0,tn-q.tb),.65))put('bomb',9,10+q.cd)}
 function newState(np,names){const S={g:'blok',gid:Math.random().toString(36).slice(2,8),t:0,np,bd:new Array(64).fill(0),sp:new Array(64).fill(0),tr:[],cl:[],
-  sc:0,cb:0,ms:0,dx:0,lc:-1,n:0,mv:null,ln:0,mx:0,lv:3,gc:0,gm:0,over:0,why:'',pl:names.map(n=>({n:String(n).slice(0,12)}))};seedBoard(S);genTray(S);return S}
-const mig=s=>{if(!s.sp)s.sp=new Array(64).fill(0);if(s.lv==null)s.lv=3;s.gc|=0;s.gm|=0;return s};
+  sc:0,cb:0,ms:0,dx:0,lc:-1,n:0,mv:null,ln:0,mx:0,lv:3,gc:0,gm:0,rd:1,tg:tgt(1),pr:0,sk:0,over:0,why:'',pl:names.map(n=>({n:String(n).slice(0,12)}))};seedBoard(S);genTray(S);return S}
+const mig=s=>{if(!s.sp)s.sp=new Array(64).fill(0);if(s.lv==null)s.lv=3;s.gc|=0;s.gm|=0;if(s.rd==null){s.rd=1;while(s.sc>=tgt(s.rd))s.rd++}if(s.tg==null)s.tg=tgt(s.rd);if(s.sk==null)s.sk=0;return s};
 /* menaruh blok tray[ti] di (x,y): papan, skor, kombo, rintangan. Belum mengganti giliran / tray (lihat endTurn). */
 function applyMove(S,ti,x,y,seat){const p=P[S.tr[ti]],col=S.cl[ti];
  if(!fits(S.bd,p,x,y))throw new Error('tidak muat');
@@ -87,11 +94,12 @@ function applyMove(S,ti,x,y,seat){const p=P[S.tr[ti]],col=S.cl[ti];
  let pts=p.n+bonus;
  if(k){S.cb++;S.ms=0;S.dx=(S.lc>=0&&S.lc!==seat)?S.dx+1:0;S.lc=seat;S.ln+=k;
   pts+=Math.round(10*k*k*(1+(S.cb-1)*.5)*(1+S.dx*.5));if(S.cb>S.mx)S.mx=S.cb}
- else{S.ms++;if(S.ms>=3){S.cb=0;S.dx=0;S.lc=-1}}
+ else{S.ms++;if(S.ms>=rdp(S.rd).cl){S.cb=0;S.dx=0;S.lc=-1}}
  const perfect=k>0&&S.bd.every(v=>!v);if(perfect)pts+=500;
  S.sc+=pts;S.tr[ti]=-1;S.n++;
- S.mv={s:seat,i:ti,x,y,r:L.r,c:L.c,pts,cb:S.cb,dx:S.dx,pf:perfect?1:0,n:S.n,sp:[],bm:[]};
- return{k,cells,pts,perfect,p,col,ev,mission}}
+ let rup=0;if(S.sc>=S.tg){S.rd++;S.tg=tgt(S.rd);S.lv=Math.min(5,S.lv+1);S.pr=1;rup=1}   /* target tercapai: naik ronde */
+ S.mv={s:seat,i:ti,x,y,r:L.r,c:L.c,pts,cb:S.cb,dx:S.dx,pf:perfect?1:0,n:S.n,sp:[],bm:[],rd:rup?S.rd:0};
+ return{k,cells,pts,perfect,p,col,ev,mission,rup}}
 function endTurn(S){const mv=S.mv||(S.mv={sp:[],bm:[]});mv.sp=[];mv.bm=[];
  for(let i=0;i<64;i++){const s=S.sp[i];if(s>=11){if(s-1<=10){S.bd[i]=0;S.sp[i]=0;S.lv--;S.sc=Math.max(0,S.sc-150);mv.bm.push([i%N,(i/N)|0])}else S.sp[i]=s-1}}   /* bom: hitung mundur / meledak */
  if(S.tr.every(v=>v<0)){spawnObs(S);genTray(S)}
@@ -104,9 +112,16 @@ function endTurn(S){const mv=S.mv||(S.mv={sp:[],bm:[]});mv.sp=[];mv.bm=[];
 let S=null,mode='solo',ME=0,root=null,cv=null,cx=null,raf=0,DP=1,W=0,H=0,bs=0,cell=0,bx=0,by=0,ty=0,trH=0;
 let drag=null,disp=0,shake=0,AC=null,PH=0;
 const FX={pt:[],tx:[],fl:[],pop:[],pg:[],em:[]};
-const PC=['#4fc3ff','#ff7ab8'];           /* warna pemain 1 (biru) & 2 (pink) */
+const PC=['#4fc3ff','#ff7ab8'];
+/* SKIN PAPAN: acak tiap game baru, selalu bergantian (tidak sama dua kali berturut-turut). g = kotak grid 8x8 di dalam gambar papan (px). Tambah skin baru = tambah satu baris. */
+const SKINS=[{n:'Batik Biru',b:'blokwa-papan-biru.webp',s:'blokwa-slot-biru.webp',iw:616,ih:684,g:[51,119,512,512]},
+             {n:'Kayu Ukir',b:'blokwa-papan-kayu.webp',s:'blokwa-slot-kayu.webp',iw:512,ih:513,g:[29,28,453,454]}];
+const SKI=[];
+function loadSkins(){if(SKI.length)return;SKINS.forEach((k,i)=>{const o={bi:new Image(),si:new Image()};o.bi.onload=()=>{if(root&&!root.hidden&&S)fit()};o.bi.src=k.b;o.si.src=k.s;SKI.push(o)})}
+function skinNow(){const i=S?(S.sk|0)%SKINS.length:0,o=SKI[i];if(!o||!o.bi.complete||!o.bi.naturalWidth)return null;return Object.assign({},SKINS[i],{bi:o.bi,si:(o.si.complete&&o.si.naturalWidth)?o.si:null})}
+function nextSkin(){const last=LS('aw_blok_skin');let k=0;if(SKINS.length>1){do{k=Math.random()*SKINS.length|0}while(k===last)}LS('aw_blok_skin',k);return k}           /* warna pemain 1 (biru) & 2 (pink) */
 const OX=()=>window.OGX&&window.OGX.on?window.OGX:null;
-const BEST=()=>LS('aw_blok_best')||{solo:0,duo:0,on:0};
+const BEST=()=>Object.assign({solo:0,duo:0,on:0,rsolo:1,rduo:1,ron:1},LS('aw_blok_best')||{});
 const NMS=()=>LS('aw_blok_nm')||['Kamu','Dia'];
 const bkey=()=>mode==='solo'?'solo':mode==='duo'?'duo':'on';
 const canMove=()=>!!S&&!S.over&&(mode!=='online'||S.t===ME);
@@ -143,9 +158,13 @@ const CSS=`
 #bkw .chip.on{opacity:1;transform:scale(1.07);color:#fff}
 #bkw .chip.c0.on{background:#1e6e9a;border-color:#4fc3ff;box-shadow:0 0 14px #4fc3ff99}
 #bkw .chip.c1.on{background:#9a1e63;border-color:#ff7ab8;box-shadow:0 0 14px #ff7ab899}
-#bkw .bkst{min-height:20px;text-align:center;font-size:14px;letter-spacing:.02em}#bkw .bkst b{color:#ff8a8a}
-#bkw .bkcb{min-height:22px;text-align:center;font-size:14px;color:#ffd98a}#bkw .bkcb i{font-style:normal;opacity:.75;color:#fff}
-#bkw .bkm{min-height:20px;text-align:center;font-size:13px;color:#cfe}
+#bkw .bktg{display:flex;align-items:center;gap:8px;padding:2px 14px 0}
+#bkw .bktgb{flex:1;height:12px;border-radius:8px;background:#ffffff1f;border:2px solid #ffffff3a;overflow:hidden}
+#bkw .bktgb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fffd4,#ffe27a);transition:width .45s}
+#bkw .bktgt{font-size:12.5px;white-space:nowrap;color:#d9ffee}#bkw .bktgt b{color:#ffe27a}
+#bkw .bkst{min-height:18px;text-align:center;font-size:13.5px;letter-spacing:.02em}#bkw .bkst b{color:#ff8a8a}
+#bkw .bkcb{min-height:18px;text-align:center;font-size:13.5px;color:#ffd98a}#bkw .bkcb i{font-style:normal;opacity:.75;color:#fff}
+#bkw .bkm{text-align:center;font-size:12.5px;color:#cfe}
 #bkw .bkcv{position:relative;flex:1;min-height:0}#bkw canvas{position:absolute;left:0;top:0;touch-action:none}
 #bkw .bke{display:flex;justify-content:center;gap:10px;padding:4px 10px 8px}
 #bkw .bke button{width:46px;height:42px;border-radius:14px;border:2px solid #ffffff33;background:#ffffff14;font-size:22px;cursor:pointer}
@@ -163,35 +182,37 @@ const CSS=`
 #bkw .bkc .nm{display:flex;gap:6px;margin-top:8px}#bkw .bkc input{flex:1;min-width:0;font:600 14px inherit;color:#3b2314;background:#fffdf5;border:3px solid #3b2314;border-radius:12px;padding:6px 8px;text-align:center}
 #bkw .bkc details{margin-top:10px;text-align:left;font-size:13px;color:#5a3a1a}#bkw .bkc summary{cursor:pointer;font-weight:700;text-align:center}#bkw .bkc li{margin:3px 0}
 #bkw .big{font:400 54px 'Lilita One','Fredoka',system-ui,sans-serif;color:#c0392b;line-height:1.1}
-#bkw.hub .bkh,#bkw.hub .bkt,#bkw.hub .bkst,#bkw.hub .bkcb,#bkw.hub .bkm,#bkw.hub .bkcv>canvas,#bkw.hub .bke{visibility:hidden}
+#bkw.hub .bkh,#bkw.hub .bkt,#bkw.hub .bktg,#bkw.hub .bkst,#bkw.hub .bkcb,#bkw.hub .bkm,#bkw.hub .bkcv>canvas,#bkw.hub .bke{visibility:hidden}
 `;
 function build(){if(root)return;
  const st=document.createElement('style');st.id='bkcss';st.textContent=CSS;document.head.appendChild(st);
  root=document.createElement('div');root.id='bkw';root.hidden=true;
  root.innerHTML='<div class="bkh"><button class="bkx" data-b="x">✕</button><div class="bks"><small id="bkl">SKOR</small><b id="bksc">0</b></div><div class="bkb"><small>TERBAIK</small><b id="bkbs">0</b></div><button class="bkx" id="bkmu" data-b="mus" aria-label="Musik">🔊</button></div>'+
-  '<div class="bkt" id="bktn"></div><div class="bkst" id="bkst"></div><div class="bkcb" id="bkcb"></div><div class="bkm" id="bkms"></div>'+
+  '<div class="bktg"><div class="bktgb"><i id="bktgf"></i></div><span class="bktgt" id="bktgt"></span></div><div class="bkt" id="bktn"></div><div class="bkst" id="bkst"></div><div class="bkcb" id="bkcb"></div><div class="bkm" id="bkms"></div>'+
   '<div class="bkcv" id="bkcv"><canvas id="bkc"></canvas><div class="bkmd" id="bkmd" hidden></div></div>'+
   '<div class="bke" id="bke"></div>';
  document.body.appendChild(root);
- cv=$('bkc');cx=cv.getContext('2d');
+ cv=$('bkc');cx=cv.getContext('2d');loadSkins();
  root.addEventListener('click',onClick);
  cv.addEventListener('pointerdown',pdown);cv.addEventListener('pointermove',pmove);cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',()=>{drag=null});
  window.addEventListener('resize',()=>{if(root&&!root.hidden)fit()});
  window.addEventListener('orientationchange',()=>setTimeout(()=>{if(root&&!root.hidden)fit()},250))}
 function fit(){const w=$('bkcv');if(!w||!cv)return;const r=w.getBoundingClientRect();if(r.width<10)return;
  W=r.width;H=r.height;DP=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DP);cv.height=Math.round(H*DP);cv.style.width=W+'px';cv.style.height=H+'px';
- bs=Math.min(W-16,(H-8)/1.42);cell=bs/8;bx=(W-bs)/2;by=Math.max(6,(H-bs*1.42)/2+4);trH=cell*3;ty=by+bs+cell*.4}
+ const k=skinNow(),m=k?{l:k.g[0]/k.g[2],t:k.g[1]/k.g[3],r:(k.iw-k.g[0]-k.g[2])/k.g[2],b:(k.ih-k.g[1]-k.g[3])/k.g[3]}:{l:.04,t:.04,r:.04,b:.04};
+ bs=Math.min((W-10)/(1+m.l+m.r),(H-6)/(1+m.t+m.b+.41));cell=bs/8;trH=cell*3;
+ const tot=bs*(1+m.t+m.b+.41),y0=Math.max(2,(H-tot)/2);by=y0+m.t*bs;bx=(W-bs*(1+m.l+m.r))/2+m.l*bs;ty=by+bs+m.b*bs+bs*.03}
 const modal=h=>{const m=$('bkmd');if(!m)return;if(h==null){m.hidden=true;m.innerHTML=''}else{m.innerHTML='<div class="bkc">'+h+'</div>';m.hidden=false}};
 
 /* ---------- menu ---------- */
 function hub(msg){build();musStop();stopLoop();S=null;drag=null;root.hidden=false;root.classList.add('hub');fit();
  const b=BEST(),sv=LS('aw_blok_save'),nm=NMS();
  modal(`<h2>🧩 Blokwa</h2><p>Susun blok, penuhi baris &amp; kolom, bikin kombo — <b>berdua</b> dengan pasanganmu!</p>${msg?'<p style="color:#b3261e">'+E(msg)+'</p>':''}
-  ${sv&&sv.S&&!sv.S.over?`<button class="gr" data-b="resume">▶ Lanjutkan <small>${sv.mode==='solo'?'Sendiri':'Duo Gantian'} · skor ${sv.S.sc}</small></button>`:''}
-  <button data-b="online" class="pk">🌐 Duo Online <small>beda HP · skor tim · hadiah koin${b.on?' · terbaik '+b.on:''}</small></button>
-  <button data-b="duo">💞 Duo Gantian <small>satu HP berdua${b.duo?' · terbaik '+b.duo:''}</small></button>
+  ${sv&&sv.S&&!sv.S.over?`<button class="gr" data-b="resume">▶ Lanjutkan <small>${sv.mode==='solo'?'Sendiri':'Duo Gantian'} · ronde ${sv.S.rd||1} · skor ${sv.S.sc}</small></button>`:''}
+  <button data-b="online" class="pk">🌐 Duo Online <small>beda HP · skor tim · hadiah koin${b.on?' · terbaik '+b.on+' (ronde '+b.ron+')':''}</small></button>
+  <button data-b="duo">💞 Duo Gantian <small>satu HP berdua${b.duo?' · terbaik '+b.duo+' (ronde '+b.rduo+')':''}</small></button>
   <div class="nm"><input id="bkn1" maxlength="12" value="${E(nm[0])}"><input id="bkn2" maxlength="12" value="${E(nm[1])}"></div>
-  <button data-b="solo" class="sec">🎯 Main Sendiri <small>${b.solo?'terbaik '+b.solo:'latihan dulu'}</small></button>
+  <button data-b="solo" class="sec">🎯 Main Sendiri <small>${b.solo?'terbaik '+b.solo+' (ronde '+b.rsolo+')':'latihan dulu'}</small></button>
   <details><summary>Cara main</summary><ul>
    <li>Seret blok ke papan 8×8. Baris atau kolom yang penuh akan hancur.</li>
    <li><b>Duo:</b> satu papan, satu skor. Kalian <b>gantian</b> menaruh 1 dari 3 blok bersama. Atur supaya pasanganmu bisa menghancurkan baris!</li>
@@ -199,6 +220,7 @@ function hub(msg){build();musStop();stopLoop();S=null;drag=null;root.hidden=fals
    <li><b>💞 DUO:</b> kalau kalian bergantian menghancurkan baris, bonus skor makin besar.</li>
    <li><b>🧊 Es</b>: butuh <b>2x</b> hancur (baris pertama hanya meretakkan). <b>💎 Permata</b>: hancurkan barisnya +100, tiap 5 permata = misi selesai (+300 &amp; +1 nyawa).</li>
    <li><b>💣 Bom</b>: hitung mundur tiap blok yang ditaruh. Hancurkan barisnya sebelum 0 (+150), kalau meledak <b>nyawa tim -1 ❤️</b>. Nyawa habis = tamat.</li>
+   <li><b>🎯 Ronde &amp; target:</b> capai target skor tim untuk naik ronde (+1 ❤️). Makin tinggi ronde, bom makin cepat &amp; banyak, es lebih sering, kombo lebih mudah putus, dan blok makin rumit. Rekor skor <i>dan</i> rekor ronde tersimpan.</li>
    <li>Bukan giliranmu? Ketuk papan untuk memberi isyarat tempat yang bagus, atau kirim emoji.</li>
    <li>Tamat bila tidak ada blok yang muat. Online: skor tim ${BLOK_R1}+ = juara 1 untuk berdua.</li></ul></details>
   <button class="sec" data-b="close">Tutup</button>`)}
@@ -206,7 +228,7 @@ function quiet(){try{typeof mtStop==='function'&&mtStop()}catch(e){}try{if(typeo
 function closeAll(){musStop();stopLoop();S=null;drag=null;if(root){root.hidden=true;root.classList.remove('hub');modal(null)}try{typeof menuMus==='function'&&menuMus()}catch(e){}
  try{window.OGX&&window.OGX.sub&&window.OGX.sub(null)}catch(e){}}
 function startLocal(m){const nm=[($('bkn1')&&$('bkn1').value.trim())||'Kamu',($('bkn2')&&$('bkn2').value.trim())||'Dia'];LS('aw_blok_nm',nm);
- mode=m;ME=0;S=newState(m==='solo'?1:2,nm);save();enter()}
+ mode=m;ME=0;S=newState(m==='solo'?1:2,nm);S.sk=nextSkin();save();enter()}
 function resume(){const sv=LS('aw_blok_save');if(!sv||!sv.S)return hub();mode=sv.mode;ME=0;S=mig(sv.S);enter()}
 const save=()=>{if(mode==='online')return;if(S&&!S.over)LS('aw_blok_save',{mode,S});else LS('aw_blok_save',null)};
 function enter(){build();quiet();musUI();musStart();root.hidden=false;root.classList.remove('hub');modal(null);FX.pt=[];FX.tx=[];FX.fl=[];FX.pop=[];FX.pg=[];FX.em=[];drag=null;disp=S.sc;
@@ -217,16 +239,19 @@ function enter(){build();quiet();musUI();musStart();root.hidden=false;root.class
 function hud(){if(!S)return;
  const tn=$('bktn');
  tn.innerHTML=S.np>1?S.pl.map((p,i)=>`<span class="chip c${i}${S.t===i&&!S.over?' on':''}">${i?'💙':'❤️'} ${E(p.n)}${mode==='online'&&i===ME?' (kamu)':''}</span>`).join(''):'<span class="chip c0 on">🎯 Main sendiri</span>';
- $('bkcb').innerHTML=S.cb>=1?`🔥 KOMBO x${S.cb}${S.dx>=1?' · 💞 DUO x'+(S.dx+1):''} · <i>sisa ${3-S.ms} langkah</i>`:'<i>Hancurkan baris untuk memulai kombo</i>';
+ $('bkcb').innerHTML=S.cb>=1?`🔥 KOMBO x${S.cb}${S.dx>=1?' · 💞 DUO x'+(S.dx+1):''} · <i>sisa ${rdp(S.rd).cl-S.ms} langkah</i>`:'<i>Hancurkan baris untuk memulai kombo</i>';
  let m='';if(!S.over){if(mode==='online')m=S.t===ME?'✨ Giliranmu! Seret blok ke papan':'⏳ Giliran '+E((S.pl[S.t]||{}).n)+' · ketuk papan untuk memberi isyarat';
   else if(S.np>1)m='👉 Giliran '+E(S.pl[S.t].n)+' — oper HP kalau sudah'}
  let bm=99;for(let i=0;i<64;i++)if(S.sp[i]>=11)bm=Math.min(bm,S.sp[i]-10);
+ {const pv=S.rd>1?tgt(S.rd-1):0,pc=Math.max(0,Math.min(100,(S.sc-pv)/(S.tg-pv)*100));$('bktgf').style.width=pc+'%';
+  $('bktgt').innerHTML='🎯 Ronde <b>'+S.rd+'</b> · target <b>'+S.tg+'</b> ('+Math.max(0,S.tg-S.sc)+' lagi)'}
  $('bkst').innerHTML='Nyawa tim '+'❤️'.repeat(Math.max(0,S.lv))+'🖤'.repeat(Math.max(0,3-S.lv))+' · 💎 '+(S.gc%GEM_MISI)+'/'+GEM_MISI+(bm<99?' · <b>💣 '+bm+' langkah!</b>':'');
  $('bkms').innerHTML=m;$('bkbs').textContent=Math.max(BEST()[bkey()]||0,S.sc)}
 
 /* ---------- efek ---------- */
 const cellXY=(x,y)=>[bx+x*cell,by+y*cell];
 function playFx(info,mv){const T=performance.now();
+ if(info.rup&&mv.rd)roundFx(mv.rd);
  if(info.ev&&info.ev.length||info.mission)evFx(info,T);
  for(const[a,c]of info.p.c)FX.pop.push({x:mv.x+a,y:mv.y+c,at:T,col:info.col});
  sPlace();
@@ -242,6 +267,16 @@ function playFx(info,mv){const T=performance.now();
   if(info.perfect)add('✨ PAPAN BERSIH! ✨','#7fffd4',.8);
   sClear(mv.cb,info.k);if(mv.dx>=1)snd(1568,.25,'sine',.06,.18)}
  else{const[px,py]=cellXY(mv.x+info.p.w/2-.5,mv.y);FX.tx.push({x:px+cell*.5,y:py,txt:'+'+info.pts,c:'#fff',sz:cell*.5,at:T,life:700})}}
+function rdInfo(r){const a=rdp(r-1),q=rdp(r),o=[];
+ if(q.cd<a.cd)o.push('💣 Bom lebih cepat: '+q.cd+' langkah');
+ if(q.mb>a.mb)o.push('💣 Hingga '+q.mb+' bom sekaligus');
+ if(q.cl<a.cl)o.push('🔥 Kombo lebih mudah putus');
+ o.push('🧊 Es & bom lebih sering');o.push('🧩 Blok lebih besar & rumit');return o}
+function roundFx(r){const T=performance.now(),x=bx+bs/2,y=by+bs*.3;
+ FX.tx.push({x,y,txt:'🎯 RONDE '+r,c:'#7fffd4',sz:cell*1.15,at:T,life:3000});
+ FX.tx.push({x,y:y+cell*1.15,txt:'Target '+tgt(r),c:'#ffe27a',sz:cell*.62,at:T,life:3000});
+ rdInfo(r).slice(0,3).forEach((t,i)=>FX.tx.push({x,y:y+cell*(1.95+i*.7),txt:t,c:'#fff',sz:cell*.4,at:T,life:3000}));
+ shake=T+200;[523,659,784,1047,1319].forEach((f,i)=>snd(f,.28,'triangle',.22,i*.08))}
 function evFx(info,T){let ice=0;
  for(const[x,y,t]of info.ev){const[px,py]=cellXY(x,y);
   if(t==='gem'){FX.tx.push({x:px+cell/2,y:py,txt:'+100 💎',c:'#7fe9ff',sz:cell*.55,at:T,life:1000});snd(1319,.32,'sine',.24);snd(1760,.28,'triangle',.16,.06);snd(2349,.2,'sine',.1,.12)}
@@ -298,12 +333,15 @@ function draw(T){if(!S||!cv||W<10)return;
  let sx=0,sy=0;if(shake>T){const k=(shake-T)/260;sx=(Math.random()-.5)*9*k;sy=(Math.random()-.5)*9*k}
  cx.save();cx.translate(sx,sy);
  const my=canMove(),act=S.np>1?PC[S.t]:'#f6b73c';
- rr(bx-7,by-7,bs+14,bs+14,16);cx.fillStyle='#160d33';cx.fill();cx.lineWidth=5;cx.strokeStyle=my?act:'#3b2a6b';
- if(my){cx.shadowColor=act;cx.shadowBlur=14+6*Math.sin(T/200)}cx.stroke();cx.shadowBlur=0;
+ const SKN=skinNow();
+ if(SKN){const kx=bs/SKN.g[2],ky=bs/SKN.g[3];cx.drawImage(SKN.bi,bx-SKN.g[0]*kx,by-SKN.g[1]*ky,SKN.iw*kx,SKN.ih*ky);
+  if(my){cx.lineWidth=3;cx.strokeStyle=act;cx.shadowColor=act;cx.shadowBlur=12+5*Math.sin(T/200);rr(bx-2,by-2,bs+4,bs+4,5);cx.stroke();cx.shadowBlur=0}}
+ else{rr(bx-7,by-7,bs+14,bs+14,16);cx.fillStyle='#160d33';cx.fill();cx.lineWidth=5;cx.strokeStyle=my?act:'#3b2a6b';
+  if(my){cx.shadowColor=act;cx.shadowBlur=14+6*Math.sin(T/200)}cx.stroke();cx.shadowBlur=0}
  let ghost=null,hl=null;
  if(drag){const d=dragPos();if(fits(S.bd,d.p,d.gx,d.gy)){ghost=d;const nb=S.bd.slice();for(const[a,c]of d.p.c)nb[(d.gy+c)*N+d.gx+a]=1;hl=fullLines(nb)}}
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=S.bd[y*N+x],[px,py]=cellXY(x,y);
-  if(v)cellDraw(px,py,v,S.sp[y*N+x]||0,T);else{cx.fillStyle=(x+y)%2?'#2a2152':'#241b48';rr(px+1.5,py+1.5,cell-3,cell-3,cell*.16);cx.fill()}}
+  if(v)cellDraw(px,py,v,S.sp[y*N+x]||0,T);else if(!SKN){cx.fillStyle=(x+y)%2?'#2a2152':'#241b48';rr(px+1.5,py+1.5,cell-3,cell-3,cell*.16);cx.fill()}}
  if(hl){cx.fillStyle='rgba(255,255,255,.22)';hl.r.forEach(y=>{rr(bx,by+y*cell,bs,cell,6);cx.fill()});hl.c.forEach(x=>{rr(bx+x*cell,by,cell,bs,6);cx.fill()})}
  if(ghost){const col=COLS[S.cl[drag.i]-1];for(const[a,c]of ghost.p.c){const[px,py]=cellXY(ghost.gx+a,ghost.gy+c);blk(px,py,cell,col,.5)}}
  /* kilatan penempatan & hancur */
@@ -315,7 +353,9 @@ function draw(T){if(!S||!cv||W<10)return;
   cx.fillStyle=o.col;cx.beginPath();cx.arc(px+cell/2,py+cell/2,cell*.14,0,7);cx.fill();cx.globalAlpha=1}
  cx.restore();
  /* tray bersama */
- for(let i=0;i<3;i++){const sxx=bx+i*bs/3;cx.fillStyle=my?'rgba(255,255,255,.08)':'rgba(255,255,255,.04)';rr(sxx+3,ty,bs/3-6,trH,14);cx.fill();
+ for(let i=0;i<3;i++){const sxx=bx+i*bs/3;
+  if(SKN&&SKN.si){const sz=Math.min(bs/3-8,trH);cx.globalAlpha=my?1:.8;cx.drawImage(SKN.si,i*128,0,128,128,sxx+(bs/3-sz)/2,ty+(trH-sz)/2,sz,sz);cx.globalAlpha=1}
+  else{cx.fillStyle=my?'rgba(255,255,255,.08)':'rgba(255,255,255,.04)';rr(sxx+3,ty,bs/3-6,trH,14);cx.fill()}
   if(S.tr[i]<0)continue;const g=trayGeom(i),col=COLS[S.cl[i]-1],ok=anyFit(S.bd,g.p);
   if(drag&&drag.i===i){cx.globalAlpha=.2}else cx.globalAlpha=my?(ok?1:.45):.6;
   for(const[a,c]of g.p.c)blk(g.x+a*g.tc,g.y+c*g.tc,g.tc,col);cx.globalAlpha=1}
@@ -364,16 +404,17 @@ function onClick(e){const b=e.target.closest&&e.target.closest('[data-b],[data-e
  else if(a==='oexit'){if(OX())OX().exit();else hub()}}
 
 /* ---------- tamat ---------- */
-function gameOver(){const b=BEST(),k=bkey();let rec=0;if(S.sc>(b[k]||0)){b[k]=S.sc;LS('aw_blok_best',b);rec=1}S._rec=rec;LS('aw_blok_save',null);setTimeout(endScreen,1000)}
+function gameOver(){const b=BEST(),k=bkey();let rec=0;if(S.rd>(b['r'+k]||1)){b['r'+k]=S.rd;LS('aw_blok_best',b)}if(S.sc>(b[k]||0)){b[k]=S.sc;LS('aw_blok_best',b);rec=1}S._rec=rec;LS('aw_blok_save',null);setTimeout(endScreen,1000)}
 function endScreen(){if(!S||!S.over)return;const b=BEST(),k=bkey();let rec=S._rec;if(rec==null){rec=S.sc>0&&S.sc>=(b[k]||0)?1:0;if(S.sc>(b[k]||0)){b[k]=S.sc;LS('aw_blok_best',b)}}
  const on=mode==='online',team=S.np>1,win=on&&S.sc>=BLOK_R1;
+ if(S.rd>(b['r'+k]||1)){b['r'+k]=S.rd;LS('aw_blok_best',b)}
  modal(`<h2>${rec?'🏆 Rekor Baru!':'🎉 Tamat!'}</h2><p>${team?'Skor tim kalian':'Skormu'}</p><div class="big">${S.sc}</div>
-  <p>${S.why==='bom'?'💥 Nyawa tim habis kena bom!':'Tidak ada blok yang muat lagi.'}</p><p>Kombo terbaik <b>x${S.mx}</b> · ${S.ln} baris hancur · ${S.n} blok</p>
+  <p>${S.why==='bom'?'💥 Nyawa tim habis kena bom!':'Tidak ada blok yang muat lagi.'}</p><p>🎯 Sampai <b>Ronde ${S.rd}</b> (rekor ronde ${b['r'+k]||S.rd}) · target berikutnya ${S.tg}</p><p>Kombo terbaik <b>x${S.mx}</b> · ${S.ln} baris hancur · ${S.n} blok</p>
   ${on?`<p>${win?'🥇 Kalian juara 1 berdua! Hadiah koin utama.':'Capai '+BLOK_R1+'+ untuk juara 1 berdua. Coba lagi dengan ruang baru!'}</p><button data-b="oexit">Selesai</button>`
    :`<button class="gr" data-b="again">🔁 Main Lagi</button><button class="sec" data-b="menu">Menu</button>`}`)}
 
 /* ---------- kontrak online-game.js ---------- */
-function ogInit(pls){const nm=pls.slice(0,2).map(p=>String(p.name||'Pemain').slice(0,12));const s=newState(2,nm);s.t=0;return s}
+function ogInit(pls){const nm=pls.slice(0,2).map(p=>String(p.name||'Pemain').slice(0,12));const s=newState(2,nm);s.t=0;s.sk=nextSkin();return s}
 function ogShow(st,seat){build();mode='online';ME=seat;S=mig(clone(st));
  try{if(window.OGX&&window.OGX.sub)window.OGX.sub(netIn)}catch(e){}
  enter()}
@@ -384,5 +425,5 @@ function ogSkip(st){const n=clone(st);if(n.np>1)n.t=1-n.t;n.sk=(n.sk|0)+1;return
 const ogInfo=()=>'💞 <b>Kerja sama!</b> Satu papan &amp; satu skor, gantian menaruh blok. Bergantian menghancurkan baris = bonus DUO. Skor tim '+BLOK_R1+'+ = juara 1 berdua.';
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-blokwa]')){try{typeof window.ac==='function'&&window.ac()}catch(x){}hub()}});
 window.BLOKWA={open:()=>hub(),close:closeAll,og:{init:ogInit,show:ogShow,apply:ogApply,skip:ogSkip,stop:closeAll,info:ogInfo}};
-window.BLOKWA._engine={P,newState,applyMove,endTurn,genTray,fits,anyFit,fullLines,solvable,spawnObs,seedBoard,mig};   /* untuk uji */
+window.BLOKWA._engine={P,newState,applyMove,endTurn,genTray,fits,anyFit,fullLines,solvable,spawnObs,seedBoard,mig,tgt,rdp};   /* untuk uji */
 })();
